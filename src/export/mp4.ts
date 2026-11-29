@@ -1,0 +1,88 @@
+import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
+import { getImage } from '../storage/db';
+import { ExportCancelled } from './download';
+import type { ExportSize } from './size';
+
+export interface VideoExportOptions {
+  /** Frame ids with holds expanded. */
+  seq: string[];
+  fps: number;
+  size: ExportSize;
+  onProgress: (done: number, total: number) => void;
+  signal?: AbortSignal;
+}
+
+// H.264 High at increasing levels, then Main and Baseline for encoders without High.
+const CODECS = ['avc1.640028', 'avc1.640032', 'avc1.640033', 'avc1.4d0028', 'avc1.42001f'];
+
+export function mp4Supported(): boolean {
+  return typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
+}
+
+export async function pickConfig(size: ExportSize, fps: number): Promise<VideoEncoderConfig | null> {
+  if (!mp4Supported()) return null;
+  const bitrate = Math.round(Math.min(40_000_000, Math.max(2_000_000, size.width * size.height * fps * 0.25)));
+  for (const codec of CODECS) {
+    const config: VideoEncoderConfig = { codec, width: size.width, height: size.height, bitrate, framerate: fps };
+    try {
+      const { supported } = await VideoEncoder.isConfigSupported(config);
+      if (supported) return config;
+    } catch {
+      // Try the next profile.
+    }
+  }
+  return null;
+}
+
+export async function exportMp4(o: VideoExportOptions): Promise<Blob> {
+  const config = await pickConfig(o.size, o.fps);
+  if (!config) throw new Error('This browser cannot encode H.264 video. Export WebM instead.');
+
+  const muxer = new Muxer({
+    target: new ArrayBufferTarget(),
+    video: { codec: 'avc', width: o.size.width, height: o.size.height, frameRate: o.fps },
+    fastStart: 'in-memory',
+  });
+  let failure: Error | null = null;
+  const encoder = new VideoEncoder({
+    output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+    error: (e) => { failure = e instanceof Error ? e : new Error(String(e)); },
+  });
+  encoder.configure(config);
+
+  const frameUs = 1_000_000 / o.fps;
+  const keyEvery = Math.max(1, Math.round(o.fps * 2));
+  let bmp: ImageBitmap | null = null;
+  let bmpId = '';
+
+  try {
+    for (let i = 0; i < o.seq.length; i++) {
+      if (o.signal?.aborted) throw new ExportCancelled();
+      if (failure) throw failure;
+      if (!bmp || o.seq[i] !== bmpId) {
+        bmp?.close();
+        bmp = await decode(o.seq[i], o.size);
+        bmpId = o.seq[i];
+      }
+      const frame = new VideoFrame(bmp as ImageBitmap, { timestamp: Math.round(i * frameUs), duration: Math.round(frameUs) });
+      encoder.encode(frame, { keyFrame: i % keyEvery === 0 });
+      frame.close();
+      // Keep the encoder queue short so the film isn't held in memory at once.
+      while (encoder.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 4));
+      o.onProgress(i + 1, o.seq.length);
+    }
+    await encoder.flush();
+    if (failure) throw failure;
+    muxer.finalize();
+    return new Blob([muxer.target.buffer], { type: 'video/mp4' });
+  } finally {
+    bmp?.close();
+    if (encoder.state !== 'closed') encoder.close();
+  }
+}
+
+export async function decode(id: string, size: ExportSize): Promise<ImageBitmap> {
+  const blob = await getImage(id);
+  if (!blob) throw new Error('A frame is missing from storage.');
+  return createImageBitmap(blob, { resizeWidth: size.width, resizeHeight: size.height, resizeQuality: 'high' });
+}

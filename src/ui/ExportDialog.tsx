@@ -1,0 +1,79 @@
+import { useEffect, useRef } from 'preact/hooks';
+import { durationSeconds } from '../model/timeline';
+import { exportSize, SIZE_LABELS, type SizePreset } from '../export/size';
+import { cancelExport, closeExport, exporter, runExport, type ExportFormat } from '../state/exporter';
+import { useStore } from '../state/store';
+import { studio } from '../state/studio';
+
+const FORMATS: { id: ExportFormat; label: string; hint: string }[] = [
+  { id: 'mp4', label: 'MP4 video', hint: 'H.264, plays everywhere. Encodes faster than real time.' },
+];
+
+export function ExportDialog() {
+  const s = useStore(exporter, (x) => x);
+  const project = useStore(studio, (x) => x.project);
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (s.open && !d.open) d.showModal();
+    if (!s.open && d.open) d.close();
+  }, [s.open]);
+
+  if (!project) return null;
+  const sized = project.width && project.height ? exportSize(project.width, project.height, s.size) : null;
+
+  return (
+    <dialog
+      ref={ref}
+      class="dialog"
+      onCancel={(e) => {
+        e.preventDefault();
+        closeExport();
+      }}
+    >
+      <h2>Export “{project.name}”</h2>
+      <p class="muted">
+        {project.frames.length} frames · {durationSeconds(project.frames, project.fps).toFixed(1)} s at {project.fps} fps
+      </p>
+
+      <fieldset disabled={s.running}>
+        <legend>Format</legend>
+        {FORMATS.map((f) => (
+          <label key={f.id} class="choice">
+            <input type="radio" name="format" checked={s.format === f.id} onChange={() => exporter.set({ format: f.id })} />
+            <span><strong>{f.label}</strong><br /><span class="muted">{f.hint}</span></span>
+          </label>
+        ))}
+      </fieldset>
+
+      <fieldset disabled={s.running}>
+        <legend>Size</legend>
+        <div class="row">
+          {(Object.keys(SIZE_LABELS) as SizePreset[]).map((p) => (
+            <label key={p} class="check">
+              <input type="radio" name="size" checked={s.size === p} onChange={() => exporter.set({ size: p })} />
+              {SIZE_LABELS[p]}
+            </label>
+          ))}
+        </div>
+        {sized && <p class="muted">{sized.width}×{sized.height}</p>}
+      </fieldset>
+
+      {s.running && <progress max={s.total} value={s.done} />}
+      {s.error && <p class="notice error">{s.error}</p>}
+
+      <div class="row dialog-actions">
+        {s.running ? (
+          <button onClick={cancelExport}>Cancel</button>
+        ) : (
+          <>
+            <button onClick={closeExport}>Close</button>
+            <button class="primary" disabled={project.frames.length === 0} onClick={() => void runExport()}>Export</button>
+          </>
+        )}
+      </div>
+    </dialog>
+  );
+}

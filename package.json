@@ -23,6 +23,7 @@
   "author": "milon <contact@milon.im>",
   "dependencies": {
     "idb": "^8.0.4",
+    "mp4-muxer": "^5.2.2",
     "preact": "^11.2.0"
   },
   "devDependencies": {

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'preact/hooks';
 import { releaseCamera } from './state/camera';
 import { useStore } from './state/store';
 import { closeProject, lastProjectId, openProject, studio } from './state/studio';
+import { openExport } from './state/exporter';
+import { ExportDialog } from './ui/ExportDialog';
 import { ImportStatus } from './ui/ImportControls';
 import { ProjectList } from './ui/ProjectList';
 import { Studio } from './ui/Studio';
@@ -29,12 +31,14 @@ export function App() {
             <span class="muted">/</span>
             <span>{project.name}</span>
             <span class="spacer" />
+            <button class="primary" disabled={project.frames.length === 0} onClick={openExport}>Export…</button>
             <button onClick={back}>All films</button>
           </>
         )}
       </header>
       {ready && (project ? <Studio key={project.id} /> : <ProjectList />)}
       <ImportStatus />
+      <ExportDialog />
     </main>
   );
 }
