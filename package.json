@@ -5,7 +5,7 @@
   "description": "Offline stop-motion studio in the browser. Shoot with a webcam and onion skinning, or turn a folder of images into an animation.",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --port 5193 --strictPort",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",

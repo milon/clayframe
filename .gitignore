@@ -3,4 +3,5 @@ node_modules/
 dist/
 dev-dist/
 *.local
+.lerd.local.yaml
 .DS_Store
