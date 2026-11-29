@@ -3,6 +3,7 @@ import { durationSeconds } from '../model/timeline';
 import type { Project } from '../model/types';
 import { createProject, deleteProject, listProjects, saveProject } from '../storage/db';
 import { useImageUrls } from '../state/images';
+import { settings } from '../state/settings';
 import { openProject } from '../state/studio';
 import { DropTarget, ImportButtons } from './ImportControls';
 
@@ -11,7 +12,7 @@ export const FPS_PRESETS = [6, 8, 12, 15, 24];
 export function ProjectList() {
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [name, setName] = useState('');
-  const [fps, setFps] = useState(12);
+  const [fps, setFps] = useState(() => settings.get().defaultFps);
 
   const reload = () => void listProjects().then(setProjects);
   useEffect(reload, []);

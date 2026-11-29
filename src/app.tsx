@@ -3,11 +3,12 @@ import { releaseCamera } from './state/camera';
 import { useStore } from './state/store';
 import { closeProject, lastProjectId, openProject, studio } from './state/studio';
 import { openExport } from './state/exporter';
-import { toggleHelp } from './state/ui';
+import { toggleHelp, toggleSettings } from './state/ui';
 import { ExportDialog } from './ui/ExportDialog';
 import { ImportStatus } from './ui/ImportControls';
 import { ProjectList } from './ui/ProjectList';
 import { OfflineBadge, PwaToast } from './ui/PwaStatus';
+import { SettingsDialog } from './ui/SettingsDialog';
 import { Studio } from './ui/Studio';
 
 export function App() {
@@ -36,6 +37,7 @@ export function App() {
         )}
         <span class="spacer" />
         <OfflineBadge />
+        <button title="Settings" onClick={() => toggleSettings(true)}>Settings</button>
         {project && (
           <>
             <button title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts" onClick={() => toggleHelp(true)}>Keys</button>
@@ -48,6 +50,7 @@ export function App() {
       <ImportStatus />
       <ExportDialog />
       <PwaToast />
+      <SettingsDialog />
     </main>
   );
 }

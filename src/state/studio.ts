@@ -6,6 +6,7 @@ import { collectGarbage, getImage, getProject, getThumb, saveCapture, saveProjec
 import { ensurePersistent, isPersisted } from '../storage/persist';
 import { history, type Snapshot } from './history';
 import { clearImageUrls, setImageLoader } from './images';
+import { playShutter, settings } from './settings';
 import { createStore } from './store';
 
 export interface StudioState {
@@ -168,8 +169,9 @@ export async function capture(): Promise<void> {
   studio.set({ capturing: true, error: null });
   try {
     const target = project.width && project.height ? { width: project.width, height: project.height } : undefined;
-    const frame = await grabFrame(stageVideo, target);
+    const frame = await grabFrame(stageVideo, target, settings.get().quality);
     await addFrame(frame);
+    playShutter();
     studio.set((s) => ({ shot: s.shot + 1 }));
     if (!studio.get().persisted) void ensurePersistent().then((persisted) => studio.set({ persisted }));
   } catch (err) {

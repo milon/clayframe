@@ -1,4 +1,5 @@
 import { fileToFrame, folderName, sortImages } from '../import/folder';
+import { settings } from './settings';
 import { createProject } from '../storage/db';
 import { ensurePersistent } from '../storage/persist';
 import { history } from './history';
@@ -47,7 +48,7 @@ export async function importImages(files: File[]): Promise<void> {
   importer.set({ running: true, done: 0, total: sorted.length, skipped: [], error: null, finished: false });
 
   if (!studio.get().project) {
-    const created = await createProject(folderName(files) || 'Imported film', 12);
+    const created = await createProject(folderName(files) || 'Imported film', settings.get().defaultFps);
     await openProject(created.id);
   }
   const projectId = studio.get().project!.id;
@@ -60,7 +61,7 @@ export async function importImages(files: File[]): Promise<void> {
       if (project?.id !== projectId) break;
       const file = sorted[i];
       try {
-        const frame = await fileToFrame(file, project.width, project.height);
+        const frame = await fileToFrame(file, project.width, project.height, settings.get().quality);
         await addFrame(frame, undefined, false);
       } catch (err) {
         if (err instanceof DOMException && err.name === 'QuotaExceededError') throw err;

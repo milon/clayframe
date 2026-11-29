@@ -51,12 +51,17 @@ export async function filesFromDataTransfer(dt: DataTransfer): Promise<File[]> {
 }
 
 /** Decode an image file (EXIF orientation applied) and fit it into the film's frame size. */
-export async function fileToFrame(file: File, width: number | null, height: number | null): Promise<EncodedFrame> {
+export async function fileToFrame(
+  file: File,
+  width: number | null,
+  height: number | null,
+  quality?: number,
+): Promise<EncodedFrame> {
   const bitmap = await createImageBitmap(file);
   try {
     const w = width ?? even(bitmap.width);
     const h = height ?? even(bitmap.height);
-    return await encodeFrame(bitmap, bitmap.width, bitmap.height, w, h);
+    return await encodeFrame(bitmap, bitmap.width, bitmap.height, w, h, quality);
   } finally {
     bitmap.close();
   }
