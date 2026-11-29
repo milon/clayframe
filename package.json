@@ -1,0 +1,33 @@
+{
+  "name": "clayframe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline stop-motion studio in the browser. Shoot with a webcam and onion skinning, or turn a folder of images into an animation.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/milon/clayframe.git"
+  },
+  "bugs": {
+    "url": "https://github.com/milon/clayframe/issues"
+  },
+  "homepage": "https://github.com/milon/clayframe#readme",
+  "author": "milon <contact@milon.im>",
+  "dependencies": {
+    "preact": "^11.2.0"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

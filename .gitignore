@@ -1,1 +1,6 @@
 local-docs/
+node_modules/
+dist/
+dev-dist/
+*.local
+.DS_Store
