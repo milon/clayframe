@@ -1,0 +1,94 @@
+import { cameraSupported, closeCamera, describeCameraError, listCameras, openCamera } from '../camera/camera';
+import { createStore } from './store';
+
+export type CameraStatus = 'off' | 'starting' | 'on' | 'error';
+
+export interface CameraState {
+  status: CameraStatus;
+  stream: MediaStream | null;
+  devices: MediaDeviceInfo[];
+  deviceId: string | null;
+  width: number | null;
+  height: number | null;
+  error: string | null;
+}
+
+const DEVICE_KEY = 'clayframe.camera.device';
+const ENABLED_KEY = 'clayframe.camera.enabled';
+
+export const camera = createStore<CameraState>({
+  status: 'off',
+  stream: null,
+  devices: [],
+  deviceId: localStorage.getItem(DEVICE_KEY),
+  width: null,
+  height: null,
+  error: null,
+});
+
+export function videoTrack(): MediaStreamTrack | null {
+  return camera.get().stream?.getVideoTracks()[0] ?? null;
+}
+
+export async function startCamera(deviceId = camera.get().deviceId ?? undefined): Promise<void> {
+  if (!cameraSupported()) {
+    camera.set({ status: 'error', error: 'This browser cannot use a camera.' });
+    return;
+  }
+  closeCamera(camera.get().stream);
+  camera.set({ status: 'starting', stream: null, error: null });
+
+  let stream: MediaStream;
+  try {
+    stream = await openCamera(deviceId);
+  } catch (err) {
+    if (deviceId && err instanceof DOMException && (err.name === 'OverconstrainedError' || err.name === 'NotFoundError')) {
+      localStorage.removeItem(DEVICE_KEY);
+      camera.set({ deviceId: null });
+      return startCamera(undefined);
+    }
+    camera.set({ status: 'error', error: describeCameraError(err) });
+    return;
+  }
+
+  const track = stream.getVideoTracks()[0];
+  const settings = track.getSettings();
+  track.addEventListener('ended', () => {
+    if (camera.get().stream === stream) {
+      camera.set({ status: 'error', stream: null, error: 'The camera was disconnected. Reconnect it and press Start camera.' });
+    }
+  });
+
+  const id = settings.deviceId ?? deviceId ?? null;
+  if (id) localStorage.setItem(DEVICE_KEY, id);
+  localStorage.setItem(ENABLED_KEY, '1');
+
+  camera.set({
+    status: 'on',
+    stream,
+    deviceId: id,
+    width: settings.width ?? null,
+    height: settings.height ?? null,
+    error: null,
+  });
+  await refreshDevices();
+}
+
+export function stopCamera(): void {
+  closeCamera(camera.get().stream);
+  localStorage.removeItem(ENABLED_KEY);
+  camera.set({ status: 'off', stream: null, width: null, height: null, error: null });
+}
+
+export async function refreshDevices(): Promise<void> {
+  if (!navigator.mediaDevices?.enumerateDevices) return;
+  camera.set({ devices: await listCameras() });
+}
+
+export function cameraWasEnabled(): boolean {
+  return localStorage.getItem(ENABLED_KEY) === '1';
+}
+
+if (navigator.mediaDevices) {
+  navigator.mediaDevices.addEventListener('devicechange', () => void refreshDevices());
+}
