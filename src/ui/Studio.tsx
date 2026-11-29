@@ -3,7 +3,7 @@ import { cameraWasEnabled, startCamera } from '../state/camera';
 import {
   changeHold, deleteSelected, duplicateSelected, moveSelected, selectEnd, selectStart, selectStep,
 } from '../state/edit';
-import { capture } from '../state/studio';
+import { capture, redo, undo } from '../state/studio';
 import { stepOnionCount, toggleView } from '../state/view';
 import { CameraPanel } from './CameraPanel';
 import { DropTarget } from './ImportControls';
@@ -33,6 +33,9 @@ export function Studio() {
     { key: '+', label: 'Longer hold', run: () => void changeHold(1) },
     { key: '=', label: 'Longer hold', run: () => void changeHold(1) },
     { key: '-', label: 'Shorter hold', run: () => void changeHold(-1) },
+    { key: 'z', mods: ['mod'], label: 'Undo', run: () => void undo() },
+    { key: 'z', mods: ['mod', 'shift'], label: 'Redo', run: () => void redo() },
+    { key: 'y', mods: ['mod'], label: 'Redo', run: () => void redo() },
     { key: 'o', label: 'Onion skin on/off', run: () => toggleView('onion') },
     { key: '[', label: 'Fewer onion frames', run: () => stepOnionCount(-1) },
     { key: ']', label: 'More onion frames', run: () => stepOnionCount(1) },

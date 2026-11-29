@@ -1,8 +1,10 @@
 import { grabFrame } from '../capture/grab';
+import type { EncodedFrame } from '../capture/encode';
 import { insertAt } from '../model/timeline';
 import type { FrameRef, Project } from '../model/types';
 import { collectGarbage, getImage, getProject, getThumb, saveCapture, saveProject } from '../storage/db';
 import { ensurePersistent, isPersisted } from '../storage/persist';
+import { history, type Snapshot } from './history';
 import { clearImageUrls, setImageLoader } from './images';
 import { createStore } from './store';
 
@@ -39,12 +41,6 @@ export function setStageVideo(el: HTMLVideoElement | null): void {
   stageVideo = el;
 }
 
-export function currentProject(): Project {
-  const p = studio.get().project;
-  if (!p) throw new Error('No project is open.');
-  return p;
-}
-
 /** Ids of the frames before the insertion point, nearest last. */
 export function previousIds(state: StudioState): string[] {
   return state.project ? state.project.frames.slice(0, state.selected + 1).map((f) => f.id) : [];
@@ -54,74 +50,127 @@ export function lastProjectId(): string | null {
   return localStorage.getItem(LAST_PROJECT_KEY);
 }
 
-export async function openProject(id: string): Promise<boolean> {
-  const project = await getProject(id);
-  if (!project) {
-    localStorage.removeItem(LAST_PROJECT_KEY);
-    return false;
-  }
-  await collectGarbage(project);
-  clearImageUrls();
-  localStorage.setItem(LAST_PROJECT_KEY, id);
-  studio.set({
-    project,
-    selected: project.frames.length - 1,
-    capturing: false,
-    error: null,
-    persisted: await isPersisted(),
+// Every change to the open film runs here in order, against the state at the
+// moment it runs, so saves never land out of order or overwrite a newer edit.
+let queue: Promise<unknown> = Promise.resolve();
+function enqueue<T>(task: () => Promise<T>): Promise<T> {
+  const run = queue.then(task, task);
+  queue = run.catch(() => undefined);
+  return run;
+}
+
+export function openProject(id: string): Promise<boolean> {
+  return enqueue(async () => {
+    const project = await getProject(id);
+    if (!project) {
+      localStorage.removeItem(LAST_PROJECT_KEY);
+      return false;
+    }
+    await collectGarbage(project);
+    history.reset();
+    clearImageUrls();
+    localStorage.setItem(LAST_PROJECT_KEY, id);
+    studio.set({
+      project,
+      selected: project.frames.length - 1,
+      capturing: false,
+      error: null,
+      playhead: null,
+      persisted: await isPersisted(),
+    });
+    return true;
   });
-  return true;
 }
 
 export function closeProject(): void {
   localStorage.removeItem(LAST_PROJECT_KEY);
+  history.reset();
   clearImageUrls();
-  studio.set({ project: null, selected: -1, error: null });
+  studio.set({ project: null, selected: -1, error: null, playhead: null });
 }
 
 export function select(index: number): void {
   const p = studio.get().project;
   if (!p) return;
-  studio.set({ selected: Math.max(-1, Math.min(p.frames.length - 1, index)) });
+  studio.set({ selected: clampSelection(index, p.frames.length) });
 }
 
-/** Save a new frame order; `selected` defaults to keeping the same index in range. */
-export async function setFrames(frames: FrameRef[], selected?: number): Promise<void> {
-  const p = currentProject();
-  const next = { ...p, frames };
-  studio.set({
-    project: next,
-    selected: Math.max(-1, Math.min(frames.length - 1, selected ?? studio.get().selected)),
+export function snapshot(): Snapshot {
+  const s = studio.get();
+  return { frames: s.project?.frames ?? [], selected: s.selected };
+}
+
+export type FrameEdit = (frames: FrameRef[], selected: number) => { frames: FrameRef[]; selected: number } | null;
+
+/** Apply an edit to the timeline, show it at once and save it. Returning null makes no change. */
+export function editFrames(edit: FrameEdit, record = true): Promise<void> {
+  return enqueue(async () => {
+    const { project, selected } = studio.get();
+    if (!project) return;
+    const out = edit(project.frames, selected);
+    if (!out) return;
+    if (record) history.push(snapshot());
+    const next = { ...project, frames: out.frames, updatedAt: Date.now() };
+    studio.set({ project: next, selected: clampSelection(out.selected, out.frames.length) });
+    await saveProject(next);
   });
-  studio.set({ project: await saveProject(next) });
 }
 
-export async function updateProject(patch: Partial<Pick<Project, 'name' | 'fps'>>): Promise<void> {
-  const next = { ...currentProject(), ...patch };
-  studio.set({ project: next });
-  studio.set({ project: await saveProject(next) });
+export function undo(): Promise<void> {
+  const prev = history.undo(snapshot());
+  return prev ? editFrames(() => prev, false) : Promise.resolve();
+}
+
+export function redo(): Promise<void> {
+  const next = history.redo(snapshot());
+  return next ? editFrames(() => next, false) : Promise.resolve();
+}
+
+export function updateProject(patch: Partial<Pick<Project, 'name' | 'fps'>>): Promise<void> {
+  return enqueue(async () => {
+    const project = studio.get().project;
+    if (!project) return;
+    const next = { ...project, ...patch, updatedAt: Date.now() };
+    studio.set({ project: next });
+    await saveProject(next);
+  });
+}
+
+/**
+ * Store an encoded frame and insert it at `index` (default: after the
+ * selection), then select it. Resolves once the frame is safely written.
+ */
+export function addFrame(frame: EncodedFrame, index?: number, record = true): Promise<void> {
+  return enqueue(async () => {
+    const { project, selected } = studio.get();
+    if (!project) return;
+    const at = index ?? selected + 1;
+    const id = crypto.randomUUID();
+    const before = snapshot();
+    const saved = await saveCapture(
+      {
+        ...project,
+        width: project.width ?? frame.width,
+        height: project.height ?? frame.height,
+        frames: insertAt(project.frames, at, id),
+      },
+      { id, projectId: project.id, image: frame.image, width: frame.width, height: frame.height, createdAt: Date.now() },
+      { id, thumb: frame.thumb },
+    );
+    if (record) history.push(before);
+    studio.set({ project: saved, selected: at });
+  });
 }
 
 export async function capture(): Promise<void> {
-  const { project, selected, capturing } = studio.get();
+  const { project, capturing } = studio.get();
   if (!project || capturing || !stageVideo || !stageVideo.srcObject) return;
   studio.set({ capturing: true, error: null });
   try {
     const target = project.width && project.height ? { width: project.width, height: project.height } : undefined;
-    const g = await grabFrame(stageVideo, target);
-    const id = crypto.randomUUID();
-    const next: Project = {
-      ...project,
-      width: project.width ?? g.width,
-      height: project.height ?? g.height,
-      frames: insertAt(project.frames, selected + 1, id),
-    };
-    const saved = await saveCapture(
-      next,
-      { id, projectId: project.id, image: g.image, width: g.width, height: g.height, createdAt: Date.now() },
-      { id, thumb: g.thumb },
-    );
-    studio.set((s) => ({ project: saved, selected: selected + 1, shot: s.shot + 1 }));
+    const frame = await grabFrame(stageVideo, target);
+    await addFrame(frame);
+    studio.set((s) => ({ shot: s.shot + 1 }));
     if (!studio.get().persisted) void ensurePersistent().then((persisted) => studio.set({ persisted }));
   } catch (err) {
     studio.set({ error: describeSaveError(err) });
@@ -135,4 +184,8 @@ export function describeSaveError(err: unknown): string {
     return 'Storage is full, so the frame was not saved. Export and delete old projects to make room.';
   }
   return err instanceof Error ? err.message : 'The frame could not be saved.';
+}
+
+function clampSelection(index: number, length: number): number {
+  return Math.max(-1, Math.min(length - 1, index));
 }

@@ -251,12 +251,15 @@ button.active { border-color: var(--accent); color: var(--accent); }
 }
 
 .shutter-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: center;
   gap: 16px;
   padding: 0 16px 12px;
 }
+.shutter-bar > .notice { grid-column: 1 / -1; }
+.frame-count { justify-self: start; }
+.shutter-bar > .row:first-child { justify-self: end; }
 .shutter {
   width: 52px;
   height: 52px;

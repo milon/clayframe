@@ -1,10 +1,9 @@
 import { fileToFrame, folderName, sortImages } from '../import/folder';
-import { insertAt } from '../model/timeline';
-import type { Project } from '../model/types';
-import { createProject, getProject, saveCapture } from '../storage/db';
+import { createProject } from '../storage/db';
 import { ensurePersistent } from '../storage/persist';
+import { history } from './history';
 import { createStore } from './store';
-import { describeSaveError, openProject, studio } from './studio';
+import { addFrame, describeSaveError, openProject, snapshot, studio } from './studio';
 
 export interface ImportState {
   running: boolean;
@@ -33,6 +32,7 @@ export function dismissImport(): void {
 /**
  * Turn image files into frames. Without an open film a new one is created
  * (named after the folder); with one, frames go after the selected frame.
+ * The whole import is one undo step.
  */
 export async function importImages(files: File[]): Promise<void> {
   if (importer.get().running) return;
@@ -46,36 +46,27 @@ export async function importImages(files: File[]): Promise<void> {
   const { signal } = controller;
   importer.set({ running: true, done: 0, total: sorted.length, skipped: [], error: null, finished: false });
 
-  const open = studio.get().project;
-  let project: Project = open ?? await createProject(folderName(files) || 'Imported film', 12);
-  let at = open ? studio.get().selected + 1 : 0;
+  if (!studio.get().project) {
+    const created = await createProject(folderName(files) || 'Imported film', 12);
+    await openProject(created.id);
+  }
+  const projectId = studio.get().project!.id;
+  history.push(snapshot());
   const skipped: string[] = [];
 
   try {
     for (let i = 0; i < sorted.length && !signal.aborted; i++) {
+      const project = studio.get().project;
+      if (project?.id !== projectId) break;
       const file = sorted[i];
-      let frame;
       try {
-        frame = await fileToFrame(file, project.width, project.height);
-      } catch {
+        const frame = await fileToFrame(file, project.width, project.height);
+        await addFrame(frame, undefined, false);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'QuotaExceededError') throw err;
         skipped.push(file.webkitRelativePath || file.name);
-        importer.set({ done: i + 1, skipped: skipped.slice() });
-        continue;
       }
-      const id = crypto.randomUUID();
-      project = await saveCapture(
-        {
-          ...project,
-          width: project.width ?? frame.width,
-          height: project.height ?? frame.height,
-          frames: insertAt(project.frames, at, id),
-        },
-        { id, projectId: project.id, image: frame.image, width: frame.width, height: frame.height, createdAt: Date.now() },
-        { id, thumb: frame.thumb },
-      );
-      if (open && studio.get().project?.id === project.id) studio.set({ project, selected: at });
-      at++;
-      importer.set({ done: i + 1 });
+      importer.set({ done: i + 1, skipped: skipped.slice() });
     }
     void ensurePersistent().then((persisted) => studio.set({ persisted }));
   } catch (err) {
@@ -83,10 +74,5 @@ export async function importImages(files: File[]): Promise<void> {
   } finally {
     controller = null;
     importer.set({ running: false, finished: true, skipped });
-    if (!open) await openProject(project.id);
-    else if (studio.get().project?.id === project.id) {
-      const latest = await getProject(project.id);
-      if (latest) studio.set({ project: latest });
-    }
   }
 }
