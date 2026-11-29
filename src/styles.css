@@ -130,6 +130,76 @@ button.active { border-color: var(--accent); color: var(--accent); }
 .project-open img { width: 100%; height: 100%; object-fit: contain; }
 .project-meta { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; font-size: 13px; }
 
+.timeline {
+  grid-area: timeline;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  min-width: 0;
+}
+.strip {
+  list-style: none;
+  margin: 0;
+  padding: 10px 16px 12px;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  align-items: flex-start;
+}
+.cell { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.cell-body {
+  position: relative;
+  width: 112px;
+  height: 63px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: #000;
+}
+.cell-start .cell-body {
+  width: 48px;
+  background: var(--panel-2);
+  border: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 11px;
+}
+.cell-body img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cell.selected .cell-body { border-color: var(--accent); }
+.cell.playing .cell-body { border-color: var(--text); }
+.cell.selected::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -5px;
+  width: 3px;
+  height: 63px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.cell.drop-before::before, .cell.drop-after::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 3px;
+  height: 63px;
+  background: var(--text);
+}
+.cell.drop-before::before { left: -5px; }
+.cell.drop-after::after { right: -5px; }
+.cell-index, .cell-hold {
+  position: absolute;
+  bottom: 2px;
+  font-size: 10px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgb(0 0 0 / .65);
+}
+.cell-index { left: 2px; }
+.cell-hold { right: 2px; color: var(--accent); font-weight: 600; }
+.cell-tools { display: flex; gap: 2px; }
+.cell-tools button { padding: 0 6px; font-size: 12px; line-height: 20px; }
+.cell-placeholder { display: block; width: 100%; height: 100%; background: var(--panel-2); }
+
 .drop-overlay {
   position: fixed;
   inset: 0;

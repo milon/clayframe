@@ -1,5 +1,8 @@
 import { useEffect, useMemo } from 'preact/hooks';
 import { cameraWasEnabled, startCamera } from '../state/camera';
+import {
+  changeHold, deleteSelected, duplicateSelected, moveSelected, selectEnd, selectStart, selectStep,
+} from '../state/edit';
 import { capture } from '../state/studio';
 import { stepOnionCount, toggleView } from '../state/view';
 import { CameraPanel } from './CameraPanel';
@@ -8,6 +11,7 @@ import { useShortcuts, type Shortcut } from './keys';
 import { ProjectPanel } from './ProjectPanel';
 import { ShutterBar } from './ShutterBar';
 import { Stage } from './Stage';
+import { Timeline } from './Timeline';
 import { ViewPanel } from './ViewPanel';
 
 export function Studio() {
@@ -17,6 +21,18 @@ export function Studio() {
 
   const shortcuts = useMemo<Shortcut[]>(() => [
     { key: ' ', label: 'Capture frame', run: () => void capture() },
+    { key: 'ArrowLeft', label: 'Previous frame', run: () => selectStep(-1) },
+    { key: 'ArrowRight', label: 'Next frame', run: () => selectStep(1) },
+    { key: 'Home', label: 'Insert at the start', run: selectStart },
+    { key: 'End', label: 'Go to the last frame', run: selectEnd },
+    { key: 'ArrowLeft', mods: ['alt'], label: 'Move frame left', run: () => void moveSelected(-1) },
+    { key: 'ArrowRight', mods: ['alt'], label: 'Move frame right', run: () => void moveSelected(1) },
+    { key: 'Backspace', label: 'Delete frame', run: () => void deleteSelected() },
+    { key: 'Delete', label: 'Delete frame', run: () => void deleteSelected() },
+    { key: 'd', label: 'Duplicate frame', run: () => void duplicateSelected() },
+    { key: '+', label: 'Longer hold', run: () => void changeHold(1) },
+    { key: '=', label: 'Longer hold', run: () => void changeHold(1) },
+    { key: '-', label: 'Shorter hold', run: () => void changeHold(-1) },
     { key: 'o', label: 'Onion skin on/off', run: () => toggleView('onion') },
     { key: '[', label: 'Fewer onion frames', run: () => stepOnionCount(-1) },
     { key: ']', label: 'More onion frames', run: () => stepOnionCount(1) },
@@ -36,6 +52,7 @@ export function Studio() {
         <CameraPanel />
         <ViewPanel />
       </aside>
+      <Timeline />
     </div>
   );
 }

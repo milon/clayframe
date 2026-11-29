@@ -4,7 +4,8 @@ export type ImageKind = 'image' | 'thumb';
 export type ImageLoader = (id: string, kind: ImageKind) => Promise<Blob | undefined>;
 
 let loader: ImageLoader = async () => undefined;
-const urls = new Map<string, Promise<string | null>>();
+const pending = new Map<string, Promise<string | null>>();
+const resolved = new Map<string, string | null>();
 
 /** Where frame blobs come from. Changing it drops every cached URL. */
 export function setImageLoader(next: ImageLoader): void {
@@ -14,31 +15,39 @@ export function setImageLoader(next: ImageLoader): void {
 
 export function imageUrl(id: string, kind: ImageKind): Promise<string | null> {
   const key = `${kind}:${id}`;
-  let url = urls.get(key);
+  let url = pending.get(key);
   if (!url) {
-    url = loader(id, kind).then((blob) => (blob ? URL.createObjectURL(blob) : null));
-    urls.set(key, url);
+    url = loader(id, kind).then((blob) => {
+      const u = blob ? URL.createObjectURL(blob) : null;
+      if (pending.get(key) === url) resolved.set(key, u);
+      return u;
+    });
+    pending.set(key, url);
   }
   return url;
 }
 
 export function clearImageUrls(): void {
-  for (const url of urls.values()) void url.then((u) => u && URL.revokeObjectURL(u));
-  urls.clear();
+  for (const url of resolved.values()) if (url) URL.revokeObjectURL(url);
+  pending.clear();
+  resolved.clear();
 }
 
-/** Resolve object URLs for a list of frame ids; entries stay null until loaded. */
+/** Object URLs for frame ids. Known ones return at once; the rest fill in as they load. */
 export function useImageUrls(ids: string[], kind: ImageKind): (string | null)[] {
+  const [, rerender] = useState(0);
   const key = ids.join(',');
-  const [resolved, setResolved] = useState<{ key: string; urls: (string | null)[] }>({ key: '', urls: [] });
 
   useEffect(() => {
     let live = true;
-    void Promise.all(ids.map((id) => imageUrl(id, kind))).then((list) => {
-      if (live) setResolved({ key, urls: list });
-    });
+    const missing = ids.filter((id) => !resolved.has(`${kind}:${id}`));
+    if (missing.length) {
+      void Promise.all(missing.map((id) => imageUrl(id, kind))).then(() => {
+        if (live) rerender((n) => n + 1);
+      });
+    }
     return () => { live = false; };
   }, [key, kind]);
 
-  return resolved.key === key ? resolved.urls : ids.map(() => null);
+  return ids.map((id) => resolved.get(`${kind}:${id}`) ?? null);
 }

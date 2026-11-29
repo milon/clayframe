@@ -15,6 +15,8 @@ export interface StudioState {
   shot: number;
   error: string | null;
   persisted: boolean | null;
+  /** Timeline index being shown by playback, or null when not playing. */
+  playhead: number | null;
 }
 
 const LAST_PROJECT_KEY = 'clayframe.lastProject';
@@ -28,6 +30,7 @@ export const studio = createStore<StudioState>({
   shot: 0,
   error: null,
   persisted: null,
+  playhead: null,
 });
 
 let stageVideo: HTMLVideoElement | null = null;
