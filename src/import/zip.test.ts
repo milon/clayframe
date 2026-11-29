@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { planZip } from '../export/manifest';
+import type { Project } from '../model/types';
+import { parseManifest, planImport } from './zip';
+
+const project: Project = {
+  id: 'p', name: 'Ball', fps: 15, width: 800, height: 600, createdAt: 0, updatedAt: 0,
+  frames: [{ id: 'a', hold: 1 }, { id: 'b', hold: 3 }, { id: 'a', hold: 2 }],
+};
+
+describe('parseManifest', () => {
+  it('reads back what export writes', () => {
+    const { manifest } = planZip(project, false);
+    expect(parseManifest(JSON.stringify(manifest))).toEqual(manifest);
+  });
+
+  it('rejects other JSON', () => {
+    expect(parseManifest('{"name":"x"}')).toBeNull();
+    expect(parseManifest('not json')).toBeNull();
+  });
+
+  it('clamps bad values', () => {
+    const m = parseManifest(JSON.stringify({
+      app: 'clayframe', version: 1, name: ' ', fps: 0, width: -1,
+      frames: [{ file: 'a.jpg', hold: 99 }, { hold: 1 }, { file: 'b.jpg', hold: 'x' }],
+    }))!;
+    expect(m.name).toBe('Imported film');
+    expect(m.fps).toBe(12);
+    expect(m.width).toBeNull();
+    expect(m.frames).toEqual([{ file: 'a.jpg', hold: 8 }, { file: 'b.jpg', hold: 1 }]);
+  });
+});
+
+describe('planImport', () => {
+  it('stores each shot once and rebuilds order and holds', () => {
+    const { manifest, files } = planZip(project, false);
+    const plan = planImport(manifest, new Set(files.map((f) => f.path)));
+    expect(plan.files).toEqual(['frames/frame_0001.jpg', 'frames/frame_0002.jpg']);
+    expect(plan.timeline).toEqual([{ file: 0, hold: 1 }, { file: 1, hold: 3 }, { file: 0, hold: 2 }]);
+  });
+
+  it('drops frames whose file is missing', () => {
+    const { manifest } = planZip(project, true);
+    const plan = planImport(manifest, new Set(['frames/frame_0002.jpg']));
+    expect(plan.files).toEqual(['frames/frame_0002.jpg']);
+    expect(plan.timeline).toEqual([{ file: 0, hold: 1 }]);
+  });
+});

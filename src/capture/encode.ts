@@ -31,14 +31,17 @@ export async function encodeFrame(
   ctx.fillRect(0, 0, width, height);
   ctx.drawImage(source, (width - dw) / 2, (height - dh) / 2, dw, dh);
   const image = await toJpeg(canvas, quality);
+  const thumb = await encodeThumb(canvas, width, height);
+  return { image, thumb, width, height };
+}
 
+/** Timeline thumbnail for an image that is already frame-sized. */
+export function encodeThumb(source: CanvasImageSource, width: number, height: number): Promise<Blob> {
   const thumbH = Math.max(1, Math.round((height / width) * THUMB_WIDTH));
   const small = makeCanvas(THUMB_WIDTH, thumbH);
   (small.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D)
-    .drawImage(canvas, 0, 0, THUMB_WIDTH, thumbH);
-  const thumb = await toJpeg(small, 0.7);
-
-  return { image, thumb, width, height };
+    .drawImage(source, 0, 0, THUMB_WIDTH, thumbH);
+  return toJpeg(small, 0.7);
 }
 
 function makeCanvas(width: number, height: number): Canvas2D {

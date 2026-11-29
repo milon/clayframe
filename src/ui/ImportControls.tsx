@@ -23,9 +23,9 @@ export function ImportButtons({ folderLabel = 'Import folder…' }: { folderLabe
   return (
     <div class="row">
       <button type="button" disabled={running} onClick={() => folderRef.current?.click()}>{folderLabel}</button>
-      <button type="button" disabled={running} onClick={() => filesRef.current?.click()}>Images…</button>
+      <button type="button" disabled={running} onClick={() => filesRef.current?.click()}>Images or zip…</button>
       <input ref={folderRef} type="file" multiple hidden onChange={(e) => take(e.currentTarget as HTMLInputElement)} />
-      <input ref={filesRef} type="file" multiple accept="image/*" hidden onChange={(e) => take(e.currentTarget as HTMLInputElement)} />
+      <input ref={filesRef} type="file" multiple accept="image/*,.zip,application/zip" hidden onChange={(e) => take(e.currentTarget as HTMLInputElement)} />
     </div>
   );
 }
@@ -84,13 +84,19 @@ export function ImportStatus() {
     <div class="toast" role="status">
       {s.running ? (
         <>
-          <p>Importing {s.done} of {s.total}…</p>
-          <progress max={s.total} value={s.done} />
+          <p>{s.total ? `Importing ${s.done} of ${s.total}…` : 'Reading…'}</p>
+          {s.total ? <progress max={s.total} value={s.done} /> : <progress />}
           <div class="row"><button onClick={cancelImport}>Cancel</button></div>
         </>
       ) : (
         <>
-          {s.error ? <p class="notice error">{s.error}</p> : <p>Imported {imported} {imported === 1 ? 'image' : 'images'}.</p>}
+          {s.error ? (
+            <p class="notice error">{s.error}</p>
+          ) : s.restored ? (
+            <p>Restored “{s.restored}” as a new film.</p>
+          ) : (
+            <p>Imported {imported} {imported === 1 ? 'image' : 'images'}.</p>
+          )}
           {s.skipped.length > 0 && (
             <details>
               <summary>{s.skipped.length} could not be read</summary>

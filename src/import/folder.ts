@@ -1,4 +1,4 @@
-import { encodeFrame, type EncodedFrame } from '../capture/encode';
+import { encodeFrame, encodeThumb, type EncodedFrame } from '../capture/encode';
 
 const IMAGE_EXT = /\.(jpe?g|png|webp|gif|bmp|avif)$/i;
 
@@ -56,15 +56,25 @@ export async function fileToFrame(
   width: number | null,
   height: number | null,
   quality?: number,
+  /** Keep a JPEG's original bytes when it already matches the frame size, as Clayframe's own exports do. */
+  reuseJpeg = false,
 ): Promise<EncodedFrame> {
   const bitmap = await createImageBitmap(file);
   try {
     const w = width ?? even(bitmap.width);
     const h = height ?? even(bitmap.height);
+    if (reuseJpeg && isJpeg(file) && bitmap.width === w && bitmap.height === h) {
+      const image = file.type === 'image/jpeg' ? file : new Blob([file], { type: 'image/jpeg' });
+      return { image, thumb: await encodeThumb(bitmap, w, h), width: w, height: h };
+    }
     return await encodeFrame(bitmap, bitmap.width, bitmap.height, w, h, quality);
   } finally {
     bitmap.close();
   }
+}
+
+function isJpeg(file: File): boolean {
+  return file.type === 'image/jpeg' || /\.jpe?g$/i.test(file.name);
 }
 
 function even(n: number): number {
