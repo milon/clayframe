@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import type { Project } from '../model/types';
+import { planZip } from './manifest';
+
+const project: Project = {
+  id: 'p', name: 'Walk', fps: 12, width: 640, height: 360,
+  frames: [{ id: 'a', hold: 2 }, { id: 'b', hold: 1 }, { id: 'a', hold: 1 }],
+  createdAt: 0, updatedAt: 0,
+};
+
+describe('planZip', () => {
+  it('writes one file per output frame when holds are expanded', () => {
+    const plan = planZip(project, true);
+    expect(plan.files.map((f) => `${f.id}:${f.path}`)).toEqual([
+      'a:frames/frame_0001.jpg', 'a:frames/frame_0002.jpg', 'b:frames/frame_0003.jpg', 'a:frames/frame_0004.jpg',
+    ]);
+    expect(plan.manifest.frames.every((f) => f.hold === 1)).toBe(true);
+  });
+
+  it('stores each shot once and keeps holds otherwise', () => {
+    const plan = planZip(project, false);
+    expect(plan.files.map((f) => f.id)).toEqual(['a', 'b']);
+    expect(plan.manifest.frames).toEqual([
+      { file: 'frames/frame_0001.jpg', hold: 2 },
+      { file: 'frames/frame_0002.jpg', hold: 1 },
+      { file: 'frames/frame_0001.jpg', hold: 1 },
+    ]);
+  });
+
+  it('widens numbering for long films', () => {
+    const long = { ...project, frames: Array.from({ length: 12000 }, (_, i) => ({ id: `f${i}`, hold: 1 })) };
+    expect(planZip(long, true).files[0].path).toBe('frames/frame_00001.jpg');
+  });
+});

@@ -10,6 +10,7 @@ import { studio } from '../state/studio';
 const FORMATS: { id: ExportFormat; label: string; hint: string }[] = [
   { id: 'mp4', label: 'MP4 video', hint: 'H.264, plays everywhere. Encodes faster than real time.' },
   { id: 'webm', label: 'WebM video', hint: 'Recorded in real time, so it takes as long as the film. Keep this tab in front.' },
+  { id: 'zip', label: 'Image sequence (zip)', hint: 'Full-size JPEGs plus project.json. Also a backup you can import later.' },
 ];
 
 export function ExportDialog() {
@@ -60,18 +61,35 @@ export function ExportDialog() {
         })}
       </fieldset>
 
-      <fieldset disabled={s.running}>
-        <legend>Size</legend>
-        <div class="row">
-          {(Object.keys(SIZE_LABELS) as SizePreset[]).map((p) => (
-            <label key={p} class="check">
-              <input type="radio" name="size" checked={s.size === p} onChange={() => exporter.set({ size: p })} />
-              {SIZE_LABELS[p]}
-            </label>
-          ))}
-        </div>
-        {sized && <p class="muted">{sized.width}×{sized.height}</p>}
-      </fieldset>
+      {s.format === 'zip' ? (
+        <fieldset disabled={s.running}>
+          <legend>Frames</legend>
+          <label class="choice">
+            <input type="checkbox" checked={s.expandHolds} onChange={() => exporter.set({ expandHolds: !s.expandHolds })} />
+            <span>
+              <strong>Expand holds</strong><br />
+              <span class="muted">
+                {s.expandHolds
+                  ? 'One numbered file per frame of film, ready for any video editor.'
+                  : 'Each shot stored once; project.json keeps order and holds. Best for backups.'}
+              </span>
+            </span>
+          </label>
+        </fieldset>
+      ) : (
+        <fieldset disabled={s.running}>
+          <legend>Size</legend>
+          <div class="row">
+            {(Object.keys(SIZE_LABELS) as SizePreset[]).map((p) => (
+              <label key={p} class="check">
+                <input type="radio" name="size" checked={s.size === p} onChange={() => exporter.set({ size: p })} />
+                {SIZE_LABELS[p]}
+              </label>
+            ))}
+          </div>
+          {sized && <p class="muted">{sized.width}×{sized.height}</p>}
+        </fieldset>
+      )}
 
       {s.running && <progress max={s.total} value={s.done} />}
       {s.error && <p class="notice error">{s.error}</p>}

@@ -31,7 +31,7 @@ export function App() {
             <span class="muted">/</span>
             <span>{project.name}</span>
             <span class="spacer" />
-            <button class="primary" disabled={project.frames.length === 0} onClick={openExport}>Export…</button>
+            <button class="primary" disabled={project.frames.length === 0} onClick={() => openExport()}>Export…</button>
             <button onClick={back}>All films</button>
           </>
         )}

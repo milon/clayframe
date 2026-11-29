@@ -2,12 +2,13 @@ import { download, ExportCancelled, exportFilename } from '../export/download';
 import { exportMp4, mp4Supported } from '../export/mp4';
 import { exportSize, type SizePreset } from '../export/size';
 import { exportWebm, recorderMimeType } from '../export/webm';
+import { exportZip } from '../export/zip';
 import { expand } from '../model/timeline';
 import { createStore } from './store';
 import { stopPlayback } from './playback';
 import { studio } from './studio';
 
-export type ExportFormat = 'mp4' | 'webm';
+export type ExportFormat = 'mp4' | 'webm' | 'zip';
 
 export interface ExportState {
   open: boolean;
@@ -17,12 +18,14 @@ export interface ExportState {
   error: string | null;
   format: ExportFormat;
   size: SizePreset;
+  expandHolds: boolean;
 }
 
 export function formatAvailable(format: ExportFormat): boolean {
   switch (format) {
     case 'mp4': return mp4Supported();
     case 'webm': return recorderMimeType() !== null;
+    case 'zip': return true;
   }
 }
 
@@ -34,13 +37,14 @@ export const exporter = createStore<ExportState>({
   error: null,
   format: mp4Supported() ? 'mp4' : 'webm',
   size: 'original',
+  expandHolds: true,
 });
 
 let controller: AbortController | null = null;
 
-export function openExport(): void {
+export function openExport(format?: ExportFormat): void {
   stopPlayback();
-  exporter.set({ open: true, error: null, done: 0, total: 0 });
+  exporter.set({ open: true, error: null, done: 0, total: 0, ...(format ? { format } : {}) });
 }
 
 export function closeExport(): void {
@@ -55,17 +59,22 @@ export function cancelExport(): void {
 export async function runExport(): Promise<void> {
   const project = studio.get().project;
   if (!project || exporter.get().running || project.frames.length === 0 || !project.width || !project.height) return;
-  const { format, size: preset } = exporter.get();
-  const size = exportSize(project.width, project.height, preset);
-  const seq = expand(project.frames);
+  const { format, size: preset, expandHolds } = exporter.get();
 
   controller = new AbortController();
-  exporter.set({ running: true, done: 0, total: seq.length, error: null });
+  const { signal } = controller;
+  exporter.set({ running: true, done: 0, total: 0, error: null });
+  const onProgress = (done: number, total: number) => exporter.set({ done, total });
   try {
-    const onProgress = (done: number, total: number) => exporter.set({ done, total });
-    const opts = { seq, fps: project.fps, size, onProgress, signal: controller.signal };
-    const blob = format === 'mp4' ? await exportMp4(opts) : await exportWebm(opts);
-    download(blob, exportFilename(project.name, blob.type === 'video/mp4' ? 'mp4' : 'webm'));
+    if (format === 'zip') {
+      const blob = await exportZip(project, expandHolds, onProgress, signal);
+      download(blob, exportFilename(project.name, 'zip'));
+    } else {
+      const size = exportSize(project.width, project.height, preset);
+      const opts = { seq: expand(project.frames), fps: project.fps, size, onProgress, signal };
+      const blob = format === 'mp4' ? await exportMp4(opts) : await exportWebm(opts);
+      download(blob, exportFilename(project.name, blob.type === 'video/mp4' ? 'mp4' : 'webm'));
+    }
     exporter.set({ open: false });
   } catch (err) {
     if (!(err instanceof ExportCancelled)) {
