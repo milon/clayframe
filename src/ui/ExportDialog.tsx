@@ -11,6 +11,7 @@ const FORMATS: { id: ExportFormat; label: string; hint: string }[] = [
   { id: 'mp4', label: 'MP4 video', hint: 'H.264, plays everywhere. Encodes faster than real time.' },
   { id: 'webm', label: 'WebM video', hint: 'Recorded in real time, so it takes as long as the film. Keep this tab in front.' },
   { id: 'zip', label: 'Image sequence (zip)', hint: 'Full-size JPEGs plus project.json. Also a backup you can import later.' },
+  { id: 'folder', label: 'Image sequence (folder)', hint: 'The same files written straight into a folder you pick. No unzipping.' },
 ];
 
 export function ExportDialog() {
@@ -61,7 +62,7 @@ export function ExportDialog() {
         })}
       </fieldset>
 
-      {s.format === 'zip' ? (
+      {s.format === 'zip' || s.format === 'folder' ? (
         <fieldset disabled={s.running}>
           <legend>Frames</legend>
           <label class="choice">

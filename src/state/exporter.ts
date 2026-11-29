@@ -3,12 +3,13 @@ import { exportMp4, mp4Supported } from '../export/mp4';
 import { exportSize, type SizePreset } from '../export/size';
 import { exportWebm, recorderMimeType } from '../export/webm';
 import { exportZip } from '../export/zip';
+import { exportFolder, folderExportSupported, pickFolder } from '../export/folder';
 import { expand } from '../model/timeline';
 import { createStore } from './store';
 import { stopPlayback } from './playback';
 import { studio } from './studio';
 
-export type ExportFormat = 'mp4' | 'webm' | 'zip';
+export type ExportFormat = 'mp4' | 'webm' | 'zip' | 'folder';
 
 export interface ExportState {
   open: boolean;
@@ -26,6 +27,7 @@ export function formatAvailable(format: ExportFormat): boolean {
     case 'mp4': return mp4Supported();
     case 'webm': return recorderMimeType() !== null;
     case 'zip': return true;
+    case 'folder': return folderExportSupported();
   }
 }
 
@@ -61,12 +63,25 @@ export async function runExport(): Promise<void> {
   if (!project || exporter.get().running || project.frames.length === 0 || !project.width || !project.height) return;
   const { format, size: preset, expandHolds } = exporter.get();
 
+  let folder: FileSystemDirectoryHandle | null = null;
+  if (format === 'folder') {
+    try {
+      folder = await pickFolder();
+    } catch (err) {
+      exporter.set({ error: err instanceof Error ? err.message : 'Could not open that folder.' });
+      return;
+    }
+    if (!folder) return;
+  }
+
   controller = new AbortController();
   const { signal } = controller;
   exporter.set({ running: true, done: 0, total: 0, error: null });
   const onProgress = (done: number, total: number) => exporter.set({ done, total });
   try {
-    if (format === 'zip') {
+    if (folder) {
+      await exportFolder(folder, exportFilename(project.name), project, expandHolds, onProgress, signal);
+    } else if (format === 'zip') {
       const blob = await exportZip(project, expandHolds, onProgress, signal);
       download(blob, exportFilename(project.name, 'zip'));
     } else {
