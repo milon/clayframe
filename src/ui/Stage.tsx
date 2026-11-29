@@ -9,7 +9,7 @@ export function Stage() {
   const stream = useStore(camera, (s) => s.stream);
   const previous = useStore(studio, previousIds);
   const shot = useStore(studio, (s) => s.shot);
-  const project = useStore(studio, (s) => s.project);
+  const project = useStore(studio, (s) => s.project!);
   const v = useStore(view, (s) => s);
   const videoRef = useRef<HTMLVideoElement>(null);
 

@@ -81,8 +81,13 @@ export async function startCamera(deviceId = camera.get().deviceId ?? undefined)
 }
 
 export function stopCamera(): void {
-  closeCamera(camera.get().stream);
   localStorage.removeItem(ENABLED_KEY);
+  releaseCamera();
+}
+
+/** Turn the camera off without forgetting that the user wants it on next time. */
+export function releaseCamera(): void {
+  closeCamera(camera.get().stream);
   camera.set({ status: 'off', stream: null, width: null, height: null, error: null, locked: false, locks: null });
 }
 

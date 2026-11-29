@@ -1,0 +1,87 @@
+import { useEffect, useState } from 'preact/hooks';
+import { durationSeconds } from '../model/timeline';
+import type { Project } from '../model/types';
+import { createProject, deleteProject, listProjects, saveProject } from '../storage/db';
+import { useImageUrls } from '../state/images';
+import { openProject } from '../state/studio';
+
+export const FPS_PRESETS = [6, 8, 12, 15, 24];
+
+export function ProjectList() {
+  const [projects, setProjects] = useState<Project[] | null>(null);
+  const [name, setName] = useState('');
+  const [fps, setFps] = useState(12);
+
+  const reload = () => void listProjects().then(setProjects);
+  useEffect(reload, []);
+
+  const create = async (e: Event) => {
+    e.preventDefault();
+    const p = await createProject(name.trim() || 'Untitled', fps);
+    await openProject(p.id);
+  };
+
+  return (
+    <div class="projects">
+      <form class="new-project panel" onSubmit={create}>
+        <h2>New film</h2>
+        <label class="field">
+          <span>Name</span>
+          <input type="text" value={name} placeholder="Untitled" onInput={(e) => setName((e.currentTarget as HTMLInputElement).value)} />
+        </label>
+        <label class="field">
+          <span>Frames per second</span>
+          <select value={fps} onChange={(e) => setFps(Number((e.currentTarget as HTMLSelectElement).value))}>
+            {FPS_PRESETS.map((n) => <option key={n} value={n}>{n} fps</option>)}
+          </select>
+        </label>
+        <div class="row">
+          <button class="primary" type="submit">Create</button>
+        </div>
+      </form>
+
+      <section class="project-grid">
+        {projects === null && <p class="muted">Loading…</p>}
+        {projects?.length === 0 && <p class="muted">No films yet. Create one to start shooting.</p>}
+        {projects?.map((p) => <ProjectCard key={p.id} project={p} onChange={reload} />)}
+      </section>
+    </div>
+  );
+}
+
+function ProjectCard({ project, onChange }: { project: Project; onChange: () => void }) {
+  const [thumb] = useImageUrls(project.frames.slice(0, 1).map((f) => f.id), 'thumb');
+
+  const rename = async () => {
+    const name = prompt('Rename film', project.name)?.trim();
+    if (!name || name === project.name) return;
+    await saveProject({ ...project, name });
+    onChange();
+  };
+
+  const remove = async () => {
+    if (!confirm(`Delete "${project.name}" and all ${project.frames.length} frames? This cannot be undone.`)) return;
+    await deleteProject(project.id);
+    onChange();
+  };
+
+  return (
+    <article class="project-card">
+      <button class="project-open" onClick={() => void openProject(project.id)} aria-label={`Open ${project.name}`}>
+        {thumb && <img src={thumb} alt="" />}
+        {project.frames.length === 0 && <span class="muted">No frames</span>}
+      </button>
+      <div class="project-meta">
+        <strong>{project.name}</strong>
+        <span class="muted">
+          {project.frames.length} frames · {durationSeconds(project.frames, project.fps).toFixed(1)} s · {project.fps} fps
+        </span>
+        <span class="muted">Edited {new Date(project.updatedAt).toLocaleString()}</span>
+      </div>
+      <div class="row">
+        <button onClick={() => void rename()}>Rename</button>
+        <button class="danger" onClick={() => void remove()}>Delete</button>
+      </div>
+    </article>
+  );
+}

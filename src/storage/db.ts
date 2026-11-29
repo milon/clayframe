@@ -1,0 +1,97 @@
+import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import type { FrameRecord, Project, ThumbRecord } from '../model/types';
+
+interface ClayDB extends DBSchema {
+  projects: { key: string; value: Project };
+  frames: { key: string; value: FrameRecord; indexes: { byProject: string } };
+  thumbs: { key: string; value: ThumbRecord };
+}
+
+let dbPromise: Promise<IDBPDatabase<ClayDB>> | null = null;
+
+function db(): Promise<IDBPDatabase<ClayDB>> {
+  dbPromise ??= openDB<ClayDB>('clayframe', 1, {
+    upgrade(d) {
+      d.createObjectStore('projects', { keyPath: 'id' });
+      d.createObjectStore('frames', { keyPath: 'id' }).createIndex('byProject', 'projectId');
+      d.createObjectStore('thumbs', { keyPath: 'id' });
+    },
+  });
+  return dbPromise;
+}
+
+export async function listProjects(): Promise<Project[]> {
+  const all = await (await db()).getAll('projects');
+  return all.sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+export async function getProject(id: string): Promise<Project | undefined> {
+  return (await db()).get('projects', id);
+}
+
+export async function createProject(name: string, fps = 12): Promise<Project> {
+  const now = Date.now();
+  const p: Project = {
+    id: crypto.randomUUID(), name, fps, width: null, height: null,
+    frames: [], createdAt: now, updatedAt: now,
+  };
+  await (await db()).put('projects', p);
+  return p;
+}
+
+export async function saveProject(p: Project): Promise<Project> {
+  const next = { ...p, updatedAt: Date.now() };
+  await (await db()).put('projects', next);
+  return next;
+}
+
+/** The frame, its thumbnail and the project that references it commit together or not at all. */
+export async function saveCapture(next: Project, frame: FrameRecord, thumb: ThumbRecord): Promise<Project> {
+  const saved = { ...next, updatedAt: Date.now() };
+  const tx = (await db()).transaction(['projects', 'frames', 'thumbs'], 'readwrite');
+  await Promise.all([
+    tx.objectStore('frames').put(frame),
+    tx.objectStore('thumbs').put(thumb),
+    tx.objectStore('projects').put(saved),
+    tx.done,
+  ]);
+  return saved;
+}
+
+export async function getImage(id: string): Promise<Blob | undefined> {
+  return (await (await db()).get('frames', id))?.image;
+}
+
+export async function getThumb(id: string): Promise<Blob | undefined> {
+  return (await (await db()).get('thumbs', id))?.thumb;
+}
+
+export async function deleteProject(id: string): Promise<void> {
+  const d = await db();
+  const ids = await d.getAllKeysFromIndex('frames', 'byProject', id);
+  const tx = d.transaction(['projects', 'frames', 'thumbs'], 'readwrite');
+  await Promise.all([
+    ...ids.flatMap((k) => [tx.objectStore('frames').delete(k), tx.objectStore('thumbs').delete(k)]),
+    tx.objectStore('projects').delete(id),
+    tx.done,
+  ]);
+}
+
+/** Delete frames the timeline no longer references. Only safe when no undo history can bring them back. */
+export async function collectGarbage(p: Project): Promise<number> {
+  const d = await db();
+  const used = new Set(p.frames.map((f) => f.id));
+  const ids = await d.getAllKeysFromIndex('frames', 'byProject', p.id);
+  const orphans = ids.filter((k) => !used.has(k));
+  if (orphans.length === 0) return 0;
+  const tx = d.transaction(['frames', 'thumbs'], 'readwrite');
+  await Promise.all([
+    ...orphans.flatMap((k) => [tx.objectStore('frames').delete(k), tx.objectStore('thumbs').delete(k)]),
+    tx.done,
+  ]);
+  return orphans.length;
+}
+
+export async function countFrames(projectId: string): Promise<number> {
+  return (await db()).countFromIndex('frames', 'byProject', projectId);
+}

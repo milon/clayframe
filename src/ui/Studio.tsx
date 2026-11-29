@@ -4,6 +4,7 @@ import { capture } from '../state/studio';
 import { stepOnionCount, toggleView } from '../state/view';
 import { CameraPanel } from './CameraPanel';
 import { useShortcuts, type Shortcut } from './keys';
+import { ProjectPanel } from './ProjectPanel';
 import { ShutterBar } from './ShutterBar';
 import { Stage } from './Stage';
 import { ViewPanel } from './ViewPanel';
@@ -29,6 +30,7 @@ export function Studio() {
         <ShutterBar />
       </div>
       <aside class="sidebar">
+        <ProjectPanel />
         <CameraPanel />
         <ViewPanel />
       </aside>

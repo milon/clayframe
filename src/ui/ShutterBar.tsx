@@ -5,7 +5,7 @@ import { capture, studio } from '../state/studio';
 export function ShutterBar() {
   const live = useStore(camera, (s) => s.status === 'on');
   const capturing = useStore(studio, (s) => s.capturing);
-  const count = useStore(studio, (s) => s.project.frames.length);
+  const count = useStore(studio, (s) => s.project?.frames.length ?? 0);
   const error = useStore(studio, (s) => s.error);
 
   return (

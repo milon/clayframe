@@ -1,12 +1,38 @@
+import { useEffect, useState } from 'preact/hooks';
+import { releaseCamera } from './state/camera';
+import { useStore } from './state/store';
+import { closeProject, lastProjectId, openProject, studio } from './state/studio';
+import { ProjectList } from './ui/ProjectList';
 import { Studio } from './ui/Studio';
 
 export function App() {
+  const project = useStore(studio, (s) => s.project);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const last = lastProjectId();
+    void (last ? openProject(last) : Promise.resolve(false)).finally(() => setReady(true));
+  }, []);
+
+  const back = () => {
+    releaseCamera();
+    closeProject();
+  };
+
   return (
     <main class="app">
       <header class="topbar">
         <h1 class="brand">Clayframe</h1>
+        {project && (
+          <>
+            <span class="muted">/</span>
+            <span>{project.name}</span>
+            <span class="spacer" />
+            <button onClick={back}>All films</button>
+          </>
+        )}
       </header>
-      <Studio />
+      {ready && (project ? <Studio key={project.id} /> : <ProjectList />)}
     </main>
   );
 }
