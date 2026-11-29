@@ -3,6 +3,7 @@ import { cameraWasEnabled, startCamera } from '../state/camera';
 import { capture } from '../state/studio';
 import { stepOnionCount, toggleView } from '../state/view';
 import { CameraPanel } from './CameraPanel';
+import { DropTarget } from './ImportControls';
 import { useShortcuts, type Shortcut } from './keys';
 import { ProjectPanel } from './ProjectPanel';
 import { ShutterBar } from './ShutterBar';
@@ -29,6 +30,7 @@ export function Studio() {
         <Stage />
         <ShutterBar />
       </div>
+      <DropTarget hint="Drop images to add them after the selected frame" />
       <aside class="sidebar">
         <ProjectPanel />
         <CameraPanel />

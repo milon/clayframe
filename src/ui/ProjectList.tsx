@@ -4,6 +4,7 @@ import type { Project } from '../model/types';
 import { createProject, deleteProject, listProjects, saveProject } from '../storage/db';
 import { useImageUrls } from '../state/images';
 import { openProject } from '../state/studio';
+import { DropTarget, ImportButtons } from './ImportControls';
 
 export const FPS_PRESETS = [6, 8, 12, 15, 24];
 
@@ -38,7 +39,12 @@ export function ProjectList() {
         <div class="row">
           <button class="primary" type="submit">Create</button>
         </div>
+
+        <h2>From images</h2>
+        <p class="muted">Pick a folder of stills, or drop one on this window. Files are ordered by name, so frame_2 comes before frame_10.</p>
+        <ImportButtons />
       </form>
+      <DropTarget hint="Drop a folder to make a film from it" />
 
       <section class="project-grid">
         {projects === null && <p class="muted">Loading…</p>}

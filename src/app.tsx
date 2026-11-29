@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { releaseCamera } from './state/camera';
 import { useStore } from './state/store';
 import { closeProject, lastProjectId, openProject, studio } from './state/studio';
+import { ImportStatus } from './ui/ImportControls';
 import { ProjectList } from './ui/ProjectList';
 import { Studio } from './ui/Studio';
 
@@ -33,6 +34,7 @@ export function App() {
         )}
       </header>
       {ready && (project ? <Studio key={project.id} /> : <ProjectList />)}
+      <ImportStatus />
     </main>
   );
 }

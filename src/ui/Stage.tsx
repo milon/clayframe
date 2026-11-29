@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { camera } from '../state/camera';
+import { useImageUrls } from '../state/images';
 import { useStore } from '../state/store';
 import { previousIds, setStageVideo, studio } from '../state/studio';
 import { view } from '../state/view';
@@ -10,6 +11,7 @@ export function Stage() {
   const previous = useStore(studio, previousIds);
   const shot = useStore(studio, (s) => s.shot);
   const project = useStore(studio, (s) => s.project!);
+  const selected = useStore(studio, (s) => s.selected);
   const v = useStore(view, (s) => s);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -23,6 +25,9 @@ export function Stage() {
     if (video && video.srcObject !== stream) video.srcObject = stream;
   }, [stream]);
 
+  const stillId = !stream ? project.frames[Math.max(0, selected)]?.id : undefined;
+  const [still] = useImageUrls(stillId ? [stillId] : [], 'image');
+
   const onionIds = v.onion && stream ? previous.slice(-v.onionCount) : [];
   const ratio = project.width && project.height ? project.width / project.height : 16 / 9;
 
@@ -30,7 +35,10 @@ export function Stage() {
     <div class="stage-wrap">
       <div class={`stage${v.mirror ? ' mirrored' : ''}`} style={{ '--stage-ratio': ratio, aspectRatio: ratio }}>
         <video ref={videoRef} autoPlay muted playsInline hidden={!stream} />
-        {!stream && <div class="stage-empty">Start the camera to shoot.</div>}
+        {!stream && still && <img class="still" src={still} alt={`Frame ${Math.max(0, selected) + 1}`} />}
+        {!stream && project.frames.length === 0 && (
+          <div class="stage-empty">Start the camera to shoot, or add a folder of images.</div>
+        )}
         <Onion ids={onionIds} opacity={v.onionOpacity} difference={v.difference} />
         {v.grid && <div class="grid" />}
         {shot > 0 && <div key={shot} class="flash" />}

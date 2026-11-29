@@ -1,6 +1,7 @@
 import { durationSeconds } from '../model/timeline';
 import { useStore } from '../state/store';
 import { studio, updateProject } from '../state/studio';
+import { ImportButtons } from './ImportControls';
 import { FPS_PRESETS } from './ProjectList';
 
 export function ProjectPanel() {
@@ -30,6 +31,7 @@ export function ProjectPanel() {
         {project.frames.length} frames · {durationSeconds(project.frames, project.fps).toFixed(1)} s
         {project.width && ` · ${project.width}×${project.height}`}
       </p>
+      <ImportButtons folderLabel="Add folder…" />
       {persisted === false && project.frames.length > 0 && (
         <p class="notice warn">The browser may clear this film when disk space runs low. Export a zip now and then as a backup.</p>
       )}
