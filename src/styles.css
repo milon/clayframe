@@ -79,6 +79,7 @@ button.active { border-color: var(--accent); color: var(--accent); }
   margin: 0 0 10px;
 }
 .panel > * + * { margin-top: 10px; }
+.panel > h2:not(:first-child) { margin-top: 20px; }
 
 .field { display: flex; flex-direction: column; gap: 4px; }
 .field > span { color: var(--muted); font-size: 12px; }
@@ -102,8 +103,40 @@ button.active { border-color: var(--accent); color: var(--accent); }
 .notice.error { border-left: 3px solid var(--danger); }
 .notice.warn { border-left: 3px solid var(--accent); }
 
-.stage-wrap {
+.stage-col {
   grid-area: stage;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.shutter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 16px 12px;
+}
+.shutter {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 4px solid var(--text);
+  background: var(--accent);
+  padding: 0;
+}
+.shutter:active:not(:disabled) { transform: scale(.94); }
+
+.flash {
+  background: #fff;
+  pointer-events: none;
+  animation: flash .25s ease-out forwards;
+}
+@keyframes flash { from { opacity: .6; } to { opacity: 0; } }
+
+.stage-wrap {
+  flex: 1;
   min-width: 0;
   min-height: 0;
   display: flex;
@@ -114,7 +147,7 @@ button.active { border-color: var(--accent); color: var(--accent); }
 
 .stage {
   position: relative;
-  aspect-ratio: var(--stage-aspect, 16 / 9);
+  aspect-ratio: 16 / 9;
   max-width: 100%;
   max-height: 100%;
   width: 100%;
