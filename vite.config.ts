@@ -1,9 +1,37 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
+import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  plugins: [preact()],
+  plugins: [
+    preact(),
+    VitePWA({
+      registerType: 'prompt',
+      includeManifestIcons: false,
+      manifest: {
+        name: 'Clayframe',
+        short_name: 'Clayframe',
+        description: 'Offline stop-motion studio. Shoot with a webcam and onion skinning, or turn a folder of images into an animation.',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        background_color: '#111111',
+        theme_color: '#111111',
+        categories: ['photo', 'productivity'],
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        navigateFallback: '/index.html',
+        cleanupOutdatedCaches: true,
+      },
+    }),
+  ],
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],

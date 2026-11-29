@@ -6,6 +6,7 @@ import { openExport } from './state/exporter';
 import { ExportDialog } from './ui/ExportDialog';
 import { ImportStatus } from './ui/ImportControls';
 import { ProjectList } from './ui/ProjectList';
+import { OfflineBadge, PwaToast } from './ui/PwaStatus';
 import { Studio } from './ui/Studio';
 
 export function App() {
@@ -30,7 +31,12 @@ export function App() {
           <>
             <span class="muted">/</span>
             <span>{project.name}</span>
-            <span class="spacer" />
+          </>
+        )}
+        <span class="spacer" />
+        <OfflineBadge />
+        {project && (
+          <>
             <button class="primary" disabled={project.frames.length === 0} onClick={() => openExport()}>Export…</button>
             <button onClick={back}>All films</button>
           </>
@@ -39,6 +45,7 @@ export function App() {
       {ready && (project ? <Studio key={project.id} /> : <ProjectList />)}
       <ImportStatus />
       <ExportDialog />
+      <PwaToast />
     </main>
   );
 }

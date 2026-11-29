@@ -247,7 +247,15 @@ button.active { border-color: var(--accent); color: var(--accent); }
   flex-direction: column;
   gap: 8px;
 }
+.toast-left { right: auto; left: 16px; }
 .toast p { margin: 0; }
+.badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 12px;
+}
 .toast progress { width: 100%; accent-color: var(--accent); }
 .skipped { max-height: 120px; overflow-y: auto; margin: 6px 0 0; padding-left: 18px; font-size: 12px; color: var(--muted); }
 
