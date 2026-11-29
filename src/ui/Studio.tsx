@@ -6,10 +6,14 @@ import {
 import {
   playback, startPlayback, stopPlayback, toggleLoop, togglePlayback, toggleReview,
 } from '../state/playback';
+import { exporter } from '../state/exporter';
+import { useStore } from '../state/store';
 import { capture, redo, undo } from '../state/studio';
+import { toggleHelp, ui } from '../state/ui';
 import { stepOnionCount, toggleView } from '../state/view';
 import { CameraPanel } from './CameraPanel';
 import { DropTarget } from './ImportControls';
+import { KeyHelp } from './KeyHelp';
 import { useShortcuts, type Shortcut } from './keys';
 import { ProjectPanel } from './ProjectPanel';
 import { ShutterBar } from './ShutterBar';
@@ -26,40 +30,43 @@ export function Studio() {
   const shortcuts = useMemo<Shortcut[]>(() => [
     {
       key: ' ',
-      label: 'Capture frame',
+      label: 'Capture frame', group: 'Shoot',
       run: () => {
         if (playback.get().playing) stopPlayback();
         else void capture();
       },
     },
-    { key: 'p', label: 'Play / stop', run: togglePlayback },
-    { key: 'Enter', label: 'Play / stop', run: togglePlayback },
-    { key: 'l', label: 'Play the last frames', run: () => startPlayback('last') },
-    { key: 'l', mods: ['shift'], label: 'Loop on/off', run: toggleLoop },
-    { key: '0', label: 'Live / selected frame', run: toggleReview },
-    { key: ',', label: 'Previous frame', run: () => selectStep(-1) },
-    { key: '.', label: 'Next frame', run: () => selectStep(1) },
-    { key: 'ArrowLeft', label: 'Previous frame', run: () => selectStep(-1) },
-    { key: 'ArrowRight', label: 'Next frame', run: () => selectStep(1) },
-    { key: 'Home', label: 'Insert at the start', run: selectStart },
-    { key: 'End', label: 'Go to the last frame', run: selectEnd },
-    { key: 'ArrowLeft', mods: ['alt'], label: 'Move frame left', run: () => void moveSelected(-1) },
-    { key: 'ArrowRight', mods: ['alt'], label: 'Move frame right', run: () => void moveSelected(1) },
-    { key: 'Backspace', label: 'Delete frame', run: () => void deleteSelected() },
-    { key: 'Delete', label: 'Delete frame', run: () => void deleteSelected() },
-    { key: 'd', label: 'Duplicate frame', run: () => void duplicateSelected() },
-    { key: '+', label: 'Longer hold', run: () => void changeHold(1) },
-    { key: '=', label: 'Longer hold', run: () => void changeHold(1) },
-    { key: '-', label: 'Shorter hold', run: () => void changeHold(-1) },
-    { key: 'z', mods: ['mod'], label: 'Undo', run: () => void undo() },
-    { key: 'z', mods: ['mod', 'shift'], label: 'Redo', run: () => void redo() },
-    { key: 'y', mods: ['mod'], label: 'Redo', run: () => void redo() },
-    { key: 'o', label: 'Onion skin on/off', run: () => toggleView('onion') },
-    { key: '[', label: 'Fewer onion frames', run: () => stepOnionCount(-1) },
-    { key: ']', label: 'More onion frames', run: () => stepOnionCount(1) },
-    { key: 'g', label: 'Grid on/off', run: () => toggleView('grid') },
+    { key: 'p', label: 'Play / stop', group: 'Playback', run: togglePlayback },
+    { key: 'Enter', label: 'Play / stop', group: 'Playback', run: togglePlayback },
+    { key: 'l', label: 'Play the last frames', group: 'Playback', run: () => startPlayback('last') },
+    { key: 'l', mods: ['shift'], label: 'Loop on/off', group: 'Playback', run: toggleLoop },
+    { key: '0', label: 'Live / selected frame', group: 'Playback', run: toggleReview },
+    { key: ',', label: 'Previous frame', group: 'Navigate', run: () => selectStep(-1) },
+    { key: '.', label: 'Next frame', group: 'Navigate', run: () => selectStep(1) },
+    { key: 'ArrowLeft', label: 'Previous frame', group: 'Navigate', run: () => selectStep(-1) },
+    { key: 'ArrowRight', label: 'Next frame', group: 'Navigate', run: () => selectStep(1) },
+    { key: 'Home', label: 'Insert at the start', group: 'Navigate', run: selectStart },
+    { key: 'End', label: 'Go to the last frame', group: 'Navigate', run: selectEnd },
+    { key: 'ArrowLeft', mods: ['alt'], label: 'Move frame left', group: 'Edit', run: () => void moveSelected(-1) },
+    { key: 'ArrowRight', mods: ['alt'], label: 'Move frame right', group: 'Edit', run: () => void moveSelected(1) },
+    { key: 'Backspace', label: 'Delete frame', group: 'Edit', run: () => void deleteSelected() },
+    { key: 'Delete', label: 'Delete frame', group: 'Edit', run: () => void deleteSelected() },
+    { key: 'd', label: 'Duplicate frame', group: 'Edit', run: () => void duplicateSelected() },
+    { key: '+', label: 'Longer hold', group: 'Edit', run: () => void changeHold(1) },
+    { key: '=', label: 'Longer hold', group: 'Edit', run: () => void changeHold(1) },
+    { key: '-', label: 'Shorter hold', group: 'Edit', run: () => void changeHold(-1) },
+    { key: 'z', mods: ['mod'], label: 'Undo', group: 'Edit', run: () => void undo() },
+    { key: 'z', mods: ['mod', 'shift'], label: 'Redo', group: 'Edit', run: () => void redo() },
+    { key: 'y', mods: ['mod'], label: 'Redo', group: 'Edit', run: () => void redo() },
+    { key: 'o', label: 'Onion skin on/off', group: 'View', run: () => toggleView('onion') },
+    { key: '[', label: 'Fewer onion frames', group: 'View', run: () => stepOnionCount(-1) },
+    { key: ']', label: 'More onion frames', group: 'View', run: () => stepOnionCount(1) },
+    { key: 'g', label: 'Grid on/off', group: 'View', run: () => toggleView('grid') },
+    { key: '?', label: 'Show these shortcuts', group: 'Help', run: () => toggleHelp() },
   ], []);
-  useShortcuts(shortcuts);
+  const helpOpen = useStore(ui, (s) => s.help || s.settings);
+  const exportOpen = useStore(exporter, (s) => s.open);
+  useShortcuts(shortcuts, !helpOpen && !exportOpen);
 
   return (
     <div class="studio">
@@ -74,6 +81,7 @@ export function Studio() {
         <ViewPanel />
       </aside>
       <Timeline />
+      <KeyHelp shortcuts={shortcuts} />
     </div>
   );
 }

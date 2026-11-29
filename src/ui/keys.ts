@@ -5,14 +5,38 @@ export interface Shortcut {
   /** `mod` is Cmd on macOS and Ctrl elsewhere. */
   mods?: ('mod' | 'shift' | 'alt')[];
   label: string;
+  /** Heading in the shortcut help; shortcuts without one are hidden there. */
+  group?: string;
   run: (e: KeyboardEvent) => void;
+}
+
+export interface HelpRow {
+  label: string;
+  keys: string[];
+}
+
+/** Shortcuts grouped for display, with keys that share a label merged into one row. */
+export function helpGroups(shortcuts: Shortcut[]): { group: string; rows: HelpRow[] }[] {
+  const groups = new Map<string, Map<string, string[]>>();
+  for (const s of shortcuts) {
+    if (!s.group) continue;
+    const rows = groups.get(s.group) ?? new Map<string, string[]>();
+    groups.set(s.group, rows);
+    rows.set(s.label, [...(rows.get(s.label) ?? []), formatKey(s)]);
+  }
+  return [...groups].map(([group, rows]) => ({
+    group,
+    rows: [...rows].map(([label, keys]) => ({ label, keys })),
+  }));
 }
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
+const ARROWS: Record<string, string> = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓' };
+
 export function formatKey(s: Pick<Shortcut, 'key' | 'mods'>): string {
   const mods = (s.mods ?? []).map((m) => (m === 'mod' ? (isMac ? '⌘' : 'Ctrl') : m === 'shift' ? '⇧' : isMac ? '⌥' : 'Alt'));
-  const key = s.key === ' ' ? 'Space' : s.key.length === 1 ? s.key.toUpperCase() : s.key.replace('Arrow', '');
+  const key = s.key === ' ' ? 'Space' : s.key.length === 1 ? s.key.toUpperCase() : (ARROWS[s.key] ?? s.key);
   return [...mods, key].join(isMac ? '' : '+');
 }
 

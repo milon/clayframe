@@ -3,6 +3,7 @@ import { releaseCamera } from './state/camera';
 import { useStore } from './state/store';
 import { closeProject, lastProjectId, openProject, studio } from './state/studio';
 import { openExport } from './state/exporter';
+import { toggleHelp } from './state/ui';
 import { ExportDialog } from './ui/ExportDialog';
 import { ImportStatus } from './ui/ImportControls';
 import { ProjectList } from './ui/ProjectList';
@@ -37,6 +38,7 @@ export function App() {
         <OfflineBadge />
         {project && (
           <>
+            <button title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts" onClick={() => toggleHelp(true)}>Keys</button>
             <button class="primary" disabled={project.frames.length === 0} onClick={() => openExport()}>Export…</button>
             <button onClick={back}>All films</button>
           </>

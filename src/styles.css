@@ -217,6 +217,25 @@ button.active { border-color: var(--accent); color: var(--accent); }
 .choice { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; line-height: 1.35; }
 .choice input { margin-top: 3px; accent-color: var(--accent); }
 .dialog-actions { justify-content: flex-end; }
+
+.key-help { width: min(720px, 94vw); }
+.key-groups { columns: 2 260px; column-gap: 24px; }
+.key-groups section { break-inside: avoid; margin-bottom: 12px; }
+.key-groups h3 { margin: 0 0 6px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.key-groups dl { margin: 0; }
+.key-row { display: flex; gap: 12px; align-items: baseline; padding: 3px 0; }
+.key-row dt { display: flex; gap: 4px; flex: 0 0 auto; min-width: 120px; justify-content: flex-end; }
+.key-row dd { margin: 0; }
+kbd {
+  min-width: 22px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--panel-2);
+  font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-align: center;
+}
 .choice.unavailable { opacity: .5; }
 
 .drop-overlay {
