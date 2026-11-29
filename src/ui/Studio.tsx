@@ -3,6 +3,9 @@ import { cameraWasEnabled, startCamera } from '../state/camera';
 import {
   changeHold, deleteSelected, duplicateSelected, moveSelected, selectEnd, selectStart, selectStep,
 } from '../state/edit';
+import {
+  playback, startPlayback, stopPlayback, toggleLoop, togglePlayback, toggleReview,
+} from '../state/playback';
 import { capture, redo, undo } from '../state/studio';
 import { stepOnionCount, toggleView } from '../state/view';
 import { CameraPanel } from './CameraPanel';
@@ -17,10 +20,25 @@ import { ViewPanel } from './ViewPanel';
 export function Studio() {
   useEffect(() => {
     if (cameraWasEnabled()) void startCamera();
+    return stopPlayback;
   }, []);
 
   const shortcuts = useMemo<Shortcut[]>(() => [
-    { key: ' ', label: 'Capture frame', run: () => void capture() },
+    {
+      key: ' ',
+      label: 'Capture frame',
+      run: () => {
+        if (playback.get().playing) stopPlayback();
+        else void capture();
+      },
+    },
+    { key: 'p', label: 'Play / stop', run: togglePlayback },
+    { key: 'Enter', label: 'Play / stop', run: togglePlayback },
+    { key: 'l', label: 'Play the last frames', run: () => startPlayback('last') },
+    { key: 'l', mods: ['shift'], label: 'Loop on/off', run: toggleLoop },
+    { key: '0', label: 'Live / selected frame', run: toggleReview },
+    { key: ',', label: 'Previous frame', run: () => selectStep(-1) },
+    { key: '.', label: 'Next frame', run: () => selectStep(1) },
     { key: 'ArrowLeft', label: 'Previous frame', run: () => selectStep(-1) },
     { key: 'ArrowRight', label: 'Next frame', run: () => selectStep(1) },
     { key: 'Home', label: 'Insert at the start', run: selectStart },

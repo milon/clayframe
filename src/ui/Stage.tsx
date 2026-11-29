@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { camera } from '../state/camera';
 import { useImageUrls } from '../state/images';
+import { playback, setPlaybackCanvas } from '../state/playback';
 import { useStore } from '../state/store';
 import { previousIds, setStageVideo, studio } from '../state/studio';
 import { view } from '../state/view';
@@ -12,12 +13,18 @@ export function Stage() {
   const shot = useStore(studio, (s) => s.shot);
   const project = useStore(studio, (s) => s.project!);
   const selected = useStore(studio, (s) => s.selected);
+  const { playing, reviewing } = useStore(playback, (s) => s);
   const v = useStore(view, (s) => s);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     setStageVideo(videoRef.current);
-    return () => setStageVideo(null);
+    setPlaybackCanvas(canvasRef.current);
+    return () => {
+      setStageVideo(null);
+      setPlaybackCanvas(null);
+    };
   }, []);
 
   useEffect(() => {
@@ -25,23 +32,26 @@ export function Stage() {
     if (video && video.srcObject !== stream) video.srcObject = stream;
   }, [stream]);
 
-  const stillId = !stream ? project.frames[Math.max(0, selected)]?.id : undefined;
+  const live = !!stream && !reviewing && !playing;
+  const stillId = !live && !playing ? project.frames[Math.max(0, selected)]?.id : undefined;
   const [still] = useImageUrls(stillId ? [stillId] : [], 'image');
 
-  const onionIds = v.onion && stream ? previous.slice(-v.onionCount) : [];
+  const onionIds = v.onion && live ? previous.slice(-v.onionCount) : [];
   const ratio = project.width && project.height ? project.width / project.height : 16 / 9;
 
   return (
     <div class="stage-wrap">
       <div class={`stage${v.mirror ? ' mirrored' : ''}`} style={{ '--stage-ratio': ratio, aspectRatio: ratio }}>
-        <video ref={videoRef} autoPlay muted playsInline hidden={!stream} />
-        {!stream && still && <img class="still" src={still} alt={`Frame ${Math.max(0, selected) + 1}`} />}
+        <video ref={videoRef} autoPlay muted playsInline hidden={!live} />
+        {stillId && still && <img class="still" src={still} alt={`Frame ${Math.max(0, selected) + 1}`} />}
         {!stream && project.frames.length === 0 && (
           <div class="stage-empty">Start the camera to shoot, or add a folder of images.</div>
         )}
         <Onion ids={onionIds} opacity={v.onionOpacity} difference={v.difference} />
-        {v.grid && <div class="grid" />}
+        <canvas ref={canvasRef} class="player" hidden={!playing} />
+        {v.grid && !playing && <div class="grid" />}
         {shot > 0 && <div key={shot} class="flash" />}
+        {stream && reviewing && !playing && <span class="stage-badge">Frame {Math.max(0, selected) + 1} · press 0 for live</span>}
       </div>
     </div>
   );

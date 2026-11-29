@@ -4,6 +4,7 @@ import { history } from '../state/history';
 import { useStore } from '../state/store';
 import { capture, redo, studio, undo } from '../state/studio';
 import { formatKey } from './keys';
+import { PlaybackControls } from './PlaybackControls';
 
 function useHistoryState() {
   const read = () => ({ undo: history.canUndo(), redo: history.canRedo() });
@@ -32,7 +33,10 @@ export function ShutterBar() {
         title="Capture frame (Space)"
         aria-label="Capture frame"
       />
-      <span class="muted frame-count">{count} {count === 1 ? 'frame' : 'frames'}</span>
+      <div class="row shutter-right">
+        <PlaybackControls />
+        <span class="muted">{count} {count === 1 ? 'frame' : 'frames'}</span>
+      </div>
       {error && <span class="notice error">{error}</span>}
     </div>
   );

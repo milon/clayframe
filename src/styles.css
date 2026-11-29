@@ -258,7 +258,27 @@ button.active { border-color: var(--accent); color: var(--accent); }
   padding: 0 16px 12px;
 }
 .shutter-bar > .notice { grid-column: 1 / -1; }
-.frame-count { justify-self: start; }
+.shutter-right { justify-self: start; }
+.split { display: inline-flex; }
+.split > button { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.inline-select {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+  padding: 0 4px;
+}
+.player { background: #000; }
+.stage-badge {
+  position: absolute;
+  inset: auto auto 10px 10px;
+  width: auto;
+  height: auto;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / .65);
+  font-size: 12px;
+}
 .shutter-bar > .row:first-child { justify-self: end; }
 .shutter {
   width: 52px;
