@@ -7,12 +7,14 @@ import {
   playback, startPlayback, stopPlayback, toggleLoop, togglePlayback, toggleReview,
 } from '../state/playback';
 import { exporter } from '../state/exporter';
+import { stopInterval, toggleInterval } from '../state/interval';
 import { useStore } from '../state/store';
 import { capture, redo, undo } from '../state/studio';
 import { toggleHelp, ui } from '../state/ui';
 import { stepOnionCount, toggleView } from '../state/view';
 import { CameraPanel } from './CameraPanel';
 import { DropTarget } from './ImportControls';
+import { IntervalPanel } from './IntervalPanel';
 import { KeyHelp } from './KeyHelp';
 import { useShortcuts, type Shortcut } from './keys';
 import { ProjectPanel } from './ProjectPanel';
@@ -26,7 +28,10 @@ export function Studio() {
   useWakeLock();
   useEffect(() => {
     if (cameraWasEnabled()) void startCamera();
-    return stopPlayback;
+    return () => {
+      stopPlayback();
+      stopInterval();
+    };
   }, []);
 
   const shortcuts = useMemo<Shortcut[]>(() => [
@@ -38,6 +43,7 @@ export function Studio() {
         else void capture();
       },
     },
+    { key: 'i', label: 'Interval shooting on/off', group: 'Shoot', run: toggleInterval },
     { key: 'p', label: 'Play / stop', group: 'Playback', run: togglePlayback },
     { key: 'Enter', label: 'Play / stop', group: 'Playback', run: togglePlayback },
     { key: 'l', label: 'Play the last frames', group: 'Playback', run: () => startPlayback('last') },
@@ -80,6 +86,7 @@ export function Studio() {
       <aside class="sidebar">
         <ProjectPanel />
         <CameraPanel />
+        <IntervalPanel />
         <ViewPanel />
       </aside>
       <Timeline />

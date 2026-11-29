@@ -5,6 +5,7 @@ import { playback, setPlaybackCanvas } from '../state/playback';
 import { useStore } from '../state/store';
 import { previousIds, setStageVideo, studio } from '../state/studio';
 import { view } from '../state/view';
+import { IntervalBadge } from './IntervalPanel';
 import { Onion } from './Onion';
 
 export function Stage() {
@@ -51,6 +52,7 @@ export function Stage() {
         <canvas ref={canvasRef} class="player" hidden={!playing} />
         {v.grid && !playing && <div class="grid" />}
         {shot > 0 && <div key={shot} class="flash" />}
+        <IntervalBadge />
         {stream && reviewing && !playing && <span class="stage-badge">Frame {Math.max(0, selected) + 1} · press 0 for live</span>}
       </div>
     </div>
