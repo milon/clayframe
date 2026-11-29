@@ -1,4 +1,5 @@
 import { cameraSupported, closeCamera, describeCameraError, listCameras, openCamera } from '../camera/camera';
+import { initialStatus, setLocks, type LockStatus } from '../camera/locks';
 import { createStore } from './store';
 
 export type CameraStatus = 'off' | 'starting' | 'on' | 'error';
@@ -11,6 +12,8 @@ export interface CameraState {
   width: number | null;
   height: number | null;
   error: string | null;
+  locked: boolean;
+  locks: LockStatus | null;
 }
 
 const DEVICE_KEY = 'clayframe.camera.device';
@@ -24,6 +27,8 @@ export const camera = createStore<CameraState>({
   width: null,
   height: null,
   error: null,
+  locked: false,
+  locks: null,
 });
 
 export function videoTrack(): MediaStreamTrack | null {
@@ -36,7 +41,7 @@ export async function startCamera(deviceId = camera.get().deviceId ?? undefined)
     return;
   }
   closeCamera(camera.get().stream);
-  camera.set({ status: 'starting', stream: null, error: null });
+  camera.set({ status: 'starting', stream: null, error: null, locked: false, locks: null });
 
   let stream: MediaStream;
   try {
@@ -70,6 +75,7 @@ export async function startCamera(deviceId = camera.get().deviceId ?? undefined)
     width: settings.width ?? null,
     height: settings.height ?? null,
     error: null,
+    locks: initialStatus(track),
   });
   await refreshDevices();
 }
@@ -77,7 +83,15 @@ export async function startCamera(deviceId = camera.get().deviceId ?? undefined)
 export function stopCamera(): void {
   closeCamera(camera.get().stream);
   localStorage.removeItem(ENABLED_KEY);
-  camera.set({ status: 'off', stream: null, width: null, height: null, error: null });
+  camera.set({ status: 'off', stream: null, width: null, height: null, error: null, locked: false, locks: null });
+}
+
+export async function toggleLocks(): Promise<void> {
+  const track = videoTrack();
+  if (!track) return;
+  const lock = !camera.get().locked;
+  const locks = await setLocks(track, lock);
+  camera.set({ locked: lock, locks });
 }
 
 export async function refreshDevices(): Promise<void> {
