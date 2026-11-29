@@ -1,12 +1,15 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { durationSeconds } from '../model/timeline';
 import { exportSize, SIZE_LABELS, type SizePreset } from '../export/size';
-import { cancelExport, closeExport, exporter, runExport, type ExportFormat } from '../state/exporter';
+import {
+  cancelExport, closeExport, exporter, formatAvailable, runExport, type ExportFormat,
+} from '../state/exporter';
 import { useStore } from '../state/store';
 import { studio } from '../state/studio';
 
 const FORMATS: { id: ExportFormat; label: string; hint: string }[] = [
   { id: 'mp4', label: 'MP4 video', hint: 'H.264, plays everywhere. Encodes faster than real time.' },
+  { id: 'webm', label: 'WebM video', hint: 'Recorded in real time, so it takes as long as the film. Keep this tab in front.' },
 ];
 
 export function ExportDialog() {
@@ -40,12 +43,21 @@ export function ExportDialog() {
 
       <fieldset disabled={s.running}>
         <legend>Format</legend>
-        {FORMATS.map((f) => (
-          <label key={f.id} class="choice">
-            <input type="radio" name="format" checked={s.format === f.id} onChange={() => exporter.set({ format: f.id })} />
-            <span><strong>{f.label}</strong><br /><span class="muted">{f.hint}</span></span>
-          </label>
-        ))}
+        {FORMATS.map((f) => {
+          const available = formatAvailable(f.id);
+          return (
+            <label key={f.id} class={`choice${available ? '' : ' unavailable'}`}>
+              <input
+                type="radio" name="format" disabled={!available}
+                checked={s.format === f.id} onChange={() => exporter.set({ format: f.id })}
+              />
+              <span>
+                <strong>{f.label}</strong><br />
+                <span class="muted">{available ? f.hint : 'Not supported in this browser.'}</span>
+              </span>
+            </label>
+          );
+        })}
       </fieldset>
 
       <fieldset disabled={s.running}>

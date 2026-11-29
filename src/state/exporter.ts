@@ -1,12 +1,13 @@
 import { download, ExportCancelled, exportFilename } from '../export/download';
-import { exportMp4 } from '../export/mp4';
+import { exportMp4, mp4Supported } from '../export/mp4';
 import { exportSize, type SizePreset } from '../export/size';
+import { exportWebm, recorderMimeType } from '../export/webm';
 import { expand } from '../model/timeline';
 import { createStore } from './store';
 import { stopPlayback } from './playback';
 import { studio } from './studio';
 
-export type ExportFormat = 'mp4';
+export type ExportFormat = 'mp4' | 'webm';
 
 export interface ExportState {
   open: boolean;
@@ -18,13 +19,20 @@ export interface ExportState {
   size: SizePreset;
 }
 
+export function formatAvailable(format: ExportFormat): boolean {
+  switch (format) {
+    case 'mp4': return mp4Supported();
+    case 'webm': return recorderMimeType() !== null;
+  }
+}
+
 export const exporter = createStore<ExportState>({
   open: false,
   running: false,
   done: 0,
   total: 0,
   error: null,
-  format: 'mp4',
+  format: mp4Supported() ? 'mp4' : 'webm',
   size: 'original',
 });
 
@@ -55,13 +63,9 @@ export async function runExport(): Promise<void> {
   exporter.set({ running: true, done: 0, total: seq.length, error: null });
   try {
     const onProgress = (done: number, total: number) => exporter.set({ done, total });
-    let blob: Blob;
-    switch (format) {
-      case 'mp4':
-        blob = await exportMp4({ seq, fps: project.fps, size, onProgress, signal: controller.signal });
-        break;
-    }
-    download(blob, exportFilename(project.name, 'mp4'));
+    const opts = { seq, fps: project.fps, size, onProgress, signal: controller.signal };
+    const blob = format === 'mp4' ? await exportMp4(opts) : await exportWebm(opts);
+    download(blob, exportFilename(project.name, blob.type === 'video/mp4' ? 'mp4' : 'webm'));
     exporter.set({ open: false });
   } catch (err) {
     if (!(err instanceof ExportCancelled)) {
