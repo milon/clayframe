@@ -19,6 +19,9 @@ export interface CameraState {
 const DEVICE_KEY = 'clayframe.camera.device';
 const ENABLED_KEY = 'clayframe.camera.enabled';
 
+/** The live camera vanished (unplugged), so bring it back when it reappears. */
+let disconnected = false;
+
 export const camera = createStore<CameraState>({
   status: 'off',
   stream: null,
@@ -40,6 +43,7 @@ export async function startCamera(deviceId = camera.get().deviceId ?? undefined)
     camera.set({ status: 'error', error: 'This browser cannot use a camera.' });
     return;
   }
+  disconnected = false;
   closeCamera(camera.get().stream);
   camera.set({ status: 'starting', stream: null, error: null, locked: false, locks: null });
 
@@ -60,7 +64,8 @@ export async function startCamera(deviceId = camera.get().deviceId ?? undefined)
   const settings = track.getSettings();
   track.addEventListener('ended', () => {
     if (camera.get().stream === stream) {
-      camera.set({ status: 'error', stream: null, error: 'The camera was disconnected. Reconnect it and press Start camera.' });
+      disconnected = true;
+      camera.set({ status: 'error', stream: null, error: 'The camera was disconnected. Plug it back in and it will reconnect.' });
     }
   });
 
@@ -87,6 +92,7 @@ export function stopCamera(): void {
 
 /** Turn the camera off without forgetting that the user wants it on next time. */
 export function releaseCamera(): void {
+  disconnected = false;
   closeCamera(camera.get().stream);
   camera.set({ status: 'off', stream: null, width: null, height: null, error: null, locked: false, locks: null });
 }
@@ -109,5 +115,9 @@ export function cameraWasEnabled(): boolean {
 }
 
 if (navigator.mediaDevices) {
-  navigator.mediaDevices.addEventListener('devicechange', () => void refreshDevices());
+  navigator.mediaDevices.addEventListener('devicechange', async () => {
+    await refreshDevices();
+    const { devices, deviceId } = camera.get();
+    if (disconnected && devices.some((d) => !deviceId || d.deviceId === deviceId)) void startCamera();
+  });
 }

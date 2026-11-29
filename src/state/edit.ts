@@ -1,5 +1,6 @@
 import { duplicateAt, move, removeAt, setHold } from '../model/timeline';
 import { editFrames, select, studio } from './studio';
+import { announce } from './ui';
 
 export function selectStep(delta: number): void {
   select(studio.get().selected + delta);
@@ -16,6 +17,7 @@ export function selectStart(): void {
 export function deleteSelected(): Promise<void> {
   return editFrames((frames, selected) => {
     if (selected < 0 || !frames[selected]) return null;
+    announce(`Frame ${selected + 1} deleted`);
     return { frames: removeAt(frames, selected), selected: selected > 0 ? selected - 1 : frames.length > 1 ? 0 : -1 };
   });
 }
@@ -23,6 +25,7 @@ export function deleteSelected(): Promise<void> {
 export function deleteAt(index: number): Promise<void> {
   return editFrames((frames, selected) => {
     if (!frames[index]) return null;
+    announce(`Frame ${index + 1} deleted`);
     return { frames: removeAt(frames, index), selected: index <= selected ? selected - 1 : selected };
   });
 }

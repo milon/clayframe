@@ -8,6 +8,7 @@ import { history, type Snapshot } from './history';
 import { clearImageUrls, setImageLoader } from './images';
 import { playShutter, settings } from './settings';
 import { createStore } from './store';
+import { announce } from './ui';
 
 export interface StudioState {
   project: Project | null;
@@ -119,12 +120,16 @@ export function editFrames(edit: FrameEdit, record = true): Promise<void> {
 
 export function undo(): Promise<void> {
   const prev = history.undo(snapshot());
-  return prev ? editFrames(() => prev, false) : Promise.resolve();
+  if (!prev) return Promise.resolve();
+  announce('Undone');
+  return editFrames(() => prev, false);
 }
 
 export function redo(): Promise<void> {
   const next = history.redo(snapshot());
-  return next ? editFrames(() => next, false) : Promise.resolve();
+  if (!next) return Promise.resolve();
+  announce('Redone');
+  return editFrames(() => next, false);
 }
 
 export function updateProject(patch: Partial<Pick<Project, 'name' | 'fps'>>): Promise<void> {
@@ -172,6 +177,7 @@ export async function capture(): Promise<void> {
     const frame = await grabFrame(stageVideo, target, settings.get().quality);
     await addFrame(frame);
     playShutter();
+    announce(`Frame ${studio.get().selected + 1} captured`);
     studio.set((s) => ({ shot: s.shot + 1 }));
     if (!studio.get().persisted) void ensurePersistent().then((persisted) => studio.set({ persisted }));
   } catch (err) {

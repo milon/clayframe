@@ -19,9 +19,11 @@ import { ProjectPanel } from './ProjectPanel';
 import { ShutterBar } from './ShutterBar';
 import { Stage } from './Stage';
 import { Timeline } from './Timeline';
+import { useWakeLock } from './useWakeLock';
 import { ViewPanel } from './ViewPanel';
 
 export function Studio() {
+  useWakeLock();
   useEffect(() => {
     if (cameraWasEnabled()) void startCamera();
     return stopPlayback;

@@ -2,8 +2,9 @@ import { useEffect, useState } from 'preact/hooks';
 import { releaseCamera } from './state/camera';
 import { useStore } from './state/store';
 import { closeProject, lastProjectId, openProject, studio } from './state/studio';
-import { openExport } from './state/exporter';
-import { toggleHelp, toggleSettings } from './state/ui';
+import { exporter, openExport } from './state/exporter';
+import { importer } from './state/importer';
+import { toggleHelp, toggleSettings, ui } from './state/ui';
 import { ExportDialog } from './ui/ExportDialog';
 import { ImportStatus } from './ui/ImportControls';
 import { ProjectList } from './ui/ProjectList';
@@ -14,6 +15,16 @@ import { Studio } from './ui/Studio';
 export function App() {
   const project = useStore(studio, (s) => s.project);
   const [ready, setReady] = useState(false);
+  const announcement = useStore(ui, (s) => s.announcement);
+  const exporting = useStore(exporter, (s) => s.running);
+  const importing = useStore(importer, (s) => s.running);
+
+  useEffect(() => {
+    if (!exporting && !importing) return;
+    const guard = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', guard);
+    return () => window.removeEventListener('beforeunload', guard);
+  }, [exporting, importing]);
 
   useEffect(() => {
     const last = lastProjectId();
@@ -51,6 +62,7 @@ export function App() {
       <ExportDialog />
       <PwaToast />
       <SettingsDialog />
+      <p class="sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>
     </main>
   );
 }
