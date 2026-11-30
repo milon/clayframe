@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { ASPECT_LABELS } from '../model/aspect';
 import { durationSeconds } from '../model/timeline';
+import { framesCrop } from '../export/manifest';
 import { exportSize, SIZE_LABELS, type SizePreset } from '../export/size';
 import {
   cancelExport, closeExport, exporter, formatAvailable, runExport, type ExportFormat,
@@ -33,6 +34,7 @@ export function ExportDialog() {
   const sized = project.width && project.height
     ? exportSize(project.width, project.height, s.size, project.aspect)
     : null;
+  const crop = framesCrop(project);
   const video = s.format === 'mp4' || s.format === 'webm';
 
   return (
@@ -83,6 +85,25 @@ export function ExportDialog() {
               </span>
             </span>
           </label>
+          <div class="row">
+            <label class="check">
+              <input type="radio" name="crop" checked={!s.cropFrames || !crop} onChange={() => exporter.set({ cropFrames: false })} />
+              Full frames
+            </label>
+            <label class={`check${crop ? '' : ' unavailable'}`}>
+              <input
+                type="radio" name="crop" disabled={!crop}
+                checked={s.cropFrames && !!crop} onChange={() => exporter.set({ cropFrames: true })}
+              />
+              Cropped to aspect
+            </label>
+          </div>
+          <p class="muted">
+            {s.cropFrames && crop
+              ? `JPEGs cut to the ${ASPECT_LABELS[project.aspect]} mask at ${crop.width}×${crop.height}, no scaling.`
+              : `Every frame at its full ${project.width}×${project.height} size.`}
+            {!crop && ' Frames already match the aspect, so there is nothing to crop.'}
+          </p>
         </fieldset>
       ) : (
         <fieldset disabled={s.running}>
@@ -104,8 +125,8 @@ export function ExportDialog() {
           <p class="muted">Watermark: {watermark ? 'on' : 'off'} (change in Settings)</p>
         </fieldset>
       )}
-      {!video && project.aspect !== 'match' && (
-        <p class="muted">Image sequences keep full-size frames. Video export crops to the {ASPECT_LABELS[project.aspect]} mask.</p>
+      {video && project.aspect !== 'match' && (
+        <p class="muted">Video export crops to the {ASPECT_LABELS[project.aspect]} mask.</p>
       )}
 
       {s.running && <progress max={s.total} value={s.done} />}

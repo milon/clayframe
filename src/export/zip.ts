@@ -1,16 +1,19 @@
 import { strToU8, zipSync, type Zippable } from 'fflate';
 import type { Project } from '../model/types';
-import { getImage } from '../storage/db';
 import { ExportCancelled } from './download';
-import { planZip } from './manifest';
+import { frameLoader } from './frames';
+import { framesCrop, planZip } from './manifest';
 
 export async function exportZip(
   p: Project,
   expandHolds: boolean,
+  cropped: boolean,
+  quality: number,
   onProgress: (done: number, total: number) => void,
   signal?: AbortSignal,
 ): Promise<Blob> {
-  const { manifest, files } = planZip(p, expandHolds);
+  const { manifest, files } = planZip(p, expandHolds, cropped);
+  const load = frameLoader(cropped ? framesCrop(p) : null, quality);
   const zipped: Zippable = {};
   const bytesById = new Map<string, Uint8Array>();
 
@@ -19,9 +22,7 @@ export async function exportZip(
     const { id, path } = files[i];
     let bytes = bytesById.get(id);
     if (!bytes) {
-      const blob = await getImage(id);
-      if (!blob) throw new Error('A frame is missing from storage.');
-      bytes = new Uint8Array(await blob.arrayBuffer());
+      bytes = new Uint8Array(await (await load(id)).arrayBuffer());
       if (expandHolds) bytesById.set(id, bytes);
     }
     // JPEGs are already compressed; store them as they are.

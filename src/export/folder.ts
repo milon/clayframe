@@ -1,7 +1,7 @@
 import type { Project } from '../model/types';
-import { getImage } from '../storage/db';
 import { ExportCancelled } from './download';
-import { planZip } from './manifest';
+import { frameLoader } from './frames';
+import { framesCrop, planZip } from './manifest';
 
 export function folderExportSupported(): boolean {
   return typeof window.showDirectoryPicker === 'function';
@@ -26,19 +26,20 @@ export async function exportFolder(
   name: string,
   p: Project,
   expandHolds: boolean,
+  cropped: boolean,
+  quality: number,
   onProgress: (done: number, total: number) => void,
   signal?: AbortSignal,
 ): Promise<void> {
-  const { manifest, files } = planZip(p, expandHolds);
+  const { manifest, files } = planZip(p, expandHolds, cropped);
+  const load = frameLoader(cropped ? framesCrop(p) : null, quality);
   const root = await parent.getDirectoryHandle(name, { create: true });
   const framesDir = await root.getDirectoryHandle('frames', { create: true });
 
   for (let i = 0; i < files.length; i++) {
     if (signal?.aborted) throw new ExportCancelled();
     const { id, path } = files[i];
-    const blob = await getImage(id);
-    if (!blob) throw new Error('A frame is missing from storage.');
-    await writeFile(framesDir, path.slice('frames/'.length), blob);
+    await writeFile(framesDir, path.slice('frames/'.length), await load(id));
     onProgress(i + 1, files.length);
   }
   await writeFile(root, 'project.json', new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' }));

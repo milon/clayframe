@@ -392,7 +392,7 @@ kbd {
   font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
   text-align: center;
 }
-.choice.unavailable { opacity: .5; }
+.choice.unavailable, .check.unavailable { opacity: .5; }
 
 .drop-overlay {
   position: fixed;
@@ -533,6 +533,18 @@ kbd {
   object-fit: contain;
 }
 .stage.mirrored video { transform: scaleX(-1); }
+.stage .live-video {
+  transform: rotate(var(--capture-rot, 0deg));
+}
+.stage.capture-flip .live-video {
+  transform: rotate(var(--capture-rot, 0deg)) scaleX(-1);
+}
+.stage.mirrored.capture-flip .live-video {
+  transform: rotate(var(--capture-rot, 0deg));
+}
+.stage.mirrored:not(.capture-flip) .live-video {
+  transform: rotate(var(--capture-rot, 0deg)) scaleX(-1);
+}
 .onion { pointer-events: none; }
 .onion img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .stage.mirrored .onion img { transform: scaleX(-1); }

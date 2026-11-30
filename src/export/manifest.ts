@@ -1,4 +1,5 @@
 import type { AspectPreset } from '../model/aspect';
+import { cropRect, type CropRect } from '../model/aspect';
 import { expand } from '../model/timeline';
 import type { Project } from '../model/types';
 
@@ -12,6 +13,8 @@ export interface Manifest {
   height: number | null;
   notes: string;
   holdsExpanded: boolean;
+  /** Frames were written cropped to the aspect; width/height are the cropped size. */
+  framesCropped: boolean;
   frames: { file: string; hold: number }[];
 }
 
@@ -26,7 +29,15 @@ export interface ZipPlan {
  * output frame, ready for any editor. Otherwise each shot is stored once and
  * the manifest carries order and holds, which is what import reads back.
  */
-export function planZip(p: Project, expandHolds: boolean): ZipPlan {
+/** The aspect crop to apply to stored frames, or null when it would change nothing. */
+export function framesCrop(p: Project): CropRect | null {
+  if (!p.width || !p.height) return null;
+  const crop = cropRect(p.width, p.height, p.aspect);
+  return crop.width === p.width && crop.height === p.height ? null : crop;
+}
+
+export function planZip(p: Project, expandHolds: boolean, cropped = false): ZipPlan {
+  const crop = cropped ? framesCrop(p) : null;
   const ids = expandHolds ? expand(p.frames) : p.frames.map((f) => f.id);
   const digits = Math.max(4, String(ids.length).length);
   const name = (n: number) => `frames/frame_${String(n).padStart(digits, '0')}.jpg`;
@@ -58,10 +69,11 @@ export function planZip(p: Project, expandHolds: boolean): ZipPlan {
       name: p.name,
       fps: p.fps,
       aspect: p.aspect,
-      width: p.width,
-      height: p.height,
+      width: crop ? crop.width : p.width,
+      height: crop ? crop.height : p.height,
       notes: p.notes,
       holdsExpanded: expandHolds,
+      framesCropped: crop !== null,
       frames,
     },
     files,

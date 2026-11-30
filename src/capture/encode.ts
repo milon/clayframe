@@ -44,12 +44,12 @@ export function encodeThumb(source: CanvasImageSource, width: number, height: nu
   return toJpeg(small, 0.7);
 }
 
-function makeCanvas(width: number, height: number): Canvas2D {
+export function makeCanvas(width: number, height: number): Canvas2D {
   if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(width, height);
   return Object.assign(document.createElement('canvas'), { width, height });
 }
 
-function toJpeg(canvas: Canvas2D, quality: number): Promise<Blob> {
+export function toJpeg(canvas: Canvas2D, quality: number): Promise<Blob> {
   if ('convertToBlob' in canvas) return canvas.convertToBlob({ type: 'image/jpeg', quality });
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not encode frame'))), 'image/jpeg', quality));

@@ -21,6 +21,8 @@ export interface ExportState {
   format: ExportFormat;
   size: SizePreset;
   expandHolds: boolean;
+  /** Image sequences only: write JPEGs cropped to the film's aspect instead of full frames. */
+  cropFrames: boolean;
 }
 
 export function formatAvailable(format: ExportFormat): boolean {
@@ -41,6 +43,7 @@ export const exporter = createStore<ExportState>({
   format: mp4Supported() ? 'mp4' : 'webm',
   size: 'original',
   expandHolds: true,
+  cropFrames: false,
 });
 
 let controller: AbortController | null = null;
@@ -62,7 +65,8 @@ export function cancelExport(): void {
 export async function runExport(): Promise<void> {
   const project = studio.get().project;
   if (!project || exporter.get().running || project.frames.length === 0 || !project.width || !project.height) return;
-  const { format, size: preset, expandHolds } = exporter.get();
+  const { format, size: preset, expandHolds, cropFrames } = exporter.get();
+  const quality = settings.get().quality;
 
   let folder: FileSystemDirectoryHandle | null = null;
   if (format === 'folder') {
@@ -81,9 +85,9 @@ export async function runExport(): Promise<void> {
   const onProgress = (done: number, total: number) => exporter.set({ done, total });
   try {
     if (folder) {
-      await exportFolder(folder, exportFilename(project.name), project, expandHolds, onProgress, signal);
+      await exportFolder(folder, exportFilename(project.name), project, expandHolds, cropFrames, quality, onProgress, signal);
     } else if (format === 'zip') {
-      const blob = await exportZip(project, expandHolds, onProgress, signal);
+      const blob = await exportZip(project, expandHolds, cropFrames, quality, onProgress, signal);
       download(blob, exportFilename(project.name, 'zip'));
     } else {
       const size = exportSize(project.width, project.height, preset, project.aspect);

@@ -19,6 +19,13 @@ describe('parseManifest', () => {
     expect(m.notes).toBe('');
   });
 
+  it('reads framesCropped and defaults it to false for older zips', () => {
+    const cropped = planZip({ ...project, aspect: 'instagram' }, false, true).manifest;
+    expect(cropped.framesCropped).toBe(true);
+    expect(parseManifest(JSON.stringify(cropped))).toEqual(cropped);
+    expect(parseManifest(JSON.stringify({ app: 'clayframe', version: 1, frames: [] }))!.framesCropped).toBe(false);
+  });
+
   it('rejects other JSON', () => {
     expect(parseManifest('{"name":"x"}')).toBeNull();
     expect(parseManifest('not json')).toBeNull();

@@ -71,6 +71,7 @@ export function parseManifest(json: string): Manifest | null {
     height: dim(o.height),
     notes: typeof o.notes === 'string' ? o.notes : '',
     holdsExpanded: o.holdsExpanded === true,
+    framesCropped: o.framesCropped === true,
     frames,
   };
 }
