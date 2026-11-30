@@ -18,10 +18,11 @@ export function normalizeOffsetMs(v: unknown): number {
 }
 
 /** Audio fields for a film saved before they existed, or with bad values. */
-export function withAudioDefaults<T extends Partial<AudioFields>>(p: T): T & AudioFields {
+export function withAudioDefaults<T extends object>(src: T): T & AudioFields {
+  const p = src as T & Partial<AudioFields>;
   const audioId = typeof p.audioId === 'string' && p.audioId ? p.audioId : null;
   return {
-    ...p,
+    ...src,
     audioId,
     audioName: audioId && typeof p.audioName === 'string' && p.audioName ? p.audioName : null,
     audioOffsetMs: normalizeOffsetMs(p.audioOffsetMs),

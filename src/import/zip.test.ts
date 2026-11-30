@@ -69,3 +69,29 @@ describe('planImport', () => {
     expect(plan.timeline).toEqual([{ file: 0, hold: 1 }]);
   });
 });
+
+describe('audio in the manifest', () => {
+  const scored: Project = { ...project, audioId: 'a1', audioName: 'Click track.mp3', audioOffsetMs: 2000, audioVolume: 0.5 };
+
+  it('points at the audio file with offset and volume, and round-trips', () => {
+    const plan = planZip(scored, false, false, 'audio/mpeg');
+    expect(plan.audio).toEqual({ id: 'a1', path: 'audio/Click_track.mp3' });
+    expect(plan.manifest.audio).toEqual({ file: 'audio/Click_track.mp3', offsetMs: 2000, volume: 0.5 });
+    expect(parseManifest(JSON.stringify(plan.manifest))).toEqual(plan.manifest);
+  });
+
+  it('writes null for a silent film and reads old zips as having none', () => {
+    const plan = planZip(project, false);
+    expect(plan.audio).toBeNull();
+    expect(plan.manifest.audio).toBeNull();
+    expect(parseManifest(JSON.stringify({ app: 'clayframe', version: 1, frames: [] }))!.audio).toBeNull();
+  });
+
+  it('clamps bad audio values and drops an entry without a file', () => {
+    const m = parseManifest(JSON.stringify({
+      app: 'clayframe', version: 1, frames: [], audio: { file: 'audio/a.mp3', offsetMs: 'x', volume: 9 },
+    }))!;
+    expect(m.audio).toEqual({ file: 'audio/a.mp3', offsetMs: 0, volume: 1 });
+    expect(parseManifest(JSON.stringify({ app: 'clayframe', version: 1, frames: [], audio: { volume: 1 } }))!.audio).toBeNull();
+  });
+});

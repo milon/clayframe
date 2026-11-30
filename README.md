@@ -17,6 +17,7 @@ Films stay in the browser. Nothing is uploaded, and a finished film can be expor
 - Title and end cards: type text, pick colors and a length in frames, and insert the card at the start, end or after the selection (Film panel or the **T** button on the timeline)
 - Chroma key in the View panel: pick a color and tolerance to make it transparent in the live view, stills, playback and MP4/WebM export (keyed areas export black); captured frames and zip/folder exports are never changed
 - Playback at the film's frame rate, including the last few frames and looping
+- One audio bed per film (Film panel: add or remove a file, volume slider) that plays in sync with playback and is muxed into MP4 where the browser can encode AAC; otherwise the MP4 is video-only and the export dialog says so. WebM does not carry audio yet. Zip and folder exports include the audio file and restore it on import
 - A small Clayframe mark sits top-right of playback and MP4/WebM exports (Settings turns it off); zip and folder exports are never marked
 - Export MP4, WebM, a zip of JPEGs plus `project.json`, or (in Chromium) straight into a folder
 - Import a Clayframe zip back as the same film, with its order, holds and frame rate

@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import type { FrameRecord, Project } from '../model/types';
 import {
-  collectGarbage, countFrames, createProject, deleteProject, duplicateProject, getImage, getProject, getThumb, listProjects, saveCapture, saveProject,
+  collectGarbage, countFrames, createProject, deleteAudio, deleteProject, duplicateProject, getAudio, getImage, getProject, getThumb, listProjects, saveAudio, saveCapture, saveProject,
 } from './db';
 
 function frame(p: Project, id: string): FrameRecord {
@@ -101,5 +101,56 @@ describe('storage', () => {
     await deleteProject(p.id);
     expect(await getProject(p.id)).toBeUndefined();
     expect(await getImage('d1')).toBeUndefined();
+  });
+
+  it('creates films without audio and fills the fields in for older ones', async () => {
+    const p = await createProject('Quiet');
+    expect(p).toMatchObject({ audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1 });
+    const { audioId: _i, audioName: _n, audioOffsetMs: _o, audioVolume: _v, ...legacy } = p;
+    const saved = await saveProject(legacy as Project);
+    expect(await getProject(saved.id)).toMatchObject({ audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1 });
+  });
+
+  it('saves, reads and deletes an audio clip', async () => {
+    const p = await createProject('Score');
+    const id = await saveAudio(p.id, new Blob(['la la']), 'audio/mpeg');
+    const rec = await getAudio(id);
+    expect(rec).toMatchObject({ id, projectId: p.id, mime: 'audio/mpeg' });
+    expect(await rec!.blob.text()).toBe('la la');
+    await deleteAudio(id);
+    expect(await getAudio(id)).toBeUndefined();
+  });
+
+  it('deletes a film\'s audio with it', async () => {
+    const p = await createProject('Score');
+    const id = await saveAudio(p.id, new Blob(['x']), 'audio/wav');
+    await saveProject({ ...p, audioId: id, audioName: 'x.wav' });
+    await deleteProject(p.id);
+    expect(await getAudio(id)).toBeUndefined();
+  });
+
+  it('collects audio the film no longer points at, and keeps the one it does', async () => {
+    const p = await createProject('Swap');
+    const old = await saveAudio(p.id, new Blob(['old']), 'audio/wav');
+    const current = await saveAudio(p.id, new Blob(['new']), 'audio/wav');
+    const other = await createProject('Other');
+    const theirs = await saveAudio(other.id, new Blob(['theirs']), 'audio/wav');
+    const kept = await saveProject({ ...p, audioId: current, audioName: 'new.wav' });
+    expect(await collectGarbage(kept)).toBe(1);
+    expect(await getAudio(old)).toBeUndefined();
+    expect(await getAudio(current)).toBeDefined();
+    expect(await getAudio(theirs)).toBeDefined();
+    expect(await collectGarbage(kept)).toBe(0);
+  });
+
+  it('gives a duplicate its own copy of the audio', async () => {
+    const p = await createProject('Original');
+    const id = await saveAudio(p.id, new Blob(['bed']), 'audio/ogg');
+    const src = await saveProject({ ...p, audioId: id, audioName: 'bed.ogg', audioVolume: 0.5, audioOffsetMs: 250 });
+    const copy = await duplicateProject(src.id);
+    expect(copy).toMatchObject({ audioName: 'bed.ogg', audioVolume: 0.5, audioOffsetMs: 250 });
+    expect(copy!.audioId).not.toBe(id);
+    await deleteProject(src.id);
+    expect(await (await getAudio(copy!.audioId!))?.blob.text()).toBe('bed');
   });
 });
