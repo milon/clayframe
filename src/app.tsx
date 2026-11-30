@@ -4,8 +4,10 @@ import { useStore } from './state/store';
 import { closeProject, lastProjectId, openProject, studio } from './state/studio';
 import { exporter, openExport } from './state/exporter';
 import { importer } from './state/importer';
+import { toggleTheme, theme } from './state/theme';
 import { toggleHelp, toggleSettings, ui } from './state/ui';
 import { ExportDialog } from './ui/ExportDialog';
+import { MoonIcon, SettingsIcon, SunIcon } from './ui/icons';
 import { ImportStatus } from './ui/ImportControls';
 import { ProjectList } from './ui/ProjectList';
 import { OfflineBadge, PwaToast } from './ui/PwaStatus';
@@ -18,6 +20,7 @@ export function App() {
   const announcement = useStore(ui, (s) => s.announcement);
   const exporting = useStore(exporter, (s) => s.running);
   const importing = useStore(importer, (s) => s.running);
+  const resolvedTheme = useStore(theme, (s) => s.resolved);
 
   useEffect(() => {
     if (!exporting && !importing) return;
@@ -48,7 +51,18 @@ export function App() {
         )}
         <span class="spacer" />
         <OfflineBadge />
-        <button title="Settings" onClick={() => toggleSettings(true)}>Settings</button>
+        <button
+          class="icon"
+          aria-pressed={resolvedTheme === 'dark'}
+          aria-label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          onClick={toggleTheme}
+        >
+          {resolvedTheme === 'dark' ? <SunIcon /> : <MoonIcon />}
+        </button>
+        <button class="icon" aria-label="Settings" title="Settings" onClick={() => toggleSettings(true)}>
+          <SettingsIcon />
+        </button>
         {project && (
           <>
             <button title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts" onClick={() => toggleHelp(true)}>Keys</button>

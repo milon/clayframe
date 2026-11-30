@@ -5,9 +5,8 @@ import { createProject, deleteProject, listProjects, saveProject } from '../stor
 import { useImageUrls } from '../state/images';
 import { settings } from '../state/settings';
 import { openProject } from '../state/studio';
+import { FpsField } from './FpsField';
 import { DropTarget, ImportButtons } from './ImportControls';
-
-export const FPS_PRESETS = [6, 8, 12, 15, 24];
 
 export function ProjectList() {
   const [projects, setProjects] = useState<Project[] | null>(null);
@@ -33,9 +32,7 @@ export function ProjectList() {
         </label>
         <label class="field">
           <span>Frames per second</span>
-          <select value={fps} onChange={(e) => setFps(Number((e.currentTarget as HTMLSelectElement).value))}>
-            {FPS_PRESETS.map((n) => <option key={n} value={n}>{n} fps</option>)}
-          </select>
+          <FpsField value={fps} onChange={setFps} />
         </label>
         <div class="row">
           <button class="primary" type="submit">Create</button>

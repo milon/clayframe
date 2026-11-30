@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { QUALITY_PRESETS, playShutter, settings } from '../state/settings';
+import { setTheme, theme, type ThemeChoice } from '../state/theme';
 import { useStore } from '../state/store';
 import { studio } from '../state/studio';
 import { toggleSettings, ui } from '../state/ui';
 import { ensurePersistent, formatBytes, isPersisted, storageUsage } from '../storage/persist';
-import { FPS_PRESETS } from './ProjectList';
+import { FpsField } from './FpsField';
 
 interface Storage {
   used: number;
@@ -15,6 +16,7 @@ interface Storage {
 export function SettingsDialog() {
   const open = useStore(ui, (s) => s.settings);
   const s = useStore(settings, (x) => x);
+  const appearance = useStore(theme, (t) => t.choice);
   const ref = useRef<HTMLDialogElement>(null);
   const [storage, setStorage] = useState<Storage | null>(null);
 
@@ -60,12 +62,23 @@ export function SettingsDialog() {
       <h2 id="settings-title">Settings</h2>
 
       <fieldset>
+        <legend>Appearance</legend>
+        <div class="row">
+          {(['system', 'light', 'dark'] as ThemeChoice[]).map((choice) => (
+            <label key={choice} class="check">
+              <input type="radio" name="theme" checked={appearance === choice} onChange={() => setTheme(choice)} />
+              {choice === 'system' ? 'System' : choice === 'light' ? 'Light' : 'Dark'}
+            </label>
+          ))}
+        </div>
+        <p class="muted">Light is Catppuccin Latte. Dark is Catppuccin Frappé.</p>
+      </fieldset>
+
+      <fieldset>
         <legend>New films</legend>
         <label class="field">
           <span>Frames per second</span>
-          <select value={s.defaultFps} onChange={(e) => settings.set({ defaultFps: Number((e.currentTarget as HTMLSelectElement).value) })}>
-            {FPS_PRESETS.map((n) => <option key={n} value={n}>{n} fps</option>)}
-          </select>
+          <FpsField value={s.defaultFps} onChange={(defaultFps) => settings.set({ defaultFps })} />
         </label>
       </fieldset>
 

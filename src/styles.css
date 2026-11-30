@@ -1,13 +1,41 @@
-:root {
+/* Catppuccin Frappé. */
+:root,
+:root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #111;
-  --panel: #1b1b1b;
-  --panel-2: #242424;
-  --line: #333;
-  --text: #eee;
-  --muted: #999;
-  --accent: #e8a34a;
-  --danger: #e5484d;
+  --bg: #303446;
+  --panel: #292c3c;
+  --panel-2: #414559;
+  --line: #51576d;
+  --text: #c6d0f5;
+  --muted: #a5adce;
+  --accent: #ef9f76;
+  --on-accent: #232634;
+  --danger: #e78284;
+  --ok: #a6d189;
+  --on-media: #c6d0f5;
+  --backdrop: rgb(35 38 52 / .6);
+  --shadow: rgb(35 38 52 / .5);
+}
+
+/* Catppuccin Latte. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eff1f5;
+  --panel: #e6e9ef;
+  --panel-2: #dce0e8;
+  --line: #ccd0da;
+  --text: #4c4f69;
+  --muted: #6c6f85;
+  --accent: #fe640b;
+  --on-accent: #eff1f5;
+  --danger: #d20f39;
+  --ok: #40a02b;
+  --on-media: #c6d0f5;
+  --backdrop: rgb(76 79 105 / .4);
+  --shadow: rgb(76 79 105 / .18);
+}
+
+:root {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 14px;
   background: var(--bg);
@@ -32,7 +60,16 @@ button {
 }
 button:hover:not(:disabled) { border-color: var(--muted); }
 button:disabled { opacity: .45; cursor: default; }
-button.primary { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 600; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+button.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+button.icon svg { display: block; }
 button.danger { color: var(--danger); }
 button.active { border-color: var(--accent); color: var(--accent); }
 
@@ -83,6 +120,9 @@ button.active { border-color: var(--accent); color: var(--accent); }
 
 .field { display: flex; flex-direction: column; gap: 4px; }
 .field > span { color: var(--muted); font-size: 12px; }
+.fps-field { display: flex; gap: 8px; }
+.field .fps-field select { width: auto; flex: 1; }
+.field .fps-field input[type="number"] { width: 4.5rem; flex: none; }
 .field select, .field input[type="number"], .field input[type="text"] {
   background: var(--panel-2);
   border: 1px solid var(--line);
@@ -193,6 +233,7 @@ button.active { border-color: var(--accent); color: var(--accent); }
   padding: 0 4px;
   border-radius: 3px;
   background: rgb(0 0 0 / .65);
+  color: var(--on-media);
 }
 .cell-index { left: 2px; }
 .cell-hold { right: 2px; color: var(--accent); font-weight: 600; }
@@ -208,7 +249,7 @@ button.active { border-color: var(--accent); color: var(--accent); }
   border-radius: 10px;
   padding: 18px 20px;
 }
-.dialog::backdrop { background: rgb(0 0 0 / .55); }
+.dialog::backdrop { background: var(--backdrop); }
 .dialog h2 { margin: 0 0 4px; font-size: 16px; }
 .dialog > * + * { margin-top: 12px; }
 .dialog fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px 10px; }
@@ -246,7 +287,7 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgb(0 0 0 / .6);
+  background: var(--backdrop);
   border: 3px dashed var(--accent);
   pointer-events: none;
   font-size: 18px;
@@ -262,7 +303,7 @@ kbd {
   background: var(--panel-2);
   border: 1px solid var(--line);
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / .4);
+  box-shadow: 0 8px 24px var(--shadow);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -324,6 +365,7 @@ kbd {
   padding: 2px 8px;
   border-radius: 4px;
   background: rgb(0 0 0 / .65);
+  color: var(--on-media);
   font-size: 12px;
 }
 .shutter-bar > .row:first-child { justify-self: end; }
@@ -402,10 +444,10 @@ input[type="checkbox"] { accent-color: var(--accent); }
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--muted);
+  color: var(--on-media);
 }
 
-.notice.ok { border-left: 3px solid #46a758; }
+.notice.ok { border-left: 3px solid var(--ok); }
 .notice p { margin: 0 0 6px; }
 meter { width: 100%; height: 10px; }
 
@@ -420,4 +462,4 @@ meter { width: 100%; height: 10px; }
 }
 
 .interval-badge { inset: 10px 10px auto auto; color: var(--accent); }
-.interval-badge.soon { color: #fff; background: rgb(229 72 77 / .85); }
+.interval-badge.soon { color: var(--on-media); background: var(--danger); }

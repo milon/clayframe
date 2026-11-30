@@ -1,8 +1,8 @@
 import { durationSeconds } from '../model/timeline';
 import { useStore } from '../state/store';
 import { studio, updateProject } from '../state/studio';
+import { FpsField } from './FpsField';
 import { ImportButtons } from './ImportControls';
-import { FPS_PRESETS } from './ProjectList';
 
 export function ProjectPanel() {
   const project = useStore(studio, (s) => s.project!);
@@ -21,11 +21,7 @@ export function ProjectPanel() {
       </label>
       <label class="field">
         <span>Frames per second</span>
-        <select value={project.fps} onChange={(e) => void updateProject({ fps: Number((e.currentTarget as HTMLSelectElement).value) })}>
-          {[...new Set([...FPS_PRESETS, project.fps])].sort((a, b) => a - b).map((n) => (
-            <option key={n} value={n}>{n} fps</option>
-          ))}
-        </select>
+        <FpsField value={project.fps} onChange={(fps) => void updateProject({ fps })} />
       </label>
       <p class="muted">
         {project.frames.length} frames · {durationSeconds(project.frames, project.fps).toFixed(1)} s
