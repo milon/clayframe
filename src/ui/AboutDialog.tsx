@@ -3,7 +3,7 @@ import { version } from '../../package.json';
 import { needsIosInstallHint, promptInstall, pwa } from '../state/pwa';
 import { useStore } from '../state/store';
 import { toggleAbout, ui } from '../state/ui';
-import { GitHubIcon } from './icons';
+import { CheckIcon, GitHubIcon, InstallIcon } from './icons';
 
 const REPO = 'https://github.com/milon/clayframe';
 
@@ -60,7 +60,10 @@ export function AboutDialog() {
         <fieldset>
           <legend>Install</legend>
           {canInstall ? (
-            <button type="button" class="primary" onClick={() => void promptInstall()}>Install Clayframe</button>
+            <button type="button" class="primary" onClick={() => void promptInstall()}>
+              <InstallIcon />
+              Install Clayframe
+            </button>
           ) : iosHint ? (
             <p class="muted">On iPhone: Share → Add to Home Screen.</p>
           ) : (
@@ -69,7 +72,10 @@ export function AboutDialog() {
         </fieldset>
       )}
       <div class="row dialog-actions">
-        <button class="primary" onClick={() => toggleAbout(false)}>Close</button>
+        <button class="primary" onClick={() => toggleAbout(false)}>
+          <CheckIcon />
+          Close
+        </button>
       </div>
     </dialog>
   );

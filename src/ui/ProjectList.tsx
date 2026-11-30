@@ -10,6 +10,7 @@ import { settings } from '../state/settings';
 import { openProject } from '../state/studio';
 import { AspectField } from './AspectField';
 import { FpsField } from './FpsField';
+import { CopyIcon, PencilIcon, PlusIcon, TrashIcon, XIcon } from './icons';
 import { DropTarget, ImportButtons } from './ImportControls';
 
 export function ProjectList() {
@@ -47,6 +48,7 @@ export function ProjectList() {
             <h2>Your films</h2>
             {(projects?.length ?? 0) > 0 && (
               <button type="button" class="project-new-link" onClick={scrollToNew}>
+                <PlusIcon />
                 New film
               </button>
             )}
@@ -64,7 +66,12 @@ export function ProjectList() {
                   {t}
                 </button>
               ))}
-              {selectedTags.length > 0 && <button type="button" class="tag clear" onClick={() => setSelectedTags([])}>Clear</button>}
+              {selectedTags.length > 0 && (
+                <button type="button" class="tag clear" onClick={() => setSelectedTags([])}>
+                  <XIcon />
+                  Clear
+                </button>
+              )}
             </div>
           )}
           {projects === null && <p class="muted">Loading…</p>}
@@ -91,7 +98,10 @@ export function ProjectList() {
             <AspectField value={aspect} onChange={setAspect} />
           </div>
           <div class="row">
-            <button class="primary" type="submit">Create</button>
+            <button class="primary" type="submit">
+              <PlusIcon />
+              Create
+            </button>
           </div>
 
           <h2>From images</h2>
@@ -184,9 +194,18 @@ function ProjectCard({ project, onChange }: { project: Project; onChange: () => 
         <span class="muted">Edited {new Date(project.updatedAt).toLocaleString()}</span>
       </div>
       <div class="row">
-        <button type="button" disabled={renaming} onClick={() => setRenaming(true)}>Rename</button>
-        <button type="button" disabled={duplicating || renaming} onClick={() => void duplicate()}>{duplicating ? 'Duplicating…' : 'Duplicate'}</button>
-        <button type="button" class="danger" disabled={renaming} onClick={() => void remove()}>Delete</button>
+        <button type="button" disabled={renaming} onClick={() => setRenaming(true)}>
+          <PencilIcon />
+          Rename
+        </button>
+        <button type="button" disabled={duplicating || renaming} onClick={() => void duplicate()}>
+          <CopyIcon />
+          {duplicating ? 'Duplicating…' : 'Duplicate'}
+        </button>
+        <button type="button" class="danger" disabled={renaming} onClick={() => void remove()}>
+          <TrashIcon />
+          Delete
+        </button>
       </div>
     </article>
   );

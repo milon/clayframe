@@ -11,6 +11,7 @@ import { settings } from '../state/settings';
 import { useStore } from '../state/store';
 import { studio } from '../state/studio';
 import { view } from '../state/view';
+import { CheckIcon, DownloadIcon, ExportIcon, ShareIcon, XIcon } from './icons';
 
 const FORMATS: { id: ExportFormat; label: string; hint: string }[] = [
   { id: 'mp4', label: 'MP4 video', hint: 'H.264, plays everywhere. Encodes faster than real time.' },
@@ -53,9 +54,22 @@ export function ExportDialog() {
         {s.warning && <p class="notice warn">{s.warning}</p>}
         {s.error && <p class="notice error">{s.error}</p>}
         <div class="row dialog-actions">
-          <button onClick={closeExport}>Done</button>
-          {s.shareable && <button onClick={downloadExport}>Download</button>}
-          {s.shareable && <button class="primary" onClick={() => void shareExport()}>Share</button>}
+          <button onClick={closeExport}>
+            <CheckIcon />
+            Done
+          </button>
+          {s.shareable && (
+            <button onClick={downloadExport}>
+              <DownloadIcon />
+              Download
+            </button>
+          )}
+          {s.shareable && (
+            <button class="primary" onClick={() => void shareExport()}>
+              <ShareIcon />
+              Share
+            </button>
+          )}
         </div>
       </dialog>
     );
@@ -163,11 +177,20 @@ export function ExportDialog() {
 
       <div class="row dialog-actions">
         {s.running ? (
-          <button onClick={cancelExport}>Cancel</button>
+          <button onClick={cancelExport}>
+            <XIcon />
+            Cancel
+          </button>
         ) : (
           <>
-            <button onClick={closeExport}>Close</button>
-            <button class="primary" disabled={project.frames.length === 0} onClick={() => void runExport()}>Export</button>
+            <button onClick={closeExport}>
+              <XIcon />
+              Close
+            </button>
+            <button class="primary" disabled={project.frames.length === 0} onClick={() => void runExport()}>
+              <ExportIcon />
+              Export
+            </button>
           </>
         )}
       </div>

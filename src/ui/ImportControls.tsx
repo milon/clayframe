@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { filesFromDataTransfer } from '../import/folder';
 import { cancelImport, dismissImport, importer, importImages } from '../state/importer';
 import { useStore } from '../state/store';
+import { CheckIcon, FolderIcon, ImageIcon, XIcon } from './icons';
 
 /** Hidden folder and file pickers behind two buttons. */
 export function ImportButtons({ folderLabel = 'Import folder…' }: { folderLabel?: string }) {
@@ -31,9 +32,15 @@ export function ImportButtons({ folderLabel = 'Import folder…' }: { folderLabe
   return (
     <div class="row">
       {folderOk && (
-        <button type="button" disabled={running} onClick={() => folderRef.current?.click()}>{folderLabel}</button>
+        <button type="button" disabled={running} onClick={() => folderRef.current?.click()}>
+          <FolderIcon />
+          {folderLabel}
+        </button>
       )}
-      <button type="button" disabled={running} onClick={() => filesRef.current?.click()}>Images or zip…</button>
+      <button type="button" disabled={running} onClick={() => filesRef.current?.click()}>
+        <ImageIcon />
+        Images or zip…
+      </button>
       <input ref={folderRef} type="file" multiple hidden onChange={(e) => take(e.currentTarget as HTMLInputElement)} />
       <input ref={filesRef} type="file" multiple accept="image/*,.zip,application/zip" hidden onChange={(e) => take(e.currentTarget as HTMLInputElement)} />
     </div>
@@ -96,7 +103,12 @@ export function ImportStatus() {
         <>
           <p>{s.total ? `Importing ${s.done} of ${s.total}…` : 'Reading…'}</p>
           {s.total ? <progress max={s.total} value={s.done} /> : <progress />}
-          <div class="row"><button onClick={cancelImport}>Cancel</button></div>
+          <div class="row">
+            <button onClick={cancelImport}>
+              <XIcon />
+              Cancel
+            </button>
+          </div>
         </>
       ) : (
         <>
@@ -114,7 +126,12 @@ export function ImportStatus() {
               <ul class="skipped">{s.skipped.map((n) => <li key={n}>{n}</li>)}</ul>
             </details>
           )}
-          <div class="row"><button onClick={dismissImport}>Close</button></div>
+          <div class="row">
+            <button onClick={dismissImport}>
+              <CheckIcon />
+              Close
+            </button>
+          </div>
         </>
       )}
     </div>

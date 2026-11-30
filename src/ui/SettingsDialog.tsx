@@ -10,7 +10,7 @@ import { ensurePersistent, formatBytes, isPersisted, storageUsage } from '../sto
 import { folderExportSupported } from '../export/folder';
 import { AspectField } from './AspectField';
 import { FpsField } from './FpsField';
-import { MoonIcon, SunIcon, SystemIcon } from './icons';
+import { CheckIcon, FolderIcon, LockIcon, MoonIcon, SunIcon, SystemIcon } from './icons';
 
 const THEME_OPTIONS: { id: ThemeChoice; label: string; title: string; icon: () => ComponentChildren }[] = [
   { id: 'system', label: 'Auto', title: 'Match device', icon: SystemIcon },
@@ -145,7 +145,10 @@ export function SettingsDialog() {
             ) : (
               <div class="notice warn">
                 <p>The browser may clear films when the disk runs low.</p>
-                <button onClick={() => void keep()}>Ask to keep them</button>
+                <button onClick={() => void keep()}>
+                  <LockIcon />
+                  Ask to keep them
+                </button>
               </div>
             )}
           </>
@@ -154,12 +157,18 @@ export function SettingsDialog() {
         )}
         <p class="muted">Films live only in this browser. Export a zip to back one up.</p>
         {folderExportSupported() && (
-          <button type="button" onClick={() => void backupAllToFolder()}>Backup all films to a folder…</button>
+          <button type="button" onClick={() => void backupAllToFolder()}>
+            <FolderIcon />
+            Backup all films to a folder…
+          </button>
         )}
       </fieldset>
 
       <div class="row dialog-actions">
-        <button class="primary" onClick={() => toggleSettings(false)}>Done</button>
+        <button class="primary" onClick={() => toggleSettings(false)}>
+          <CheckIcon />
+          Done
+        </button>
       </div>
     </dialog>
   );

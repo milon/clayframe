@@ -5,6 +5,7 @@ import { addAudioFile, audioDuration } from '../state/audio';
 import { playback } from '../state/playback';
 import { useStore } from '../state/store';
 import { removeAudio, studio, updateProject } from '../state/studio';
+import { MusicIcon, ReplaceIcon, TrashIcon } from './icons';
 
 /** The film's audio bed: pick a file, scrub where the film starts in it, set volume, remove it. */
 export function AudioField({ bare = false }: { bare?: boolean }) {
@@ -88,13 +89,20 @@ export function AudioField({ bare = false }: { bare?: boolean }) {
             />
           </label>
           <div class="row">
-            <button type="button" disabled={locked} onClick={() => input.current?.click()}>Replace…</button>
-            <button type="button" disabled={locked} onClick={() => void removeAudio()}>Remove</button>
+            <button type="button" disabled={locked} onClick={() => input.current?.click()}>
+              <ReplaceIcon />
+              Replace…
+            </button>
+            <button type="button" disabled={locked} onClick={() => void removeAudio()}>
+              <TrashIcon />
+              Remove
+            </button>
           </div>
         </>
       ) : (
         <div class="row">
           <button type="button" disabled={locked} onClick={() => input.current?.click()}>
+            <MusicIcon />
             {busy ? 'Adding…' : 'Add audio…'}
           </button>
         </div>

@@ -1,4 +1,4 @@
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, ComponentType } from 'preact';
 import { useState } from 'preact/hooks';
 
 const KEY = 'clayframe.panels';
@@ -25,12 +25,14 @@ function writeOpen(id: string, open: boolean): void {
 export function PanelSection({
   id,
   title,
+  icon: Icon,
   defaultOpen = true,
   summary,
   children,
 }: {
   id: string;
   title: string;
+  icon?: ComponentType;
   defaultOpen?: boolean;
   /** Shown on the header when the section is closed. */
   summary?: string;
@@ -47,6 +49,7 @@ export function PanelSection({
   return (
     <section class={`panel-section${open ? ' is-open' : ''}`}>
       <button type="button" class="panel-toggle" aria-expanded={open} onClick={toggle}>
+        {Icon && <Icon />}
         <span class="panel-toggle-text">
           <span class="panel-title">{title}</span>
           {!open && summary && <span class="panel-summary">{summary}</span>}

@@ -4,6 +4,7 @@ import { CARD_DEFAULT_SIZE, CARD_MAX_FRAMES, CARD_MIN_FRAMES, CARD_PLACEMENTS, c
 import { addCard, card, cardReady, closeCard, setCardPhoto } from '../state/card';
 import { useStore } from '../state/store';
 import { studio } from '../state/studio';
+import { ImageIcon, PlusIcon, TrashIcon, TypeIcon, XIcon } from './icons';
 
 const PREVIEW_W = 400;
 
@@ -97,10 +98,14 @@ export function CardDialog() {
         {c.photoName ? (
           <div class="row card-photo">
             <p class="audio-name" title={c.photoName}>{c.photoName}</p>
-            <button type="button" disabled={c.busy} onClick={() => void setCardPhoto(null)}>Remove</button>
+            <button type="button" disabled={c.busy} onClick={() => void setCardPhoto(null)}>
+              <TrashIcon />
+              Remove
+            </button>
           </div>
         ) : (
           <button type="button" disabled={c.busy} onClick={() => fileRef.current?.click()}>
+            <ImageIcon />
             Choose photo…
           </button>
         )}
@@ -170,8 +175,12 @@ export function CardDialog() {
       </label>
       {c.error && <p class="notice error" role="alert">{c.error}</p>}
       <div class="row dialog-actions">
-        <button type="button" disabled={c.busy} onClick={closeCard}>Cancel</button>
+        <button type="button" disabled={c.busy} onClick={closeCard}>
+          <XIcon />
+          Cancel
+        </button>
         <button type="button" class="primary" disabled={c.busy || !ready} onClick={() => void addCard()}>
+          {c.busy ? <TypeIcon /> : <PlusIcon />}
           {c.busy ? 'Adding…' : 'Add card'}
         </button>
       </div>

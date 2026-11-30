@@ -2,6 +2,7 @@ import {
   GRID_STYLES, MAX_ONION, setCaptureRotation, stepOnionCount, toggleView, view, type CaptureRotation, type GridStyle,
 } from '../state/view';
 import { useStore } from '../state/store';
+import { CaptureMountIcon, ChromaKeyIcon, GuidesIcon, OnionSkinIcon } from './icons';
 import { PanelSection } from './PanelSection';
 
 export function ViewPanel() {
@@ -13,6 +14,7 @@ export function ViewPanel() {
       <PanelSection
         id="view-onion"
         title="Onion skin"
+        icon={OnionSkinIcon}
         summary={v.onion ? `${v.onionCount} frame${v.onionCount === 1 ? '' : 's'} · ${Math.round(v.onionOpacity * 100)}%` : 'Off'}
       >
         <label class="check">
@@ -48,6 +50,7 @@ export function ViewPanel() {
       <PanelSection
         id="view-mount"
         title="Capture mount"
+        icon={CaptureMountIcon}
         defaultOpen={false}
         summary={`${v.captureRotation}°${v.captureFlip ? ' · flip' : ''}`}
       >
@@ -75,6 +78,7 @@ export function ViewPanel() {
       <PanelSection
         id="view-chroma"
         title="Chroma key"
+        icon={ChromaKeyIcon}
         defaultOpen={false}
         summary={v.chroma ? `${Math.round(v.chromaTolerance * 100)}%` : 'Off'}
       >
@@ -106,6 +110,7 @@ export function ViewPanel() {
       <PanelSection
         id="view-guides"
         title="Guides"
+        icon={GuidesIcon}
         defaultOpen={false}
         summary={[v.grid && gridLabel, v.crosshair && 'Crosshair', v.mirror && 'Mirror'].filter(Boolean).join(' · ') || 'Off'}
       >

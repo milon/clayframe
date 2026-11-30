@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { useStore } from '../state/store';
 import { studio } from '../state/studio';
+import { CheckIcon, ChevronRightIcon, XIcon } from './icons';
 
 const KEY = 'clayframe.onboarded';
 const TIPS = [
@@ -25,11 +26,20 @@ export function Onboarding() {
       <p>{TIPS[step]}</p>
       <div class="row">
         {step < TIPS.length - 1 ? (
-          <button class="primary" type="button" onClick={() => setStep(step + 1)}>Next</button>
+          <button class="primary" type="button" onClick={() => setStep(step + 1)}>
+            <ChevronRightIcon />
+            Next
+          </button>
         ) : (
-          <button class="primary" type="button" onClick={dismiss}>Got it</button>
+          <button class="primary" type="button" onClick={dismiss}>
+            <CheckIcon />
+            Got it
+          </button>
         )}
-        <button type="button" onClick={dismiss}>Skip</button>
+        <button type="button" onClick={dismiss}>
+          <XIcon />
+          Skip
+        </button>
       </div>
     </div>
   );

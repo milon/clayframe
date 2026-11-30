@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { useStore } from '../state/store';
 import { toggleHelp, ui } from '../state/ui';
+import { CheckIcon } from './icons';
 import { helpGroups, type Shortcut } from './keys';
 
 export function KeyHelp({ shortcuts }: { shortcuts: Shortcut[] }) {
@@ -50,7 +51,10 @@ export function KeyHelp({ shortcuts }: { shortcuts: Shortcut[] }) {
         ))}
       </div>
       <div class="row dialog-actions">
-        <button class="primary" onClick={() => toggleHelp(false)}>Close</button>
+        <button class="primary" onClick={() => toggleHelp(false)}>
+          <CheckIcon />
+          Close
+        </button>
       </div>
     </dialog>
   );

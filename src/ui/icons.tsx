@@ -162,3 +162,264 @@ export function GitHubIcon() {
     </Svg>
   );
 }
+
+export function CameraIcon() {
+  return (
+    <Svg>
+      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+      <circle cx="12" cy="13" r="3" />
+    </Svg>
+  );
+}
+
+export function CameraOffIcon() {
+  return (
+    <Svg>
+      <path d="m2 2 20 20" />
+      <path d="M7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16" />
+      <path d="M14.5 4h-5L7 7h-.5M18 15.34V9a2 2 0 0 0-2-2h-3" />
+      <path d="M10.42 10.43a3 3 0 1 0 4.15 4.15" />
+    </Svg>
+  );
+}
+
+export function TimerIcon() {
+  return (
+    <Svg>
+      <circle cx="12" cy="13" r="8" />
+      <path d="M12 9v4l2 2" />
+      <path d="M9 2h6" />
+    </Svg>
+  );
+}
+
+export function EyeIcon() {
+  return (
+    <Svg>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+      <circle cx="12" cy="12" r="3" />
+    </Svg>
+  );
+}
+
+/** Stacked translucent frames for onion skin. */
+export function OnionSkinIcon() {
+  return (
+    <Svg>
+      <rect x="8" y="3" width="13" height="10" rx="1.5" opacity="0.35" />
+      <rect x="5" y="7" width="13" height="10" rx="1.5" opacity="0.55" />
+      <rect x="2" y="11" width="13" height="10" rx="1.5" />
+    </Svg>
+  );
+}
+
+/** Rotate / flip for capture mount. */
+export function CaptureMountIcon() {
+  return (
+    <Svg>
+      <path d="M21 12a9 9 0 1 1-3-6.7" />
+      <path d="M21 3v6h-6" />
+      <path d="M9 15h6v-4H9z" />
+    </Svg>
+  );
+}
+
+/** Eyedropper for chroma key. */
+export function ChromaKeyIcon() {
+  return (
+    <Svg>
+      <path d="m2 22 1-1h3l9-9" />
+      <path d="m13.5 6.5 4 4" />
+      <path d="m16 4 4 4 2-2a2.12 2.12 0 0 0-3-3z" />
+      <circle cx="7.5" cy="16.5" r="1.5" fill="currentColor" stroke="none" />
+    </Svg>
+  );
+}
+
+/** Grid for guides. */
+export function GuidesIcon() {
+  return (
+    <Svg>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
+    </Svg>
+  );
+}
+
+export function LockIcon() {
+  return (
+    <Svg>
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </Svg>
+  );
+}
+
+export function UnlockIcon() {
+  return (
+    <Svg>
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0" />
+    </Svg>
+  );
+}
+
+export function FolderIcon() {
+  return (
+    <Svg>
+      <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9l-.81-1.2A2 2 0 0 0 8.08 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z" />
+    </Svg>
+  );
+}
+
+export function ImageIcon() {
+  return (
+    <Svg>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <circle cx="9" cy="9" r="2" />
+      <path d="m21 15-3.5-3.5a2 2 0 0 0-2.8 0L6 20" />
+    </Svg>
+  );
+}
+
+export function MusicIcon() {
+  return (
+    <Svg>
+      <path d="M9 18V5l12-2v13" />
+      <circle cx="6" cy="18" r="3" />
+      <circle cx="18" cy="16" r="3" />
+    </Svg>
+  );
+}
+
+export function TypeIcon() {
+  return (
+    <Svg>
+      <path d="M4 7V5h16v2" />
+      <path d="M12 5v14" />
+      <path d="M8 19h8" />
+    </Svg>
+  );
+}
+
+export function CopyIcon() {
+  return (
+    <Svg>
+      <rect x="9" y="9" width="13" height="13" rx="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </Svg>
+  );
+}
+
+export function TrashIcon() {
+  return (
+    <Svg>
+      <path d="M3 6h18" />
+      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+      <path d="M10 11v6M14 11v6" />
+    </Svg>
+  );
+}
+
+export function ReplaceIcon() {
+  return (
+    <Svg>
+      <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+      <path d="M21 3v5h-5" />
+      <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+      <path d="M8 16H3v5" />
+    </Svg>
+  );
+}
+
+export function XIcon() {
+  return (
+    <Svg>
+      <path d="M18 6 6 18M6 6l12 12" />
+    </Svg>
+  );
+}
+
+export function CheckIcon() {
+  return (
+    <Svg>
+      <path d="M20 6 9 17l-5-5" />
+    </Svg>
+  );
+}
+
+export function DownloadIcon() {
+  return (
+    <Svg>
+      <path d="M12 3v12" />
+      <path d="m7 10 5 5 5-5" />
+      <path d="M5 21h14" />
+    </Svg>
+  );
+}
+
+export function ShareIcon() {
+  return (
+    <Svg>
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98" />
+    </Svg>
+  );
+}
+
+export function PencilIcon() {
+  return (
+    <Svg>
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    </Svg>
+  );
+}
+
+export function PlusIcon() {
+  return (
+    <Svg>
+      <path d="M12 5v14M5 12h14" />
+    </Svg>
+  );
+}
+
+export function ChevronRightIcon() {
+  return (
+    <Svg>
+      <path d="m9 18 6-6-6-6" />
+    </Svg>
+  );
+}
+
+export function TagIcon() {
+  return (
+    <Svg>
+      <path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41Z" />
+      <circle cx="7" cy="7" r="1.5" fill="currentColor" stroke="none" />
+    </Svg>
+  );
+}
+
+export function NotesIcon() {
+  return (
+    <Svg>
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <path d="M14 2v6h6M8 13h8M8 17h8M8 9h2" />
+    </Svg>
+  );
+}
+
+export function InstallIcon() {
+  return (
+    <Svg>
+      <path d="M12 3v12" />
+      <path d="m7 10 5 5 5-5" />
+      <path d="M5 21h14" />
+      <path d="M5 17h14" />
+    </Svg>
+  );
+}

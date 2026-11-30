@@ -1,3 +1,4 @@
+import type { ComponentType } from 'preact';
 import { useEffect, useMemo } from 'preact/hooks';
 import { cameraWasEnabled, startCamera } from '../state/camera';
 import { copySelection, cutSelection, pasteClipboard } from '../state/clipboard';
@@ -16,6 +17,7 @@ import { setMobilePanel, toggleHelp, ui, type MobilePanel } from '../state/ui';
 import { stepOnionCount, toggleView } from '../state/view';
 import { CameraPanel } from './CameraPanel';
 import { DropTarget } from './ImportControls';
+import { CameraIcon, CheckIcon, EyeIcon, FilmsIcon, TimerIcon } from './icons';
 import { IntervalPanel } from './IntervalPanel';
 import { KeyHelp } from './KeyHelp';
 import { useShortcuts, type Shortcut } from './keys';
@@ -26,11 +28,11 @@ import { Timeline } from './Timeline';
 import { useWakeLock } from './useWakeLock';
 import { ViewPanel } from './ViewPanel';
 
-const MOBILE_TABS: { id: MobilePanel; label: string }[] = [
-  { id: 'film', label: 'Film' },
-  { id: 'camera', label: 'Camera' },
-  { id: 'interval', label: 'Interval' },
-  { id: 'view', label: 'View' },
+const MOBILE_TABS: { id: MobilePanel; label: string; icon: ComponentType }[] = [
+  { id: 'film', label: 'Film', icon: FilmsIcon },
+  { id: 'camera', label: 'Camera', icon: CameraIcon },
+  { id: 'interval', label: 'Interval', icon: TimerIcon },
+  { id: 'view', label: 'View', icon: EyeIcon },
 ];
 
 export function Studio() {
@@ -108,7 +110,7 @@ export function Studio() {
         <ViewPanel />
       </aside>
       <nav class="mobile-tabs" aria-label="Studio panels">
-        {MOBILE_TABS.map(({ id, label }) => (
+        {MOBILE_TABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
@@ -116,6 +118,7 @@ export function Studio() {
             aria-pressed={mobilePanel === id}
             onClick={() => setMobilePanel(mobilePanel === id ? null : id)}
           >
+            <Icon />
             {label}
           </button>
         ))}
@@ -126,7 +129,10 @@ export function Studio() {
           <div class="mobile-sheet-body">
             <div class="row mobile-sheet-head">
               <strong>{MOBILE_TABS.find((t) => t.id === mobilePanel)?.label}</strong>
-              <button type="button" onClick={() => setMobilePanel(null)}>Done</button>
+              <button type="button" onClick={() => setMobilePanel(null)}>
+                <CheckIcon />
+                Done
+              </button>
             </div>
             {mobilePanel === 'film' && <ProjectPanel />}
             {mobilePanel === 'camera' && <CameraPanel />}

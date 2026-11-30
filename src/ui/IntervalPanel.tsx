@@ -4,6 +4,7 @@ import {
   interval, MAX_INTERVAL, MIN_INTERVAL, setIntervalSeconds, startInterval, stopInterval,
 } from '../state/interval';
 import { useStore } from '../state/store';
+import { StopIcon, TimerIcon } from './icons';
 import { PanelSection } from './PanelSection';
 
 const INTERVAL_PRESETS = [1, 2, 5, 10, 30];
@@ -21,6 +22,7 @@ export function IntervalPanel() {
     <PanelSection
       id="interval"
       title="Interval"
+      icon={TimerIcon}
       defaultOpen={false}
       summary={s.running ? `Every ${s.seconds}s · ${s.taken} shot${s.taken === 1 ? '' : 's'}` : `${s.seconds}s`}
     >
@@ -66,9 +68,15 @@ export function IntervalPanel() {
       </div>
       <div class="row panel-actions">
         {s.running ? (
-          <button type="button" class="active" onClick={stopInterval}>Stop interval</button>
+          <button type="button" class="active" onClick={stopInterval}>
+            <StopIcon />
+            Stop interval
+          </button>
         ) : (
-          <button type="button" disabled={!live} onClick={startInterval} title="Shoot automatically (I)">Start interval</button>
+          <button type="button" disabled={!live} onClick={startInterval} title="Shoot automatically (I)">
+            <TimerIcon />
+            Start interval
+          </button>
         )}
         {s.running && <span class="muted">{s.taken} {s.taken === 1 ? 'shot' : 'shots'}</span>}
       </div>

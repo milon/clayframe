@@ -6,6 +6,7 @@ import { studio, updateProject } from '../state/studio';
 import { AspectField } from './AspectField';
 import { AudioField } from './AudioField';
 import { FpsField } from './FpsField';
+import { FilmsIcon, MusicIcon, NotesIcon, TagIcon, TypeIcon } from './icons';
 import { ImportButtons } from './ImportControls';
 import { NotesField } from './NotesField';
 import { PanelSection } from './PanelSection';
@@ -23,7 +24,7 @@ export function ProjectPanel() {
 
   return (
     <>
-      <PanelSection id="film" title="Film" summary={project.name || stats}>
+      <PanelSection id="film" title="Film" icon={FilmsIcon} summary={project.name || stats}>
         <label class="field">
           <span>Name</span>
           <input
@@ -83,7 +84,10 @@ export function ProjectPanel() {
         </p>
         <div class="row panel-actions">
           <ImportButtons folderLabel="Add folder…" />
-          <button type="button" onClick={() => openCard()}>Title card…</button>
+          <button type="button" onClick={() => openCard()}>
+            <TypeIcon />
+            Title card…
+          </button>
         </div>
         {persisted === false && project.frames.length > 0 && (
           <p class="notice warn">The browser may clear this film when disk space runs low. Export a zip now and then as a backup.</p>
@@ -93,17 +97,18 @@ export function ProjectPanel() {
       <PanelSection
         id="film-audio"
         title="Audio"
+        icon={MusicIcon}
         defaultOpen={false}
         summary={project.audioName ?? 'None'}
       >
         <AudioField bare />
       </PanelSection>
 
-      <PanelSection id="film-tags" title="Tags" defaultOpen={false} summary={project.tags.length ? project.tags.join(', ') : 'None'}>
+      <PanelSection id="film-tags" title="Tags" icon={TagIcon} defaultOpen={false} summary={project.tags.length ? project.tags.join(', ') : 'None'}>
         <TagsField tags={project.tags} />
       </PanelSection>
 
-      <PanelSection id="film-notes" title="Notes" defaultOpen={false} summary={project.notes.trim() ? 'Has notes' : 'Empty'}>
+      <PanelSection id="film-notes" title="Notes" icon={NotesIcon} defaultOpen={false} summary={project.notes.trim() ? 'Has notes' : 'Empty'}>
         <NotesField key={project.id} value={project.notes} />
       </PanelSection>
     </>

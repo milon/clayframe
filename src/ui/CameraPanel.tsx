@@ -1,6 +1,7 @@
 import { CONTROL_LABELS, lockHint, type Control } from '../camera/locks';
 import { camera, startCamera, stopCamera, toggleLocks } from '../state/camera';
 import { useStore } from '../state/store';
+import { CameraIcon, CameraOffIcon, LockIcon, UnlockIcon } from './icons';
 import { PanelSection } from './PanelSection';
 
 export function CameraPanel() {
@@ -11,7 +12,7 @@ export function CameraPanel() {
     || (on ? 'Live' : 'Off');
 
   return (
-    <PanelSection id="camera" title="Camera" summary={deviceLabel}>
+    <PanelSection id="camera" title="Camera" icon={CameraIcon} summary={deviceLabel}>
       {state.error && <p class="notice error">{state.error}</p>}
 
       {state.devices.length > 0 && (
@@ -44,14 +45,19 @@ export function CameraPanel() {
 
       <div class="row panel-actions">
         {on ? (
-          <button type="button" onClick={stopCamera}>Stop camera</button>
+          <button type="button" onClick={stopCamera}>
+            <CameraOffIcon />
+            Stop camera
+          </button>
         ) : (
           <button type="button" class="primary" disabled={state.status === 'starting'} onClick={() => void startCamera()}>
+            <CameraIcon />
             {state.status === 'starting' ? 'Starting…' : 'Start camera'}
           </button>
         )}
         {on && (
           <button type="button" class={state.locked ? 'active' : ''} onClick={() => void toggleLocks()}>
+            {state.locked ? <UnlockIcon /> : <LockIcon />}
             {state.locked ? 'Unlock' : 'Lock'}
           </button>
         )}
