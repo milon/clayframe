@@ -76,13 +76,17 @@ export function startPlayback(mode: 'all' | 'last' = 'all'): void {
   });
 
   const watermark = settings.get().watermark;
-  if (watermark) void loadWatermark().catch(() => {});
+  // Hold the clock until the mark (and audio) are ready so the first frame is not unmarked.
+  const markReady = watermark ? loadWatermark().catch(() => null) : Promise.resolve(null);
 
   // The audio bed plays from where the first shown frame falls in the film, and restarts with a loop.
   const audioPos = audioPositionMs(project.frames, from, project.fps, project.audioOffsetMs);
   const audioOpen = audioId ? prepareAudio(audioId, project.audioVolume) : null;
   let mine = true;
-  const ready = audioOpen?.then((b) => { if (mine) bed = b; else b?.dispose(); });
+  const ready = Promise.all([
+    markReady,
+    audioOpen?.then((b) => { if (mine) bed = b; else b?.dispose(); }),
+  ]);
 
   const returnTo = selected;
   playback.set({ playing: true });

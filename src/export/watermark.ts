@@ -12,6 +12,9 @@ export const WATERMARK_MARGIN = 0.035;
 /** How strongly the mark sits on the frame. */
 export const WATERMARK_OPACITY = 0.2;
 
+/** Raster size used when decoding the SVG mark. */
+const MARK_SIZE = 256;
+
 /** Top-right placement inside a `destW`×`destH` frame, keeping the icon's aspect. */
 export function watermarkRect(destW: number, destH: number, iconW: number, iconH: number): WatermarkRect {
   const margin = destW * WATERMARK_MARGIN;
@@ -54,12 +57,28 @@ export function drawWatermark(
   ctx.restore();
 }
 
-/** SVG marks need an <img> decode step; createImageBitmap cannot read SVG bytes directly. */
+/**
+ * Decode the SVG via <img>, then paint it onto a canvas. Browsers often give SVG
+ * images a 0×0 bitmap size, so createImageBitmap(img) alone is not reliable.
+ */
 function loadMark(url: string): Promise<ImageBitmap> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
-      createImageBitmap(img).then(resolve, reject);
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = MARK_SIZE;
+        canvas.height = MARK_SIZE;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Could not load the watermark.'));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, MARK_SIZE, MARK_SIZE);
+        resolve(createImageBitmap(canvas));
+      } catch (err) {
+        reject(err);
+      }
     };
     img.onerror = () => reject(new Error('Could not load the watermark.'));
     img.src = url;
