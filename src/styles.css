@@ -799,11 +799,25 @@ meter { width: 100%; height: 10px; }
     overflow-y: auto;
     margin: auto;
   }
+  /* Selects and text inputs: large enough to read and to avoid iOS focus-zoom. */
+  select,
+  .inline-select,
   .field select,
   .field input[type="number"],
   .field input[type="text"],
   .field textarea.notes {
-    font-size: 16px;
+    font-size: 18px;
+  }
+  .field select,
+  .field input[type="number"],
+  .field input[type="text"] {
+    padding: 10px 12px;
+    min-height: 44px;
+  }
+  .inline-select {
+    padding: 0 10px;
+    min-height: 44px;
+    font-size: 18px;
   }
 }
 
