@@ -4,7 +4,7 @@ import { durationSeconds } from '../model/timeline';
 import { framesCrop } from '../export/manifest';
 import { exportSize, SIZE_LABELS, type SizePreset } from '../export/size';
 import {
-  cancelExport, closeExport, downloadExport, exporter, formatAvailable, runExport, shareExport, type ExportFormat,
+  audioNote, cancelExport, closeExport, downloadExport, exporter, formatAvailable, runExport, shareExport, type ExportFormat,
 } from '../state/exporter';
 import { settings } from '../state/settings';
 import { useStore } from '../state/store';
@@ -39,20 +39,24 @@ export function ExportDialog() {
   const crop = framesCrop(project);
   const video = s.format === 'mp4' || s.format === 'webm';
 
-  if (s.shareable) {
+  if (s.shareable || s.saved) {
     return (
       <dialog ref={ref} class="dialog" onCancel={(e) => { e.preventDefault(); closeExport(); }}>
         <h2>Export “{project.name}”</h2>
-        <p class="notice ok">Saved {s.shareable.name}. Share it from here or download it again.</p>
+        <p class="notice ok">
+          Saved {s.saved ?? s.shareable?.name}.{s.shareable && ' Share it from here or download it again.'}
+        </p>
+        {s.warning && <p class="notice warn">{s.warning}</p>}
         {s.error && <p class="notice error">{s.error}</p>}
         <div class="row dialog-actions">
           <button onClick={closeExport}>Done</button>
-          <button onClick={downloadExport}>Download</button>
-          <button class="primary" onClick={() => void shareExport()}>Share</button>
+          {s.shareable && <button onClick={downloadExport}>Download</button>}
+          {s.shareable && <button class="primary" onClick={() => void shareExport()}>Share</button>}
         </div>
       </dialog>
     );
   }
+  const audioWarning = audioNote(s.format, project.audioId !== null);
 
   return (
     <dialog
@@ -146,6 +150,8 @@ export function ExportDialog() {
       {video && project.aspect !== 'match' && (
         <p class="muted">Video export crops to the {ASPECT_LABELS[project.aspect]} mask.</p>
       )}
+
+      {audioWarning && <p class="notice warn">{audioWarning}</p>}
 
       {s.running && <progress max={s.total} value={s.done} />}
       {s.error && <p class="notice error">{s.error}</p>}

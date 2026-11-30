@@ -1,5 +1,7 @@
 import { download, ExportCancelled, exportFilename } from '../export/download';
+import { AUDIO_UNSUPPORTED, audioEncodeSupported } from '../export/audio';
 import { canShareFile, shareFile, toFile } from '../export/share';
+import { getAudio } from '../storage/db';
 import { exportMp4, mp4Supported } from '../export/mp4';
 import { exportCrop, exportSize, type SizePreset } from '../export/size';
 import { exportWebm, recorderMimeType } from '../export/webm';
@@ -27,6 +29,10 @@ export interface ExportState {
   cropFrames: boolean;
   /** A finished video that can be shared, kept so the share button has a fresh click to run in. */
   shareable: File | null;
+  /** Name of a finished video, shown with `warning` after an export that left something out. */
+  saved: string | null;
+  /** Set when a finished export left something out, such as audio the browser could not encode. */
+  warning: string | null;
 }
 
 export function formatAvailable(format: ExportFormat): boolean {
@@ -49,18 +55,20 @@ export const exporter = createStore<ExportState>({
   expandHolds: true,
   cropFrames: false,
   shareable: null,
+  saved: null,
+  warning: null,
 });
 
 let controller: AbortController | null = null;
 
 export function openExport(format?: ExportFormat): void {
   stopPlayback();
-  exporter.set({ open: true, error: null, done: 0, total: 0, shareable: null, ...(format ? { format } : {}) });
+  exporter.set({ open: true, error: null, done: 0, total: 0, shareable: null, saved: null, warning: null, ...(format ? { format } : {}) });
 }
 
 export function closeExport(): void {
   if (exporter.get().running) return;
-  exporter.set({ open: false, shareable: null });
+  exporter.set({ open: false, shareable: null, saved: null, warning: null });
 }
 
 export function cancelExport(): void {
@@ -86,7 +94,7 @@ export async function runExport(): Promise<void> {
 
   controller = new AbortController();
   const { signal } = controller;
-  exporter.set({ running: true, done: 0, total: 0, error: null });
+  exporter.set({ running: true, done: 0, total: 0, error: null, warning: null, saved: null });
   const onProgress = (done: number, total: number) => exporter.set({ done, total });
   try {
     if (folder) {
@@ -97,13 +105,22 @@ export async function runExport(): Promise<void> {
     } else {
       const size = exportSize(project.width, project.height, preset, project.aspect);
       const crop = exportCrop(project.width, project.height, project.aspect);
-      const opts = { seq: expand(project.frames), fps: project.fps, size, crop, watermark: settings.get().watermark, chroma: chromaKey(), onProgress, signal };
+      let warning: string | null = null;
+      // Only MP4 carries the audio bed so far; the dialog says so for WebM before the export starts.
+      const bed = format === 'mp4' && project.audioId ? await getAudio(project.audioId) : undefined;
+      const audio = bed ? { blob: bed.blob, offsetMs: project.audioOffsetMs, volume: project.audioVolume } : undefined;
+      const opts = {
+        seq: expand(project.frames), fps: project.fps, size, crop, watermark: settings.get().watermark, chroma: chromaKey(), audio,
+        onWarning: (message: string) => { warning = message; },
+        onProgress, signal,
+      };
       const blob = format === 'mp4' ? await exportMp4(opts) : await exportWebm(opts);
       const file = toFile(blob, exportFilename(project.name, blob.type === 'video/mp4' ? 'mp4' : 'webm'));
       download(file, file.name);
       // Sharing needs a fresh click, so keep the dialog open with a Share button when it is possible.
-      if (canShareFile(file)) {
-        exporter.set({ shareable: file });
+      // A warning also keeps the dialog open so it gets read.
+      if (canShareFile(file) || warning) {
+        exporter.set({ shareable: canShareFile(file) ? file : null, saved: file.name, warning });
         return;
       }
     }
@@ -116,6 +133,13 @@ export async function runExport(): Promise<void> {
     controller = null;
     exporter.set({ running: false });
   }
+}
+
+export function audioNote(format: ExportFormat, hasAudio: boolean): string | null {
+  if (!hasAudio) return null;
+  if (format === 'webm') return 'WebM export does not include the audio yet. Use MP4 for sound, or export the zip to keep the audio file.';
+  if (format === 'mp4' && !audioEncodeSupported()) return AUDIO_UNSUPPORTED;
+  return null;
 }
 
 export async function shareExport(): Promise<void> {

@@ -2,6 +2,7 @@ import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import type { CropRect } from '../model/aspect';
 import type { ChromaKey } from '../model/chroma';
 import { getImage } from '../storage/db';
+import { prepareAudio, type AudioExportInput, type EncodedAudio } from './audio';
 import { keyBitmap } from './chroma';
 import { ExportCancelled } from './download';
 import { drawWatermark, loadWatermark } from './watermark';
@@ -18,6 +19,10 @@ export interface VideoExportOptions {
   watermark?: boolean;
   /** Key this color out of each exported frame, composited on black. Stored frames stay as they are. */
   chroma?: ChromaKey;
+  /** The film's audio bed. MP4 muxes it in when the browser can encode AAC. */
+  audio?: AudioExportInput;
+  /** Something the user should know about the finished file, such as audio that was left out. */
+  onWarning?: (message: string) => void;
   onProgress: (done: number, total: number) => void;
   signal?: AbortSignal;
 }
@@ -48,9 +53,19 @@ export async function exportMp4(o: VideoExportOptions): Promise<Blob> {
   const config = await pickConfig(o.size, o.fps);
   if (!config) throw new Error('This browser cannot encode H.264 video. Export WebM instead.');
 
+  // Without an AAC encoder (or a readable clip) the film is still exported, as video only.
+  let audio: EncodedAudio | null = null;
+  if (o.audio) {
+    const prepared = await prepareAudio(o.audio, o.seq.length / o.fps, o.signal);
+    if ('audio' in prepared) audio = prepared.audio;
+    else o.onWarning?.(prepared.warning);
+  }
+  if (o.signal?.aborted) throw new ExportCancelled();
+
   const muxer = new Muxer({
     target: new ArrayBufferTarget(),
     video: { codec: 'avc', width: o.size.width, height: o.size.height, frameRate: o.fps },
+    ...(audio ? { audio: { codec: 'aac' as const, numberOfChannels: audio.numberOfChannels, sampleRate: audio.sampleRate } } : {}),
     fastStart: 'in-memory',
   });
   let failure: Error | null = null;
@@ -86,6 +101,7 @@ export async function exportMp4(o: VideoExportOptions): Promise<Blob> {
     }
     await encoder.flush();
     if (failure) throw failure;
+    audio?.chunks.forEach(({ chunk, meta }) => muxer.addAudioChunk(chunk, meta));
     muxer.finalize();
     return new Blob([muxer.target.buffer], { type: 'video/mp4' });
   } finally {
