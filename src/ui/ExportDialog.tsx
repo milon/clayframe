@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { ASPECT_LABELS } from '../model/aspect';
-import { durationSeconds } from '../model/timeline';
+import { durationSeconds, frameCount } from '../model/timeline';
 import { framesCrop } from '../export/manifest';
+import { gifWarning } from '../export/gifplan';
 import { exportSize, SIZE_LABELS, type SizePreset } from '../export/size';
 import {
   audioNote, cancelExport, closeExport, downloadExport, exporter, formatAvailable, runExport, shareExport, type ExportFormat,
@@ -14,6 +15,7 @@ import { view } from '../state/view';
 const FORMATS: { id: ExportFormat; label: string; hint: string }[] = [
   { id: 'mp4', label: 'MP4 video', hint: 'H.264, plays everywhere. Encodes faster than real time.' },
   { id: 'webm', label: 'WebM video', hint: 'Recorded in real time, so it takes as long as the film. Keep this tab in front.' },
+  { id: 'gif', label: 'Animated GIF', hint: 'Loops forever, 256 colors, no sound. Best for short clips; try 480p.' },
   { id: 'zip', label: 'Image sequence (zip)', hint: 'Full-size JPEGs plus project.json. Also a backup you can import later.' },
   { id: 'folder', label: 'Image sequence (folder)', hint: 'The same files written straight into a folder you pick. No unzipping.' },
 ];
@@ -37,7 +39,8 @@ export function ExportDialog() {
     ? exportSize(project.width, project.height, s.size, project.aspect)
     : null;
   const crop = framesCrop(project);
-  const video = s.format === 'mp4' || s.format === 'webm';
+  const video = s.format === 'mp4' || s.format === 'webm' || s.format === 'gif';
+  const gifLong = s.format === 'gif' ? gifWarning(frameCount(project.frames)) : null;
 
   if (s.shareable || s.saved) {
     return (
@@ -148,9 +151,10 @@ export function ExportDialog() {
         </fieldset>
       )}
       {video && project.aspect !== 'match' && (
-        <p class="muted">Video export crops to the {ASPECT_LABELS[project.aspect]} mask.</p>
+        <p class="muted">Video and GIF export crop to the {ASPECT_LABELS[project.aspect]} mask.</p>
       )}
 
+      {gifLong && <p class="notice warn">{gifLong}</p>}
       {audioWarning && <p class="notice warn">{audioWarning}</p>}
 
       {s.running && <progress max={s.total} value={s.done} />}
