@@ -6,9 +6,9 @@ export interface WatermarkRect {
 }
 
 /** Icon width as a share of the framed output width. */
-export const WATERMARK_SCALE = 0.09;
-/** Gap from the top and right edges as a share of the framed output width. */
-export const WATERMARK_MARGIN = 0.035;
+export const WATERMARK_SCALE = 0.055;
+/** Gap from the top and right edges, in destination pixels. */
+export const WATERMARK_MARGIN_PX = 20;
 /** How strongly the mark sits on the frame. */
 export const WATERMARK_OPACITY = 0.2;
 
@@ -17,9 +17,9 @@ const MARK_SIZE = 256;
 
 /** Top-right placement inside a `destW`×`destH` frame, keeping the icon's aspect. */
 export function watermarkRect(destW: number, destH: number, iconW: number, iconH: number): WatermarkRect {
-  const margin = destW * WATERMARK_MARGIN;
+  const margin = Math.min(WATERMARK_MARGIN_PX, Math.max(0, Math.floor(Math.min(destW, destH) / 4)));
   // Never let a very wide or short frame push the icon past its edges.
-  const width = Math.max(1, Math.min(destW * WATERMARK_SCALE, (destH - margin * 2) * (iconW / iconH)));
+  const width = Math.max(1, Math.min(destW * WATERMARK_SCALE, destW - margin * 2, (destH - margin * 2) * (iconW / iconH)));
   const height = width * (iconH / iconW);
   return { x: destW - margin - width, y: margin, width, height };
 }

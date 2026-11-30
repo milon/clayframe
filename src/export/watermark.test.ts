@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { watermarkRect } from './watermark';
+import { WATERMARK_MARGIN_PX, watermarkRect } from './watermark';
 
 describe('watermarkRect', () => {
-  it('sits top-right at about 9% of the width', () => {
+  it('sits 20px from the top-right at about 5.5% of the width', () => {
     const r = watermarkRect(1000, 600, 192, 192);
-    expect(r.width).toBeCloseTo(90);
-    expect(r.height).toBeCloseTo(90);
-    expect(r.y).toBeCloseTo(35);
-    expect(r.x + r.width).toBeCloseTo(1000 - 35);
+    expect(r.width).toBeCloseTo(55);
+    expect(r.height).toBeCloseTo(55);
+    expect(r.y).toBe(WATERMARK_MARGIN_PX);
+    expect(r.x + r.width).toBe(1000 - WATERMARK_MARGIN_PX);
   });
 
   it('stays inside the frame for any shape', () => {
