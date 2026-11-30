@@ -1,6 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#111"/>
-  <rect x="10" y="16" width="44" height="32" rx="4" fill="none" stroke="#e8a34a" stroke-width="4"/>
-  <circle cx="32" cy="32" r="8" fill="#e8a34a"/>
-  <rect x="14" y="10" width="8" height="6" rx="1" fill="#e8a34a"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Clayframe">
+  <style>
+    .bg { fill: #303446; }
+    .accent { fill: none; stroke: #ef9f76; }
+    .accent-fill { fill: #ef9f76; }
+    .lens { fill: none; stroke: #c6d0f5; }
+    .lens-fill { fill: #c6d0f5; }
+    .on-accent { fill: #303446; stroke: #303446; }
+    .on-accent-fill { fill: #303446; }
+    @media (prefers-color-scheme: light) {
+      .bg { fill: #eff1f5; }
+      .accent { stroke: #fe640b; }
+      .accent-fill { fill: #fe640b; }
+      .lens { stroke: #4c4f69; }
+      .lens-fill { fill: #4c4f69; }
+      .on-accent { fill: #eff1f5; stroke: #eff1f5; }
+      .on-accent-fill { fill: #eff1f5; }
+    }
+  </style>
+  <rect class="bg" width="128" height="128" rx="28"/>
+  <rect class="accent" x="20" y="44" width="88" height="54" rx="12" stroke-width="5"/>
+  <rect class="accent" x="40" y="32" width="26" height="14" rx="4" stroke-width="5"/>
+  <circle class="lens" cx="56" cy="71" r="16" stroke-width="4"/>
+  <circle class="lens-fill" cx="56" cy="71" r="5"/>
+  <circle class="accent-fill" cx="94" cy="56" r="3.5"/>
+  <circle class="accent-fill" cx="98" cy="90" r="20"/>
+  <circle class="on-accent" cx="98" cy="90" r="12" fill="none" stroke-width="3"/>
+  <path class="on-accent" d="M98 82v10l6 3" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect class="on-accent-fill" x="94" y="72" width="8" height="5" rx="1.5"/>
 </svg>

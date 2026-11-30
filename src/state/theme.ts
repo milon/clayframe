@@ -37,6 +37,9 @@ export function applyTheme(resolved: ResolvedTheme): void {
   document.documentElement.dataset.theme = resolved;
   document.documentElement.style.colorScheme = resolved;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[resolved]);
+  // Follow the app theme, not only the OS, so a forced light/dark choice keeps the tab icon in sync.
+  const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"][type="image/svg+xml"]');
+  if (icon) icon.href = resolved === 'light' ? '/favicon-light.svg' : '/favicon-dark.svg';
 }
 
 export const theme = createStore<ThemeState>({

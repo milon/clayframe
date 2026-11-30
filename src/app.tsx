@@ -42,7 +42,16 @@ export function App() {
   return (
     <main class="app">
       <header class="topbar">
-        <h1 class="brand">Clayframe</h1>
+        <div class="brand-lockup">
+          <img
+            class="brand-mark"
+            src={resolvedTheme === 'light' ? '/favicon-light.svg' : '/favicon-dark.svg'}
+            width={28}
+            height={28}
+            alt=""
+          />
+          <h1 class="brand">Clayframe</h1>
+        </div>
         {project && (
           <>
             <span class="muted">/</span>
