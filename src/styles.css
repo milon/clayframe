@@ -149,7 +149,6 @@ button.active { border-color: var(--accent); color: var(--accent); }
   width: 28px;
   height: 28px;
   flex: none;
-  border-radius: 6px;
 }
 .brand { font-size: 16px; margin: 0; letter-spacing: .02em; }
 .spacer { flex: 1; }

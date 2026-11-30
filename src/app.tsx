@@ -50,7 +50,7 @@ export function App() {
         <div class="brand-lockup">
           <img
             class="brand-mark"
-            src={resolvedTheme === 'light' ? '/favicon-light.svg' : '/favicon-dark.svg'}
+            src={resolvedTheme === 'light' ? '/mark-light.svg' : '/mark-dark.svg'}
             width={28}
             height={28}
             alt=""

@@ -9,6 +9,8 @@ export interface WatermarkRect {
 export const WATERMARK_SCALE = 0.09;
 /** Gap from the top and right edges as a share of the framed output width. */
 export const WATERMARK_MARGIN = 0.035;
+/** How strongly the mark sits on the frame. */
+export const WATERMARK_OPACITY = 0.2;
 
 /** Top-right placement inside a `destW`×`destH` frame, keeping the icon's aspect. */
 export function watermarkRect(destW: number, destH: number, iconW: number, iconH: number): WatermarkRect {
@@ -22,14 +24,9 @@ export function watermarkRect(destW: number, destH: number, iconW: number, iconH
 let icon: ImageBitmap | null = null;
 let loading: Promise<ImageBitmap> | null = null;
 
-/** Fetch the Clayframe mark once and keep it for every later draw. */
+/** Fetch the borderless Clayframe mark once and keep it for every later draw. */
 export function loadWatermark(): Promise<ImageBitmap> {
-  loading ??= fetch(`${import.meta.env.BASE_URL}icon-192.png`)
-    .then((r) => {
-      if (!r.ok) throw new Error('Could not load the watermark.');
-      return r.blob();
-    })
-    .then((b) => createImageBitmap(b))
+  loading ??= loadMark(`${import.meta.env.BASE_URL}mark-dark.svg`)
     .then((bmp) => (icon = bmp))
     .catch((err) => {
       loading = null;
@@ -51,5 +48,20 @@ export function drawWatermark(
 ): void {
   if (!icon) return;
   const r = watermarkRect(destW, destH, icon.width, icon.height);
+  ctx.save();
+  ctx.globalAlpha = WATERMARK_OPACITY;
   ctx.drawImage(icon, origin.x + r.x, origin.y + r.y, r.width, r.height);
+  ctx.restore();
+}
+
+/** SVG marks need an <img> decode step; createImageBitmap cannot read SVG bytes directly. */
+function loadMark(url: string): Promise<ImageBitmap> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      createImageBitmap(img).then(resolve, reject);
+    };
+    img.onerror = () => reject(new Error('Could not load the watermark.'));
+    img.src = url;
+  });
 }
