@@ -4,7 +4,7 @@ import type { Project } from '../model/types';
 import { parseManifest, planImport } from './zip';
 
 const project: Project = {
-  id: 'p', name: 'Ball', fps: 15, aspect: 'classic', width: 800, height: 600, createdAt: 0, updatedAt: 0,
+  id: 'p', name: 'Ball', fps: 15, aspect: 'classic', width: 800, height: 600, coverFrameId: null, notes: 'Warm lamp, left', createdAt: 0, updatedAt: 0,
   frames: [{ id: 'a', hold: 1 }, { id: 'b', hold: 3 }, { id: 'a', hold: 2 }],
 };
 
@@ -12,6 +12,11 @@ describe('parseManifest', () => {
   it('reads back what export writes', () => {
     const { manifest } = planZip(project, false);
     expect(parseManifest(JSON.stringify(manifest))).toEqual(manifest);
+  });
+
+  it('defaults notes to empty for older zips', () => {
+    const m = parseManifest(JSON.stringify({ app: 'clayframe', version: 1, frames: [] }))!;
+    expect(m.notes).toBe('');
   });
 
   it('rejects other JSON', () => {

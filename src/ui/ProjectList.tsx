@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { AspectPreset } from '../model/aspect';
+import { coverFrameId } from '../model/cover';
 import { durationSeconds } from '../model/timeline';
 import type { Project } from '../model/types';
 import { createProject, deleteProject, duplicateProject, listProjects, saveProject } from '../storage/db';
@@ -61,7 +62,8 @@ export function ProjectList() {
 }
 
 function ProjectCard({ project, onChange }: { project: Project; onChange: () => void }) {
-  const [thumb] = useImageUrls(project.frames.slice(0, 1).map((f) => f.id), 'thumb');
+  const cover = coverFrameId(project);
+  const [thumb] = useImageUrls(cover ? [cover] : [], 'thumb');
 
   const rename = async () => {
     const name = prompt('Rename film', project.name)?.trim();

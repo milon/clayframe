@@ -69,6 +69,7 @@ export function parseManifest(json: string): Manifest | null {
     aspect: normalizeAspect(o.aspect),
     width: dim(o.width),
     height: dim(o.height),
+    notes: typeof o.notes === 'string' ? o.notes : '',
     holdsExpanded: o.holdsExpanded === true,
     frames,
   };

@@ -69,6 +69,16 @@ describe('storage', () => {
     expect(await duplicateProject('nope')).toBeUndefined();
   });
 
+  it('fills in cover and notes for films saved without them', async () => {
+    const p = await createProject('Old');
+    expect([p.coverFrameId, p.notes]).toEqual([null, '']);
+    const { coverFrameId: _c, notes: _n, ...legacy } = p;
+    const saved = await saveProject(legacy as Project);
+    expect((await getProject(saved.id))).toMatchObject({ coverFrameId: null, notes: '' });
+    const set = await saveProject({ ...saved, coverFrameId: 'x', notes: 'lamp' });
+    expect(await getProject(set.id)).toMatchObject({ coverFrameId: 'x', notes: 'lamp' });
+  });
+
   it('deletes a project and its frames', async () => {
     const p = await withFrames('Doomed', ['d1']);
     await deleteProject(p.id);

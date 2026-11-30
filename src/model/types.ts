@@ -14,6 +14,10 @@ export interface Project {
   width: number | null;
   height: number | null;
   frames: FrameRef[];
+  /** Frame shown on the home grid; null (or a frame no longer on the timeline) means the first frame. */
+  coverFrameId: string | null;
+  /** Free-text notes for the film: shot list, lighting reminders. */
+  notes: string;
   createdAt: number;
   updatedAt: number;
 }

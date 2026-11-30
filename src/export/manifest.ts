@@ -10,6 +10,7 @@ export interface Manifest {
   aspect: AspectPreset;
   width: number | null;
   height: number | null;
+  notes: string;
   holdsExpanded: boolean;
   frames: { file: string; hold: number }[];
 }
@@ -59,6 +60,7 @@ export function planZip(p: Project, expandHolds: boolean): ZipPlan {
       aspect: p.aspect,
       width: p.width,
       height: p.height,
+      notes: p.notes,
       holdsExpanded: expandHolds,
       frames,
     },

@@ -5,7 +5,7 @@ import { planZip } from './manifest';
 const project: Project = {
   id: 'p', name: 'Walk', fps: 12, aspect: 'youtube', width: 640, height: 360,
   frames: [{ id: 'a', hold: 2 }, { id: 'b', hold: 1 }, { id: 'a', hold: 1 }],
-  createdAt: 0, updatedAt: 0,
+  coverFrameId: null, notes: 'Warm lamp, left', createdAt: 0, updatedAt: 0,
 };
 
 describe('planZip', () => {
@@ -30,6 +30,11 @@ describe('planZip', () => {
   it('widens numbering for long films', () => {
     const long = { ...project, frames: Array.from({ length: 12000 }, (_, i) => ({ id: `f${i}`, hold: 1 })) };
     expect(planZip(long, true).files[0].path).toBe('frames/frame_00001.jpg');
+  });
+
+  it('carries notes in the manifest', () => {
+    expect(planZip(project, false).manifest.notes).toBe('Warm lamp, left');
+    expect(planZip(project, true).manifest.notes).toBe('Warm lamp, left');
   });
 
   it('round-trips aspect in the manifest', () => {

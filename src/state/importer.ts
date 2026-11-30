@@ -5,7 +5,7 @@ import { ensurePersistent } from '../storage/persist';
 import { history } from './history';
 import { settings } from './settings';
 import { createStore } from './store';
-import { addFrame, describeSaveError, editFrames, openProject, snapshot, studio } from './studio';
+import { addFrame, describeSaveError, editFrames, openProject, snapshot, studio, updateProject } from './studio';
 
 export interface ImportState {
   running: boolean;
@@ -109,6 +109,7 @@ async function restoreFilm({ manifest, byPath }: ZipContents, signal: AbortSigna
 
   const created = await createProject(m.name, m.fps, m.aspect);
   await openProject(created.id);
+  if (m.notes) await updateProject({ notes: m.notes });
   const skipped: string[] = [];
   // Where each stored file landed in the timeline, or -1 if it could not be read.
   const position: number[] = [];

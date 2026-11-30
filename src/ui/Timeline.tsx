@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { coverFrameId } from '../model/cover';
 import { MAX_HOLD } from '../model/timeline';
 import type { FrameRef } from '../model/types';
 import { changeHold, deleteAt, duplicateSelected, moveToGap } from '../state/edit';
 import { useImageUrls } from '../state/images';
 import { useStore } from '../state/store';
-import { select, studio } from '../state/studio';
+import { select, studio, updateProject } from '../state/studio';
 
 const DRAG_TYPE = 'application/x-clayframe-frame';
 
 export function Timeline() {
   const frames = useStore(studio, (s) => s.project!.frames);
+  const cover = useStore(studio, (s) => coverFrameId(s.project!));
   const selected = useStore(studio, (s) => s.selected);
   const playing = useStore(studio, (s) => s.playhead);
   const thumbs = useImageUrls(frames.map((f) => f.id), 'thumb');
@@ -66,6 +68,7 @@ export function Timeline() {
             index={i}
             thumb={thumbs[i]}
             selected={i === selected}
+            isCover={f.id === cover}
             playing={i === playing}
             dropBefore={dropGap === i}
             dropAfter={dropGap === frames.length && i === frames.length - 1}
@@ -81,12 +84,13 @@ interface CellProps {
   index: number;
   thumb: string | null;
   selected: boolean;
+  isCover: boolean;
   playing: boolean;
   dropBefore: boolean;
   dropAfter: boolean;
 }
 
-function Cell({ frame, index, thumb, selected, playing, dropBefore, dropAfter }: CellProps) {
+function Cell({ frame, index, thumb, selected, isCover, playing, dropBefore, dropAfter }: CellProps) {
   const cls = ['cell', selected && 'selected', playing && 'playing', dropBefore && 'drop-before', dropAfter && 'drop-after']
     .filter(Boolean).join(' ');
   return (
@@ -109,6 +113,12 @@ function Cell({ frame, index, thumb, selected, playing, dropBefore, dropAfter }:
         <div class="cell-tools">
           <button onClick={() => void changeHold(-1, index)} disabled={frame.hold <= 1} title="Shorter hold (−)" aria-label="Shorter hold">−</button>
           <button onClick={() => void changeHold(1, index)} disabled={frame.hold >= MAX_HOLD} title="Longer hold (+)" aria-label="Longer hold">+</button>
+          <button
+            onClick={() => void updateProject({ coverFrameId: frame.id })}
+            disabled={isCover}
+            title={isCover ? 'This frame is the cover' : 'Set as cover'}
+            aria-label={isCover ? 'Cover frame' : 'Set as cover'}
+          >{isCover ? '★' : '☆'}</button>
           <button onClick={() => void duplicateSelected(index)} title="Duplicate (D)" aria-label="Duplicate frame">⧉</button>
           <button class="danger" onClick={() => void deleteAt(index)} title="Delete (Backspace)" aria-label="Delete frame">✕</button>
         </div>

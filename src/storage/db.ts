@@ -35,15 +35,20 @@ export async function createProject(name: string, fps = 12, aspect: AspectPreset
   const now = Date.now();
   const p: Project = {
     id: crypto.randomUUID(), name, fps, aspect, width: null, height: null,
-    frames: [], createdAt: now, updatedAt: now,
+    frames: [], coverFrameId: null, notes: '', createdAt: now, updatedAt: now,
   };
   await (await db()).put('projects', p);
   return p;
 }
 
-/** Fill in `aspect` for films saved before the field existed. */
+/** Fill in `aspect`, `coverFrameId` and `notes` for films saved before those fields existed. */
 export function withAspect(p: Project): Project {
-  return { ...p, aspect: normalizeAspect(p.aspect) };
+  return {
+    ...p,
+    aspect: normalizeAspect(p.aspect),
+    coverFrameId: typeof p.coverFrameId === 'string' && p.coverFrameId ? p.coverFrameId : null,
+    notes: typeof p.notes === 'string' ? p.notes : '',
+  };
 }
 
 export async function saveProject(p: Project): Promise<Project> {
@@ -122,6 +127,8 @@ export async function duplicateProject(id: string): Promise<Project | undefined>
     }
     copy.frames.push({ ...ref, id: newId });
   }
+  // The cover points at a frame id, which the copy renamed.
+  copy.coverFrameId = (source.coverFrameId && renamed.get(source.coverFrameId)) || null;
   tx.objectStore('projects').put(copy);
   await tx.done;
   return copy;
