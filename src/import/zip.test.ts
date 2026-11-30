@@ -5,7 +5,7 @@ import { parseManifest, planImport } from './zip';
 
 const project: Project = {
   id: 'p', name: 'Ball', fps: 15, aspect: 'classic', cropX: 0.5, cropY: 0.5, width: 800, height: 600, coverFrameId: null, notes: 'Warm lamp, left', tags: ['clay', 'wip'],
-  audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1, createdAt: 0, updatedAt: 0,
+  audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1, audioLoop: false, createdAt: 0, updatedAt: 0,
   frames: [{ id: 'a', hold: 1 }, { id: 'b', hold: 3 }, { id: 'a', hold: 2 }],
 };
 
@@ -90,12 +90,14 @@ describe('planImport', () => {
 });
 
 describe('audio in the manifest', () => {
-  const scored: Project = { ...project, audioId: 'a1', audioName: 'Click track.mp3', audioOffsetMs: 2000, audioVolume: 0.5 };
+  const scored: Project = {
+    ...project, audioId: 'a1', audioName: 'Click track.mp3', audioOffsetMs: 2000, audioVolume: 0.5, audioLoop: true,
+  };
 
-  it('points at the audio file with offset and volume, and round-trips', () => {
+  it('points at the audio file with offset, volume and loop, and round-trips', () => {
     const plan = planZip(scored, false, false, 'audio/mpeg');
     expect(plan.audio).toEqual({ id: 'a1', path: 'audio/Click_track.mp3' });
-    expect(plan.manifest.audio).toEqual({ file: 'audio/Click_track.mp3', offsetMs: 2000, volume: 0.5 });
+    expect(plan.manifest.audio).toEqual({ file: 'audio/Click_track.mp3', offsetMs: 2000, volume: 0.5, loop: true });
     expect(parseManifest(JSON.stringify(plan.manifest))).toEqual(plan.manifest);
   });
 
@@ -110,7 +112,7 @@ describe('audio in the manifest', () => {
     const m = parseManifest(JSON.stringify({
       app: 'clayframe', version: 1, frames: [], audio: { file: 'audio/a.mp3', offsetMs: 'x', volume: 9 },
     }))!;
-    expect(m.audio).toEqual({ file: 'audio/a.mp3', offsetMs: 0, volume: 1 });
+    expect(m.audio).toEqual({ file: 'audio/a.mp3', offsetMs: 0, volume: 1, loop: false });
     expect(parseManifest(JSON.stringify({ app: 'clayframe', version: 1, frames: [], audio: { volume: 1 } }))!.audio).toBeNull();
   });
 });

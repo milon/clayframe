@@ -1,8 +1,10 @@
 import type { FrameRef, Project } from './types';
 
-export type AudioFields = Pick<Project, 'audioId' | 'audioName' | 'audioOffsetMs' | 'audioVolume'>;
+export type AudioFields = Pick<Project, 'audioId' | 'audioName' | 'audioOffsetMs' | 'audioVolume' | 'audioLoop'>;
 
-export const NO_AUDIO: AudioFields = { audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1 };
+export const NO_AUDIO: AudioFields = {
+  audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1, audioLoop: false,
+};
 
 /** Largest start offset, either way, that is kept (one hour). */
 export const MAX_AUDIO_OFFSET_MS = 3_600_000;
@@ -17,6 +19,17 @@ export function normalizeOffsetMs(v: unknown): number {
   return Number.isFinite(n) ? Math.max(-MAX_AUDIO_OFFSET_MS, Math.min(MAX_AUDIO_OFFSET_MS, Math.round(n))) : 0;
 }
 
+/**
+ * Start point inside a clip for the Film-panel scrubber: always in-file (0…duration−1 ms).
+ * Negative project offsets display as 0 until the user picks a new start.
+ */
+export function clampAudioStartMs(offsetMs: number, durationSec: number): number {
+  const durationMs = Number.isFinite(durationSec) && durationSec > 0 ? durationSec * 1000 : 0;
+  const max = Math.max(0, Math.min(MAX_AUDIO_OFFSET_MS, Math.floor(durationMs) - 1));
+  const n = Number.isFinite(offsetMs) ? Math.round(offsetMs) : 0;
+  return Math.max(0, Math.min(max, n));
+}
+
 /** Audio fields for a film saved before they existed, or with bad values. */
 export function withAudioDefaults<T extends object>(src: T): T & AudioFields {
   const p = src as T & Partial<AudioFields>;
@@ -27,6 +40,7 @@ export function withAudioDefaults<T extends object>(src: T): T & AudioFields {
     audioName: audioId && typeof p.audioName === 'string' && p.audioName ? p.audioName : null,
     audioOffsetMs: normalizeOffsetMs(p.audioOffsetMs),
     audioVolume: normalizeVolume(p.audioVolume),
+    audioLoop: p.audioLoop === true,
   };
 }
 

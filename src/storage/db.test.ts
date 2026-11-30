@@ -105,10 +105,12 @@ describe('storage', () => {
 
   it('creates films without audio and fills the fields in for older ones', async () => {
     const p = await createProject('Quiet');
-    expect(p).toMatchObject({ audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1 });
-    const { audioId: _i, audioName: _n, audioOffsetMs: _o, audioVolume: _v, ...legacy } = p;
+    expect(p).toMatchObject({ audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1, audioLoop: false });
+    const { audioId: _i, audioName: _n, audioOffsetMs: _o, audioVolume: _v, audioLoop: _l, ...legacy } = p;
     const saved = await saveProject(legacy as Project);
-    expect(await getProject(saved.id)).toMatchObject({ audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1 });
+    expect(await getProject(saved.id)).toMatchObject({
+      audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1, audioLoop: false,
+    });
   });
 
   it('saves, reads and deletes an audio clip', async () => {
@@ -146,9 +148,11 @@ describe('storage', () => {
   it('gives a duplicate its own copy of the audio', async () => {
     const p = await createProject('Original');
     const id = await saveAudio(p.id, new Blob(['bed']), 'audio/ogg');
-    const src = await saveProject({ ...p, audioId: id, audioName: 'bed.ogg', audioVolume: 0.5, audioOffsetMs: 250 });
+    const src = await saveProject({
+      ...p, audioId: id, audioName: 'bed.ogg', audioVolume: 0.5, audioOffsetMs: 250, audioLoop: true,
+    });
     const copy = await duplicateProject(src.id);
-    expect(copy).toMatchObject({ audioName: 'bed.ogg', audioVolume: 0.5, audioOffsetMs: 250 });
+    expect(copy).toMatchObject({ audioName: 'bed.ogg', audioVolume: 0.5, audioOffsetMs: 250, audioLoop: true });
     expect(copy!.audioId).not.toBe(id);
     await deleteProject(src.id);
     expect(await (await getAudio(copy!.audioId!))?.blob.text()).toBe('bed');

@@ -5,6 +5,8 @@ export interface AudioExportInput {
   /** Position in the clip, in ms, that sounds at frame 0 of the film. Negative delays the clip. */
   offsetMs: number;
   volume: number;
+  /** Repeat the clip to fill the film when it is shorter. */
+  loop?: boolean;
 }
 
 export interface EncodedAudio {
@@ -42,12 +44,15 @@ export async function renderMix(input: AudioExportInput, seconds: number): Promi
   const clip = await ctx.decodeAudioData(await input.blob.arrayBuffer());
   const source = ctx.createBufferSource();
   source.buffer = clip;
+  source.loop = input.loop === true;
   const gain = ctx.createGain();
   gain.gain.value = input.volume;
   source.connect(gain).connect(ctx.destination);
   // A positive offset skips into the clip; a negative one leaves silence first.
+  // With loop, the first pass starts at the offset, then wraps from the start of the file.
   if (input.offsetMs >= 0) source.start(0, input.offsetMs / 1000);
   else source.start(-input.offsetMs / 1000);
+  if (input.loop) source.stop(seconds);
   return ctx.startRendering();
 }
 

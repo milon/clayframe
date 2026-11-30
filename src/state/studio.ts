@@ -221,7 +221,7 @@ export function redo(): Promise<void> {
   return editFrames(() => next, false);
 }
 
-export function updateProject(patch: Partial<Pick<Project, 'name' | 'fps' | 'aspect' | 'cropX' | 'cropY' | 'coverFrameId' | 'notes' | 'tags' | 'audioOffsetMs' | 'audioVolume'>>): Promise<void> {
+export function updateProject(patch: Partial<Pick<Project, 'name' | 'fps' | 'aspect' | 'cropX' | 'cropY' | 'coverFrameId' | 'notes' | 'tags' | 'audioOffsetMs' | 'audioVolume' | 'audioLoop'>>): Promise<void> {
   return enqueue(async () => {
     const project = studio.get().project;
     if (!project) return;
@@ -236,7 +236,10 @@ export function updateProject(patch: Partial<Pick<Project, 'name' | 'fps' | 'asp
  * deleted once the film points at the new one, so no blob is left behind.
  */
 export function attachAudio(
-  blob: Blob, name: string, mime: string, settingsFrom?: Partial<Pick<Project, 'audioOffsetMs' | 'audioVolume'>>,
+  blob: Blob,
+  name: string,
+  mime: string,
+  settingsFrom?: Partial<Pick<Project, 'audioOffsetMs' | 'audioVolume' | 'audioLoop'>>,
 ): Promise<void> {
   return enqueue(async () => {
     const project = studio.get().project;
@@ -248,6 +251,7 @@ export function attachAudio(
       audioName: name,
       audioOffsetMs: settingsFrom?.audioOffsetMs ?? 0,
       audioVolume: settingsFrom?.audioVolume ?? project.audioVolume,
+      audioLoop: settingsFrom?.audioLoop ?? false,
       updatedAt: Date.now(),
     };
     studio.set({ project: next });
@@ -260,7 +264,9 @@ export function removeAudio(): Promise<void> {
   return enqueue(async () => {
     const project = studio.get().project;
     if (!project?.audioId) return;
-    const next: Project = { ...project, audioId: null, audioName: null, audioOffsetMs: 0, updatedAt: Date.now() };
+    const next: Project = {
+      ...project, audioId: null, audioName: null, audioOffsetMs: 0, audioLoop: false, updatedAt: Date.now(),
+    };
     studio.set({ project: next });
     await saveProject(next);
     await deleteAudio(project.audioId);

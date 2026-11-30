@@ -35,6 +35,8 @@ export interface Project {
   audioOffsetMs: number;
   /** Playback and export gain, 0 to 1. */
   audioVolume: number;
+  /** When true, the bed repeats to fill the film if the clip is shorter. */
+  audioLoop: boolean;
   createdAt: number;
   updatedAt: number;
 }

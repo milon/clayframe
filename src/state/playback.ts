@@ -81,7 +81,7 @@ export function startPlayback(mode: 'all' | 'last' = 'all'): void {
 
   // The audio bed plays from where the first shown frame falls in the film, and restarts with a loop.
   const audioPos = audioPositionMs(project.frames, from, project.fps, project.audioOffsetMs);
-  const audioOpen = audioId ? prepareAudio(audioId, project.audioVolume) : null;
+  const audioOpen = audioId ? prepareAudio(audioId, project.audioVolume, project.audioLoop) : null;
   let mine = true;
   const ready = Promise.all([
     markReady,
@@ -113,10 +113,10 @@ export function startPlayback(mode: 'all' | 'last' = 'all'): void {
 }
 
 /** Load the stored clip into an audio element, or null when there is none or it cannot be played. */
-async function prepareAudio(id: string, volume: number): Promise<AudioBed | null> {
+async function prepareAudio(id: string, volume: number, loop: boolean): Promise<AudioBed | null> {
   const rec = await getAudio(id).catch(() => undefined);
   const clip = rec ? await loadAudio(rec.blob) : null;
-  return clip ? new AudioBed(clip, volume) : null;
+  return clip ? new AudioBed(clip, volume, loop) : null;
 }
 
 export function stopPlayback(): void {

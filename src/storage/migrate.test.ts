@@ -21,7 +21,7 @@ describe('IndexedDB upgrade from v1', () => {
     const { getProject, getImage, saveAudio, getAudio, countFrames } = await import('./db');
     const p = await getProject('legacy');
     expect(p).toMatchObject({
-      name: 'Legacy', audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1, notes: '', tags: [],
+      name: 'Legacy', audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1, audioLoop: false, notes: '', tags: [],
     });
     expect(await countFrames('legacy')).toBe(1);
     expect(await (await getImage('f1'))?.text()).toBe('f1');
@@ -31,7 +31,9 @@ describe('IndexedDB upgrade from v1', () => {
 
     // The upgrade wrote the defaults into the stored row, not just on read.
     const raw = await openDB('clayframe', 2);
-    expect(await raw.get('projects', 'legacy')).toMatchObject({ audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1 });
+    expect(await raw.get('projects', 'legacy')).toMatchObject({
+      audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1, audioLoop: false,
+    });
     expect([...raw.objectStoreNames].sort()).toEqual(['audio', 'frames', 'projects', 'thumbs']);
     raw.close();
   });

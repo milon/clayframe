@@ -93,7 +93,12 @@ function parseAudio(a: unknown): Manifest['audio'] {
   if (!a || typeof a !== 'object') return null;
   const o = a as Record<string, unknown>;
   if (typeof o.file !== 'string' || !o.file) return null;
-  return { file: o.file, offsetMs: normalizeOffsetMs(o.offsetMs), volume: normalizeVolume(o.volume) };
+  return {
+    file: o.file,
+    offsetMs: normalizeOffsetMs(o.offsetMs),
+    volume: normalizeVolume(o.volume),
+    loop: o.loop === true,
+  };
 }
 
 /**

@@ -125,7 +125,9 @@ export async function runExport(): Promise<void> {
       let warning: string | null = null;
       // Only MP4 carries the audio bed so far; the dialog says so for WebM before the export starts.
       const bed = format === 'mp4' && project.audioId ? await getAudio(project.audioId) : undefined;
-      const audio = bed ? { blob: bed.blob, offsetMs: project.audioOffsetMs, volume: project.audioVolume } : undefined;
+      const audio = bed
+        ? { blob: bed.blob, offsetMs: project.audioOffsetMs, volume: project.audioVolume, loop: project.audioLoop }
+        : undefined;
       const opts = {
         seq: expandSlots(project.frames), fps: project.fps, size, crop, watermark: settings.get().watermark, chroma: chromaKey(), audio,
         onWarning: (message: string) => { warning = message; },

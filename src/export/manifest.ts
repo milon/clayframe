@@ -31,7 +31,7 @@ export interface Manifest {
   framesCropped: boolean;
   frames: ManifestFrame[];
   /** The film's audio bed, written under `audio/`; null or absent when it has none. */
-  audio?: { file: string; offsetMs: number; volume: number } | null;
+  audio?: { file: string; offsetMs: number; volume: number; loop?: boolean } | null;
 }
 
 export interface ZipPlan {
@@ -103,7 +103,9 @@ export function planZip(p: Project, expandHolds: boolean, cropped = false, audio
       holdsExpanded: expandHolds,
       framesCropped: crop !== null,
       frames,
-      audio: audioPath ? { file: audioPath, offsetMs: p.audioOffsetMs, volume: p.audioVolume } : null,
+      audio: audioPath
+        ? { file: audioPath, offsetMs: p.audioOffsetMs, volume: p.audioVolume, loop: p.audioLoop }
+        : null,
     },
     files,
     audio: p.audioId && audioPath ? { id: p.audioId, path: audioPath } : null,

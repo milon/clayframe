@@ -1,25 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import {
-  audioMimeFor, audioPositionMs, audioZipPath, formatClock, MAX_AUDIO_OFFSET_MS, normalizeOffsetMs, normalizeVolume, withAudioDefaults,
+  audioMimeFor, audioPositionMs, audioZipPath, clampAudioStartMs, formatClock, MAX_AUDIO_OFFSET_MS, normalizeOffsetMs, normalizeVolume, withAudioDefaults,
 } from './audio';
 
 describe('withAudioDefaults', () => {
   it('fills in a film saved before audio existed', () => {
     expect(withAudioDefaults({ name: 'Old' })).toEqual({
-      name: 'Old', audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1,
+      name: 'Old', audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1, audioLoop: false,
     });
   });
 
   it('keeps valid audio fields', () => {
-    const p = { audioId: 'a1', audioName: 'beat.mp3', audioOffsetMs: 1500, audioVolume: 0.4 };
+    const p = { audioId: 'a1', audioName: 'beat.mp3', audioOffsetMs: 1500, audioVolume: 0.4, audioLoop: true };
     expect(withAudioDefaults(p)).toEqual(p);
   });
 
   it('repairs bad values', () => {
     const p = withAudioDefaults({
-      audioId: '', audioName: 'ghost.mp3', audioOffsetMs: Number.NaN, audioVolume: 7,
+      audioId: '', audioName: 'ghost.mp3', audioOffsetMs: Number.NaN, audioVolume: 7, audioLoop: 'yes',
     } as never);
-    expect(p).toMatchObject({ audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1 });
+    expect(p).toMatchObject({ audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1, audioLoop: false });
     expect(withAudioDefaults({ audioId: 'a', audioName: 5 } as never as { audioName: string }).audioName).toBeNull();
   });
 });
@@ -35,6 +35,14 @@ describe('normalizers', () => {
     expect(normalizeOffsetMs(1e12)).toBe(MAX_AUDIO_OFFSET_MS);
     expect(normalizeOffsetMs(null)).toBe(0);
     expect(normalizeOffsetMs('2000')).toBe(2000);
+  });
+
+  it('clamps an in-file start for the scrubber', () => {
+    expect(clampAudioStartMs(1500, 20)).toBe(1500);
+    expect(clampAudioStartMs(-500, 20)).toBe(0);
+    expect(clampAudioStartMs(99_999, 20)).toBe(19_999);
+    expect(clampAudioStartMs(0, 0)).toBe(0);
+    expect(clampAudioStartMs(500, Number.NaN)).toBe(0);
   });
 });
 

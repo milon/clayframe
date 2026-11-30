@@ -153,7 +153,11 @@ async function restoreFilm({ manifest, byPath }: ZipContents, signal: AbortSigna
   if (m.audio && bed && studio.get().project?.id === created.id) {
     const mime = bed.type.startsWith('audio/') ? bed.type : audioMimeFor(bed.name);
     try {
-      await attachAudio(bed, bed.name, mime, { audioOffsetMs: m.audio.offsetMs, audioVolume: m.audio.volume });
+      await attachAudio(bed, bed.name, mime, {
+        audioOffsetMs: m.audio.offsetMs,
+        audioVolume: m.audio.volume,
+        audioLoop: m.audio.loop === true,
+      });
     } catch (err) {
       if (err instanceof DOMException && err.name === 'QuotaExceededError') throw err;
       skipped.push(m.audio.file);

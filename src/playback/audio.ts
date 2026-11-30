@@ -50,14 +50,20 @@ export async function probeAudio(blob: Blob): Promise<{ duration: number | null 
 
 /**
  * Plays a loaded clip alongside the film. `start` takes the position in the clip that should
- * sound right now; a negative position waits that long first. Playback failures (autoplay
- * policy, a decode error mid-clip) leave the film silent rather than breaking it.
+ * sound right now; a negative position waits that long first. When `loop` is on, a short clip
+ * repeats for the whole film. Playback failures (autoplay policy, a decode error mid-clip)
+ * leave the film silent rather than breaking it.
  */
 export class AudioBed {
   private timer: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(private readonly clip: LoadedAudio, volume: number) {
+  constructor(
+    private readonly clip: LoadedAudio,
+    volume: number,
+    private readonly loop = false,
+  ) {
     clip.el.volume = Math.max(0, Math.min(1, volume));
+    clip.el.loop = loop;
   }
 
   start(positionMs: number): void {
@@ -68,8 +74,11 @@ export class AudioBed {
       this.timer = setTimeout(() => this.start(0), -positionMs);
       return;
     }
-    const seconds = positionMs / 1000;
-    if (this.clip.duration !== null && seconds >= this.clip.duration) return; // clip already over
+    let seconds = positionMs / 1000;
+    if (this.clip.duration !== null && seconds >= this.clip.duration) {
+      if (!this.loop) return; // clip already over
+      seconds %= this.clip.duration;
+    }
     try {
       el.currentTime = seconds;
     } catch {
