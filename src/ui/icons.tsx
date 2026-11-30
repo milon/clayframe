@@ -23,6 +23,16 @@ function Svg({ size = 16, children }: IconProps & { children: ComponentChildren 
   );
 }
 
+export function SystemIcon() {
+  return (
+    <Svg>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 3v18" />
+      <path d="M12 3a9 9 0 0 1 0 18" fill="currentColor" stroke="none" />
+    </Svg>
+  );
+}
+
 export function SunIcon() {
   return (
     <Svg>

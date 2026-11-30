@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { QUALITY_PRESETS, playShutter, settings } from '../state/settings';
 import { setTheme, theme, type ThemeChoice } from '../state/theme';
@@ -7,6 +8,13 @@ import { toggleSettings, ui } from '../state/ui';
 import { ensurePersistent, formatBytes, isPersisted, storageUsage } from '../storage/persist';
 import { AspectField } from './AspectField';
 import { FpsField } from './FpsField';
+import { MoonIcon, SunIcon, SystemIcon } from './icons';
+
+const THEME_OPTIONS: { id: ThemeChoice; label: string; title: string; icon: () => ComponentChildren }[] = [
+  { id: 'system', label: 'Auto', title: 'Match device', icon: SystemIcon },
+  { id: 'light', label: 'Light', title: 'Light', icon: SunIcon },
+  { id: 'dark', label: 'Dark', title: 'Dark', icon: MoonIcon },
+];
 
 interface Storage {
   used: number;
@@ -64,15 +72,23 @@ export function SettingsDialog() {
 
       <fieldset>
         <legend>Appearance</legend>
-        <div class="row">
-          {(['system', 'light', 'dark'] as ThemeChoice[]).map((choice) => (
-            <label key={choice} class="check">
-              <input type="radio" name="theme" checked={appearance === choice} onChange={() => setTheme(choice)} />
-              {choice === 'system' ? 'System' : choice === 'light' ? 'Light' : 'Dark'}
+        <div class="segmented" role="group" aria-label="Appearance">
+          {THEME_OPTIONS.map(({ id, label, title, icon: Icon }) => (
+            <label key={id} class="segment" title={title}>
+              <input
+                class="sr-only"
+                type="radio"
+                name="theme"
+                checked={appearance === id}
+                onChange={() => setTheme(id)}
+              />
+              <span class="segment-body">
+                <Icon />
+                {label}
+              </span>
             </label>
           ))}
         </div>
-        <p class="muted">Light is Catppuccin Latte. Dark is Catppuccin Frappé.</p>
       </fieldset>
 
       <fieldset>
