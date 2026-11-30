@@ -1,6 +1,7 @@
 import { drawContain } from '../playback/player';
 import { ExportCancelled } from './download';
 import { decode, type VideoExportOptions } from './mp4';
+import { drawWatermark, loadWatermark } from './watermark';
 
 const MIME_TYPES = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
 
@@ -28,6 +29,8 @@ export async function exportWebm(o: VideoExportOptions): Promise<Blob> {
   rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
   const stopped = new Promise<void>((resolve) => { rec.onstop = () => resolve(); });
 
+  if (o.watermark) await loadWatermark();
+
   // Decode ahead so drawing each frame is instant when its time comes.
   const unique = [...new Set(o.seq)];
   const bitmaps = new Map<string, ImageBitmap>();
@@ -50,6 +53,7 @@ export async function exportWebm(o: VideoExportOptions): Promise<Blob> {
         bitmaps.set(id, bmp);
       }
       drawContain(ctx, bmp, canvas.width, canvas.height);
+      if (o.watermark) drawWatermark(ctx, canvas.width, canvas.height);
       track.requestFrame();
       o.onProgress(i + 1, o.seq.length);
       // Release frames that won't be shown again.

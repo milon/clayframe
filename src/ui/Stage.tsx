@@ -57,7 +57,8 @@ export function Stage() {
         )}
         <Onion ids={onionIds} opacity={v.onionOpacity} difference={v.difference} />
         <canvas ref={canvasRef} class="player" hidden={!playing} />
-        {v.grid && !playing && <div class="grid" />}
+        {v.grid && !playing && <div class={`grid grid-${v.gridStyle}`} />}
+        {v.crosshair && !playing && <div class="crosshair" />}
         {showMask && (
           <div
             class="aspect-mask"

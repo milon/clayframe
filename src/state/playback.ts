@@ -1,7 +1,9 @@
 import { exportCrop, exportSize } from '../export/size';
+import { loadWatermark } from '../export/watermark';
 import { BitmapCache } from '../playback/cache';
 import { play } from '../playback/player';
 import { sequence } from '../playback/sequence';
+import { settings } from './settings';
 import { createStore } from './store';
 import { studio } from './studio';
 
@@ -66,6 +68,9 @@ export function startPlayback(mode: 'all' | 'last' = 'all'): void {
     crop: project.aspect === 'match' ? undefined : crop,
   });
 
+  const watermark = settings.get().watermark;
+  if (watermark) void loadWatermark().catch(() => {});
+
   const returnTo = selected;
   playback.set({ playing: true });
   stopFn = play({
@@ -74,6 +79,7 @@ export function startPlayback(mode: 'all' | 'last' = 'all'): void {
     loop: mode === 'all' && loop,
     canvas,
     cache,
+    watermark,
     onFrame: (f) => studio.set({ playhead: f.index }),
     onEnd: () => {
       stopPlayback();

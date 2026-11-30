@@ -15,6 +15,7 @@ Films stay in the browser. Nothing is uploaded, and a finished film can be expor
 - Import a folder of images, in numeric order, or drop files on the window
 - Timeline editing: delete, duplicate, hold a frame, drag to reorder, undo and redo
 - Playback at the film's frame rate, including the last few frames and looping
+- A small Clayframe mark sits top-right of playback and MP4/WebM exports (Settings turns it off); zip and folder exports are never marked
 - Export MP4, WebM, a zip of JPEGs plus `project.json`, or (in Chromium) straight into a folder
 - Import a Clayframe zip back as the same film, with its order, holds and frame rate
 - Installable, and usable with no network connection
@@ -72,7 +73,7 @@ Press `?` in the studio for every shortcut. The ones used constantly:
 | G | Grid on or off |
 | ? | This list |
 
-The sun and moon button in the top bar switches the theme. Light is Catppuccin Latte and dark is Catppuccin Frappé, and the gear opens Settings, which can follow the system instead. Settings also sets the frame rate and aspect ratio offered for new films (a preset, or any whole rate from 5 to 30), the JPEG quality used when a frame is saved, and an optional shutter sound. It also shows how much storage the site is using. Captured and imported frames are JPEGs, letterboxed into the film's size, which is fixed by the first frame. The aspect preset draws a semi-transparent mask on the stage and can be changed later without rewriting frames; video export and playback crop to that mask, while zip/folder exports keep the full JPEGs.
+The sun and moon button in the top bar switches the theme. Light is Catppuccin Latte and dark is Catppuccin Frappé, and the gear opens Settings, which can follow the system instead. Settings also sets the frame rate and aspect ratio offered for new films (a preset, or any whole rate from 5 to 30), the JPEG quality used when a frame is saved, an optional shutter sound, and the Clayframe watermark toggle. It also shows how much storage the site is using. Captured and imported frames are JPEGs, letterboxed into the film's size, which is fixed by the first frame. The aspect preset draws a semi-transparent mask on the stage and can be changed later without rewriting frames; video export and playback crop to that mask, while zip/folder exports keep the full JPEGs.
 
 **Interval** shoots every N seconds while the camera is on. A countdown sits on the stage. It pauses for playback and stops if the camera stops or a frame cannot be saved.
 

@@ -5,6 +5,7 @@ import { exportSize, SIZE_LABELS, type SizePreset } from '../export/size';
 import {
   cancelExport, closeExport, exporter, formatAvailable, runExport, type ExportFormat,
 } from '../state/exporter';
+import { settings } from '../state/settings';
 import { useStore } from '../state/store';
 import { studio } from '../state/studio';
 
@@ -18,6 +19,7 @@ const FORMATS: { id: ExportFormat; label: string; hint: string }[] = [
 export function ExportDialog() {
   const s = useStore(exporter, (x) => x);
   const project = useStore(studio, (x) => x.project);
+  const watermark = useStore(settings, (x) => x.watermark);
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -99,6 +101,7 @@ export function ExportDialog() {
               {project.aspect !== 'match' && ' (cropped to aspect)'}
             </p>
           )}
+          <p class="muted">Watermark: {watermark ? 'on' : 'off'} (change in Settings)</p>
         </fieldset>
       )}
       {!video && project.aspect !== 'match' && (

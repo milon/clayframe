@@ -1,4 +1,4 @@
-import { MAX_ONION, stepOnionCount, toggleView, view } from '../state/view';
+import { GRID_STYLES, MAX_ONION, stepOnionCount, toggleView, view, type GridStyle } from '../state/view';
 import { useStore } from '../state/store';
 
 export function ViewPanel() {
@@ -32,7 +32,22 @@ export function ViewPanel() {
       <h2>Guides</h2>
       <label class="check">
         <input type="checkbox" checked={v.grid} onChange={() => toggleView('grid')} />
-        Rule-of-thirds grid <kbd>G</kbd>
+        Grid <kbd>G</kbd>
+      </label>
+      {v.grid && (
+        <label class="field">
+          <span>Grid style</span>
+          <select
+            value={v.gridStyle}
+            onChange={(e) => view.set({ gridStyle: (e.currentTarget as HTMLSelectElement).value as GridStyle })}
+          >
+            {GRID_STYLES.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
+          </select>
+        </label>
+      )}
+      <label class="check">
+        <input type="checkbox" checked={v.crosshair} onChange={() => toggleView('crosshair')} />
+        Center crosshair
       </label>
       <label class="check">
         <input type="checkbox" checked={v.mirror} onChange={() => toggleView('mirror')} />

@@ -1,4 +1,5 @@
 import type { BitmapCache } from './cache';
+import { drawWatermark } from '../export/watermark';
 import { lookahead, type SeqFrame } from './sequence';
 
 const AHEAD = 48;
@@ -9,6 +10,8 @@ export interface PlayOptions {
   loop: boolean;
   canvas: HTMLCanvasElement;
   cache: BitmapCache;
+  /** Draw the Clayframe mark over each frame. */
+  watermark?: boolean;
   onFrame?: (frame: SeqFrame, i: number) => void;
   onEnd?: () => void;
 }
@@ -21,7 +24,10 @@ export function play(o: PlayOptions): () => void {
   let raf = 0;
   let stopped = false;
 
-  const draw = (bmp: ImageBitmap) => drawContain(ctx, bmp, o.canvas.width, o.canvas.height);
+  const draw = (bmp: ImageBitmap) => {
+    const r = drawContain(ctx, bmp, o.canvas.width, o.canvas.height);
+    if (o.watermark) drawWatermark(ctx, r.width, r.height, r);
+  };
 
   const tick = (now: number) => {
     if (stopped) return;
@@ -67,11 +73,14 @@ export function drawContain(
   img: ImageBitmap,
   width: number,
   height: number,
-): void {
+): { x: number; y: number; width: number; height: number } {
   const scale = Math.min(width / img.width, height / img.height);
   const w = img.width * scale;
   const h = img.height * scale;
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, width, height);
-  ctx.drawImage(img, (width - w) / 2, (height - h) / 2, w, h);
+  const x = (width - w) / 2;
+  const y = (height - h) / 2;
+  ctx.drawImage(img, x, y, w, h);
+  return { x, y, width: w, height: h };
 }

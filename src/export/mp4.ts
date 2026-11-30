@@ -2,6 +2,7 @@ import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import type { CropRect } from '../model/aspect';
 import { getImage } from '../storage/db';
 import { ExportCancelled } from './download';
+import { drawWatermark, loadWatermark } from './watermark';
 import type { ExportSize } from './size';
 
 export interface VideoExportOptions {
@@ -11,6 +12,8 @@ export interface VideoExportOptions {
   size: ExportSize;
   /** Center crop in source pixels before scaling to `size`. */
   crop?: CropRect;
+  /** Composite the Clayframe mark top-right on every frame. */
+  watermark?: boolean;
   onProgress: (done: number, total: number) => void;
   signal?: AbortSignal;
 }
@@ -57,6 +60,7 @@ export async function exportMp4(o: VideoExportOptions): Promise<Blob> {
   const keyEvery = Math.max(1, Math.round(o.fps * 2));
   let bmp: ImageBitmap | null = null;
   let bmpId = '';
+  const mark = o.watermark ? await markCanvas(o.size) : null;
 
   try {
     for (let i = 0; i < o.seq.length; i++) {
@@ -65,6 +69,7 @@ export async function exportMp4(o: VideoExportOptions): Promise<Blob> {
       if (!bmp || o.seq[i] !== bmpId) {
         bmp?.close();
         bmp = await decode(o.seq[i], o.size, o.crop);
+        if (mark) bmp = await withWatermark(bmp, mark);
         bmpId = o.seq[i];
       }
       const frame = new VideoFrame(bmp as ImageBitmap, { timestamp: Math.round(i * frameUs), duration: Math.round(frameUs) });
@@ -82,6 +87,20 @@ export async function exportMp4(o: VideoExportOptions): Promise<Blob> {
     bmp?.close();
     if (encoder.state !== 'closed') encoder.close();
   }
+}
+
+async function markCanvas(size: ExportSize): Promise<CanvasRenderingContext2D> {
+  await loadWatermark();
+  return Object.assign(document.createElement('canvas'), { width: size.width, height: size.height }).getContext('2d')!;
+}
+
+/** Replace `bmp` with a copy that has the Clayframe mark drawn on it. */
+async function withWatermark(bmp: ImageBitmap, ctx: CanvasRenderingContext2D): Promise<ImageBitmap> {
+  const { width, height } = ctx.canvas;
+  ctx.drawImage(bmp, 0, 0, width, height);
+  drawWatermark(ctx, width, height);
+  bmp.close();
+  return createImageBitmap(ctx.canvas);
 }
 
 export async function decode(id: string, size: ExportSize, crop?: CropRect): Promise<ImageBitmap> {

@@ -123,6 +123,10 @@ export function SettingsDialog() {
           />
           Shutter sound
         </label>
+        <label class="check">
+          <input type="checkbox" checked={s.watermark} onChange={() => settings.set({ watermark: !s.watermark })} />
+          Clayframe watermark on exports and playback
+        </label>
       </fieldset>
 
       <fieldset>

@@ -1,11 +1,15 @@
 import { createStore } from './store';
 
+export type GridStyle = 'thirds' | 'center' | 'golden' | '6x4';
+
 export interface ViewState {
   onion: boolean;
   onionCount: number;
   onionOpacity: number;
   difference: boolean;
   grid: boolean;
+  gridStyle: GridStyle;
+  crosshair: boolean;
   mirror: boolean;
 }
 
@@ -17,16 +21,25 @@ const defaults: ViewState = {
   onionOpacity: 0.4,
   difference: false,
   grid: false,
+  gridStyle: 'thirds',
+  crosshair: false,
   mirror: false,
 };
 
 export const MAX_ONION = 5;
 
+export const GRID_STYLES: { id: GridStyle; label: string }[] = [
+  { id: 'thirds', label: 'Thirds' },
+  { id: 'center', label: 'Center' },
+  { id: 'golden', label: 'Golden' },
+  { id: '6x4', label: '6×4' },
+];
+
 export const view = createStore<ViewState>({ ...defaults, ...load() });
 
 view.subscribe((state) => localStorage.setItem(KEY, JSON.stringify(state)));
 
-export function toggleView(key: 'onion' | 'difference' | 'grid' | 'mirror'): void {
+export function toggleView(key: 'onion' | 'difference' | 'grid' | 'crosshair' | 'mirror'): void {
   view.set((s) => ({ [key]: !s[key] }));
 }
 
@@ -36,7 +49,9 @@ export function stepOnionCount(delta: number): void {
 
 function load(): Partial<ViewState> {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<ViewState>;
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<ViewState>;
+    const gridStyle = GRID_STYLES.some((g) => g.id === raw.gridStyle) ? raw.gridStyle : defaults.gridStyle;
+    return { ...raw, gridStyle };
   } catch {
     return {};
   }

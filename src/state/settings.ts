@@ -9,6 +9,8 @@ export interface Settings {
   /** JPEG quality for captured and imported frames, 0.5–1. */
   quality: number;
   shutterSound: boolean;
+  /** Draw the Clayframe mark top-right on playback and video exports. */
+  watermark: boolean;
 }
 
 const KEY = 'clayframe.settings';
@@ -19,7 +21,7 @@ export const QUALITY_PRESETS = [
   { value: 0.98, label: 'Best quality' },
 ];
 
-const defaults: Settings = { defaultFps: 12, defaultAspect: DEFAULT_ASPECT, quality: 0.92, shutterSound: false };
+const defaults: Settings = { defaultFps: 12, defaultAspect: DEFAULT_ASPECT, quality: 0.92, shutterSound: false, watermark: true };
 
 export const settings = createStore<Settings>({ ...defaults, ...load() });
 
@@ -30,6 +32,7 @@ function load(): Partial<Settings> {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Settings>;
     return {
       ...raw,
+      watermark: typeof raw.watermark === 'boolean' ? raw.watermark : true,
       defaultAspect: isAspectPreset(raw.defaultAspect) ? raw.defaultAspect : DEFAULT_ASPECT,
     };
   } catch {

@@ -5,6 +5,7 @@ import { exportWebm, recorderMimeType } from '../export/webm';
 import { exportZip } from '../export/zip';
 import { exportFolder, folderExportSupported, pickFolder } from '../export/folder';
 import { expand } from '../model/timeline';
+import { settings } from './settings';
 import { createStore } from './store';
 import { stopPlayback } from './playback';
 import { studio } from './studio';
@@ -87,7 +88,7 @@ export async function runExport(): Promise<void> {
     } else {
       const size = exportSize(project.width, project.height, preset, project.aspect);
       const crop = exportCrop(project.width, project.height, project.aspect);
-      const opts = { seq: expand(project.frames), fps: project.fps, size, crop, onProgress, signal };
+      const opts = { seq: expand(project.frames), fps: project.fps, size, crop, watermark: settings.get().watermark, onProgress, signal };
       const blob = format === 'mp4' ? await exportMp4(opts) : await exportWebm(opts);
       download(blob, exportFilename(project.name, blob.type === 'video/mp4' ? 'mp4' : 'webm'));
     }

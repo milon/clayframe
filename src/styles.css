@@ -536,6 +536,29 @@ kbd {
   background-size: calc(100% / 3) calc(100% / 3);
   background-position: -1px -1px;
 }
+.grid-center {
+  background-image:
+    linear-gradient(to right, transparent calc(50% - 0.5px), rgb(255 255 255 / .45) calc(50% - 0.5px), rgb(255 255 255 / .45) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(50% - 0.5px), rgb(255 255 255 / .45) calc(50% - 0.5px), rgb(255 255 255 / .45) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  background-size: 100% 100%;
+}
+.grid-golden {
+  background-image:
+    linear-gradient(to right, transparent calc(38.2% - 0.5px), rgb(255 255 255 / .35) 0, rgb(255 255 255 / .35) calc(38.2% + 0.5px), transparent 0),
+    linear-gradient(to right, transparent calc(61.8% - 0.5px), rgb(255 255 255 / .35) 0, rgb(255 255 255 / .35) calc(61.8% + 0.5px), transparent 0),
+    linear-gradient(to bottom, transparent calc(38.2% - 0.5px), rgb(255 255 255 / .35) 0, rgb(255 255 255 / .35) calc(38.2% + 0.5px), transparent 0),
+    linear-gradient(to bottom, transparent calc(61.8% - 0.5px), rgb(255 255 255 / .35) 0, rgb(255 255 255 / .35) calc(61.8% + 0.5px), transparent 0);
+  background-size: 100% 100%;
+}
+.grid-6x4 {
+  background-size: calc(100% / 6) calc(100% / 4);
+}
+.crosshair {
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, transparent calc(50% - 0.5px), rgb(255 255 255 / .55) 0, rgb(255 255 255 / .55) calc(50% + 0.5px), transparent 0),
+    linear-gradient(to bottom, transparent calc(50% - 0.5px), rgb(255 255 255 / .55) 0, rgb(255 255 255 / .55) calc(50% + 0.5px), transparent 0);
+}
 .aspect-mask {
   pointer-events: none;
   z-index: 4;
