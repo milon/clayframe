@@ -84,6 +84,49 @@ export async function deleteProject(id: string): Promise<void> {
   ]);
 }
 
+/**
+ * Copy a film into a new project named "Copy of …". Every frame the timeline references gets a new id
+ * (image and thumbnail both), so deleting either film never touches the other. Frames the timeline
+ * dropped are not carried over. All of it commits in one transaction.
+ */
+export async function duplicateProject(id: string): Promise<Project | undefined> {
+  const d = await db();
+  const tx = d.transaction(['projects', 'frames', 'thumbs'], 'readwrite');
+  const source = await tx.objectStore('projects').get(id);
+  if (!source) {
+    await tx.done;
+    return undefined;
+  }
+  const now = Date.now();
+  const copy: Project = {
+    ...withAspect(source),
+    id: crypto.randomUUID(),
+    name: `Copy of ${source.name}`,
+    frames: [],
+    createdAt: now,
+    updatedAt: now,
+  };
+  const renamed = new Map<string, string>();
+  for (const ref of source.frames) {
+    let newId = renamed.get(ref.id);
+    if (!newId) {
+      const [frame, thumb] = await Promise.all([
+        tx.objectStore('frames').get(ref.id),
+        tx.objectStore('thumbs').get(ref.id),
+      ]);
+      if (!frame) continue; // a dangling ref has nothing to copy
+      newId = crypto.randomUUID();
+      renamed.set(ref.id, newId);
+      tx.objectStore('frames').put({ ...frame, id: newId, projectId: copy.id });
+      if (thumb) tx.objectStore('thumbs').put({ ...thumb, id: newId });
+    }
+    copy.frames.push({ ...ref, id: newId });
+  }
+  tx.objectStore('projects').put(copy);
+  await tx.done;
+  return copy;
+}
+
 /** Delete frames the timeline no longer references. Only safe when no undo history can bring them back. */
 export async function collectGarbage(p: Project): Promise<number> {
   const d = await db();

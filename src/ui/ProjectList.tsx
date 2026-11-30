@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { AspectPreset } from '../model/aspect';
 import { durationSeconds } from '../model/timeline';
 import type { Project } from '../model/types';
-import { createProject, deleteProject, listProjects, saveProject } from '../storage/db';
+import { createProject, deleteProject, duplicateProject, listProjects, saveProject } from '../storage/db';
 import { useImageUrls } from '../state/images';
 import { settings } from '../state/settings';
 import { openProject } from '../state/studio';
@@ -70,6 +70,17 @@ function ProjectCard({ project, onChange }: { project: Project; onChange: () => 
     onChange();
   };
 
+  const [duplicating, setDuplicating] = useState(false);
+  const duplicate = async () => {
+    setDuplicating(true);
+    try {
+      await duplicateProject(project.id);
+    } finally {
+      setDuplicating(false);
+    }
+    onChange();
+  };
+
   const remove = async () => {
     if (!confirm(`Delete "${project.name}" and all ${project.frames.length} frames? This cannot be undone.`)) return;
     await deleteProject(project.id);
@@ -91,6 +102,7 @@ function ProjectCard({ project, onChange }: { project: Project; onChange: () => 
       </div>
       <div class="row">
         <button onClick={() => void rename()}>Rename</button>
+        <button disabled={duplicating} onClick={() => void duplicate()}>{duplicating ? 'Duplicating…' : 'Duplicate'}</button>
         <button class="danger" onClick={() => void remove()}>Delete</button>
       </div>
     </article>

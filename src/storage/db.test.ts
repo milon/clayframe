@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import type { FrameRecord, Project } from '../model/types';
 import {
-  collectGarbage, countFrames, createProject, deleteProject, getImage, getProject, listProjects, saveCapture, saveProject,
+  collectGarbage, countFrames, createProject, deleteProject, duplicateProject, getImage, getProject, getThumb, listProjects, saveCapture, saveProject,
 } from './db';
 
 function frame(p: Project, id: string): FrameRecord {
@@ -39,6 +39,34 @@ describe('storage', () => {
     expect(await collectGarbage(kept)).toBe(1);
     expect(await getImage('g2')).toBeUndefined();
     expect(await getImage('g1')).toBeDefined();
+  });
+
+  it('duplicates a film with new frame ids that outlive the original', async () => {
+    const base = await withFrames('Original', ['o1', 'o2']);
+    const src = await saveProject({
+      ...base, fps: 8, aspect: 'cinema', width: 640, height: 480,
+      frames: [{ id: 'o1', hold: 2 }, { id: 'o2', hold: 1 }, { id: 'o1', hold: 3 }],
+    });
+    const copy = await duplicateProject(src.id);
+    expect(copy).toBeDefined();
+    expect(copy!.id).not.toBe(src.id);
+    expect(copy!.name).toBe('Copy of Original');
+    expect([copy!.fps, copy!.aspect, copy!.width, copy!.height]).toEqual([8, 'cinema', 640, 480]);
+    expect(copy!.frames.map((f) => f.hold)).toEqual([2, 1, 3]);
+    const ids = copy!.frames.map((f) => f.id);
+    expect(ids.every((i) => i !== 'o1' && i !== 'o2')).toBe(true);
+    expect(ids[0]).toBe(ids[2]);
+    expect(await countFrames(copy!.id)).toBe(2);
+    expect(await getProject(copy!.id)).toEqual(copy);
+
+    await deleteProject(src.id);
+    expect(await (await getImage(ids[1]))?.text()).toBe('o2');
+    expect(await (await getThumb(ids[0]))?.text()).toBe('o1');
+    expect(await getImage('o1')).toBeUndefined();
+  });
+
+  it('returns undefined when duplicating a missing film', async () => {
+    expect(await duplicateProject('nope')).toBeUndefined();
   });
 
   it('deletes a project and its frames', async () => {
