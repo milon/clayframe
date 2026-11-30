@@ -1,5 +1,6 @@
 import { strFromU8, unzip } from 'fflate';
 import type { Manifest } from '../export/manifest';
+import { audioMimeFor, normalizeOffsetMs, normalizeVolume } from '../model/audio';
 import { normalizeAspect } from '../model/aspect';
 import { normalizeTags } from '../model/tags';
 import { MAX_HOLD } from '../model/timeline';
@@ -75,7 +76,15 @@ export function parseManifest(json: string): Manifest | null {
     holdsExpanded: o.holdsExpanded === true,
     framesCropped: o.framesCropped === true,
     frames,
+    audio: parseAudio(o.audio),
   };
+}
+
+function parseAudio(a: unknown): Manifest['audio'] {
+  if (!a || typeof a !== 'object') return null;
+  const o = a as Record<string, unknown>;
+  if (typeof o.file !== 'string' || !o.file) return null;
+  return { file: o.file, offsetMs: normalizeOffsetMs(o.offsetMs), volume: normalizeVolume(o.volume) };
 }
 
 /**
@@ -107,6 +116,6 @@ function mimeFor(path: string): string {
     case 'gif': return 'image/gif';
     case 'avif': return 'image/avif';
     case 'bmp': return 'image/bmp';
-    default: return '';
+    default: return audioMimeFor(path);
   }
 }

@@ -1,25 +1,42 @@
-import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { openDB, type DBSchema, type IDBPDatabase, type IDBPObjectStore, type StoreNames } from 'idb';
 import { DEFAULT_ASPECT, normalizeAspect, type AspectPreset } from '../model/aspect';
 import { normalizeTags } from '../model/tags';
-import type { FrameRecord, Project, ThumbRecord } from '../model/types';
+import { NO_AUDIO, withAudioDefaults } from '../model/audio';
+import type { AudioRecord, FrameRecord, Project, ThumbRecord } from '../model/types';
 
 interface ClayDB extends DBSchema {
   projects: { key: string; value: Project };
   frames: { key: string; value: FrameRecord; indexes: { byProject: string } };
   thumbs: { key: string; value: ThumbRecord };
+  audio: { key: string; value: AudioRecord; indexes: { byProject: string } };
 }
 
 let dbPromise: Promise<IDBPDatabase<ClayDB>> | null = null;
 
 function db(): Promise<IDBPDatabase<ClayDB>> {
-  dbPromise ??= openDB<ClayDB>('clayframe', 1, {
-    upgrade(d) {
-      d.createObjectStore('projects', { keyPath: 'id' });
-      d.createObjectStore('frames', { keyPath: 'id' }).createIndex('byProject', 'projectId');
-      d.createObjectStore('thumbs', { keyPath: 'id' });
+  dbPromise ??= openDB<ClayDB>('clayframe', 2, {
+    upgrade(d, oldVersion, _newVersion, tx) {
+      if (oldVersion < 1) {
+        d.createObjectStore('projects', { keyPath: 'id' });
+        d.createObjectStore('frames', { keyPath: 'id' }).createIndex('byProject', 'projectId');
+        d.createObjectStore('thumbs', { keyPath: 'id' });
+      }
+      if (oldVersion < 2) {
+        d.createObjectStore('audio', { keyPath: 'id' }).createIndex('byProject', 'projectId');
+        // Films saved at v1 have no audio fields; write the defaults now. Reads normalize too.
+        if (oldVersion >= 1) void backfillAudio(tx.objectStore('projects')).catch(() => undefined);
+      }
     },
   });
   return dbPromise;
+}
+
+async function backfillAudio(store: IDBPObjectStore<ClayDB, ArrayLike<StoreNames<ClayDB>>, 'projects', 'versionchange'>): Promise<void> {
+  let cursor = await store.openCursor();
+  while (cursor) {
+    await cursor.update(withAudioDefaults(cursor.value));
+    cursor = await cursor.continue();
+  }
 }
 
 export async function listProjects(): Promise<Project[]> {
@@ -36,16 +53,16 @@ export async function createProject(name: string, fps = 12, aspect: AspectPreset
   const now = Date.now();
   const p: Project = {
     id: crypto.randomUUID(), name, fps, aspect, width: null, height: null,
-    frames: [], coverFrameId: null, notes: '', tags: [], createdAt: now, updatedAt: now,
+    frames: [], coverFrameId: null, notes: '', tags: [], ...NO_AUDIO, createdAt: now, updatedAt: now,
   };
   await (await db()).put('projects', p);
   return p;
 }
 
-/** Fill in `aspect`, `coverFrameId`, `notes` and `tags` for films saved before those fields existed. */
+/** Fill in `aspect`, `coverFrameId`, `notes`, `tags` and the audio fields for films saved before they existed. */
 export function withAspect(p: Project): Project {
   return {
-    ...p,
+    ...withAudioDefaults(p),
     aspect: normalizeAspect(p.aspect),
     coverFrameId: typeof p.coverFrameId === 'string' && p.coverFrameId ? p.coverFrameId : null,
     notes: typeof p.notes === 'string' ? p.notes : '',
@@ -83,9 +100,11 @@ export async function getThumb(id: string): Promise<Blob | undefined> {
 export async function deleteProject(id: string): Promise<void> {
   const d = await db();
   const ids = await d.getAllKeysFromIndex('frames', 'byProject', id);
-  const tx = d.transaction(['projects', 'frames', 'thumbs'], 'readwrite');
+  const audioIds = await d.getAllKeysFromIndex('audio', 'byProject', id);
+  const tx = d.transaction(['projects', 'frames', 'thumbs', 'audio'], 'readwrite');
   await Promise.all([
     ...ids.flatMap((k) => [tx.objectStore('frames').delete(k), tx.objectStore('thumbs').delete(k)]),
+    ...audioIds.map((k) => tx.objectStore('audio').delete(k)),
     tx.objectStore('projects').delete(id),
     tx.done,
   ]);
@@ -98,7 +117,7 @@ export async function deleteProject(id: string): Promise<void> {
  */
 export async function duplicateProject(id: string): Promise<Project | undefined> {
   const d = await db();
-  const tx = d.transaction(['projects', 'frames', 'thumbs'], 'readwrite');
+  const tx = d.transaction(['projects', 'frames', 'thumbs', 'audio'], 'readwrite');
   const source = await tx.objectStore('projects').get(id);
   if (!source) {
     await tx.done;
@@ -131,24 +150,51 @@ export async function duplicateProject(id: string): Promise<Project | undefined>
   }
   // The cover points at a frame id, which the copy renamed.
   copy.coverFrameId = (source.coverFrameId && renamed.get(source.coverFrameId)) || null;
+  // The audio bed is copied too, under a new id, so each film owns its own blob.
+  copy.audioId = null;
+  copy.audioName = null;
+  const bed = source.audioId ? await tx.objectStore('audio').get(source.audioId) : undefined;
+  if (bed) {
+    copy.audioId = crypto.randomUUID();
+    copy.audioName = withAudioDefaults(source).audioName;
+    tx.objectStore('audio').put({ ...bed, id: copy.audioId, projectId: copy.id });
+  }
   tx.objectStore('projects').put(copy);
   await tx.done;
   return copy;
 }
 
-/** Delete frames the timeline no longer references. Only safe when no undo history can bring them back. */
+/**
+ * Delete frames, and audio, that the film no longer references. Only safe when no undo history can
+ * bring them back. Returns how many rows were removed.
+ */
 export async function collectGarbage(p: Project): Promise<number> {
   const d = await db();
   const used = new Set(p.frames.map((f) => f.id));
-  const ids = await d.getAllKeysFromIndex('frames', 'byProject', p.id);
-  const orphans = ids.filter((k) => !used.has(k));
-  if (orphans.length === 0) return 0;
-  const tx = d.transaction(['frames', 'thumbs'], 'readwrite');
+  const orphans = (await d.getAllKeysFromIndex('frames', 'byProject', p.id)).filter((k) => !used.has(k));
+  const strays = (await d.getAllKeysFromIndex('audio', 'byProject', p.id)).filter((k) => k !== p.audioId);
+  if (orphans.length === 0 && strays.length === 0) return 0;
+  const tx = d.transaction(['frames', 'thumbs', 'audio'], 'readwrite');
   await Promise.all([
     ...orphans.flatMap((k) => [tx.objectStore('frames').delete(k), tx.objectStore('thumbs').delete(k)]),
+    ...strays.map((k) => tx.objectStore('audio').delete(k)),
     tx.done,
   ]);
-  return orphans.length;
+  return orphans.length + strays.length;
+}
+
+export async function saveAudio(projectId: string, blob: Blob, mime: string): Promise<string> {
+  const id = crypto.randomUUID();
+  await (await db()).put('audio', { id, projectId, blob, mime });
+  return id;
+}
+
+export async function getAudio(id: string): Promise<AudioRecord | undefined> {
+  return (await db()).get('audio', id);
+}
+
+export async function deleteAudio(id: string): Promise<void> {
+  await (await db()).delete('audio', id);
 }
 
 export async function countFrames(projectId: string): Promise<number> {

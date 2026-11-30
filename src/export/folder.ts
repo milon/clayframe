@@ -1,6 +1,7 @@
 import type { Project } from '../model/types';
 import { ExportCancelled } from './download';
 import { frameLoader } from './frames';
+import { getAudio } from '../storage/db';
 import { framesCrop, planZip } from './manifest';
 
 export function folderExportSupported(): boolean {
@@ -31,7 +32,8 @@ export async function exportFolder(
   onProgress: (done: number, total: number) => void,
   signal?: AbortSignal,
 ): Promise<void> {
-  const { manifest, files } = planZip(p, expandHolds, cropped);
+  const bed = p.audioId ? await getAudio(p.audioId) : undefined;
+  const { manifest, files, audio } = planZip(bed ? p : { ...p, audioId: null }, expandHolds, cropped, bed?.mime);
   const load = frameLoader(cropped ? framesCrop(p) : null, quality);
   const root = await parent.getDirectoryHandle(name, { create: true });
   const framesDir = await root.getDirectoryHandle('frames', { create: true });
@@ -41,6 +43,10 @@ export async function exportFolder(
     const { id, path } = files[i];
     await writeFile(framesDir, path.slice('frames/'.length), await load(id));
     onProgress(i + 1, files.length);
+  }
+  if (audio && bed) {
+    const audioDir = await root.getDirectoryHandle('audio', { create: true });
+    await writeFile(audioDir, audio.path.slice('audio/'.length), bed.blob);
   }
   await writeFile(root, 'project.json', new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' }));
 }

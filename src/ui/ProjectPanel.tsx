@@ -4,6 +4,7 @@ import { durationSeconds } from '../model/timeline';
 import { useStore } from '../state/store';
 import { studio, updateProject } from '../state/studio';
 import { AspectField } from './AspectField';
+import { AudioField } from './AudioField';
 import { FpsField } from './FpsField';
 import { ImportButtons } from './ImportControls';
 import { NotesField } from './NotesField';
@@ -36,6 +37,7 @@ export function ProjectPanel() {
         <span>Tags</span>
         <TagsField tags={project.tags} />
       </div>
+      <AudioField />
       <label class="field">
         <span>Notes</span>
         <NotesField key={project.id} value={project.notes} />

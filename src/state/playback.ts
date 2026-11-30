@@ -1,3 +1,6 @@
+import { audioPositionMs } from '../model/audio';
+import { AudioBed, loadAudio } from '../playback/audio';
+import { getAudio } from '../storage/db';
 import { exportCrop, exportSize } from '../export/size';
 import { loadWatermark } from '../export/watermark';
 import { BitmapCache } from '../playback/cache';
@@ -31,6 +34,7 @@ playback.subscribe(({ loop, lastN }) => localStorage.setItem(KEY, JSON.stringify
 let canvas: HTMLCanvasElement | null = null;
 let stopFn: (() => void) | null = null;
 let cache: BitmapCache | null = null;
+let bed: AudioBed | null = null;
 
 export function setPlaybackCanvas(el: HTMLCanvasElement | null): void {
   canvas = el;
@@ -43,6 +47,7 @@ export function startPlayback(mode: 'all' | 'last' = 'all'): void {
   stopPlayback();
 
   const { loop, lastN } = playback.get();
+  const audioId = project.audioId;
   const end = mode === 'last' ? selected + 1 : project.frames.length;
   const from = mode === 'last' ? Math.max(0, end - lastN) : 0;
   const seq = sequence(project.frames, from, end);
@@ -71,26 +76,48 @@ export function startPlayback(mode: 'all' | 'last' = 'all'): void {
   const watermark = settings.get().watermark;
   if (watermark) void loadWatermark().catch(() => {});
 
+  // The audio bed plays from where the first shown frame falls in the film, and restarts with a loop.
+  const audioPos = audioPositionMs(project.frames, from, project.fps, project.audioOffsetMs);
+  const audioOpen = audioId ? prepareAudio(audioId, project.audioVolume) : null;
+  let mine = true;
+  const ready = audioOpen?.then((b) => { if (mine) bed = b; else b?.dispose(); });
+
   const returnTo = selected;
   playback.set({ playing: true });
-  stopFn = play({
+  const stopPlay = play({
     seq,
     fps: project.fps,
     loop: mode === 'all' && loop,
     canvas,
     cache,
     watermark,
+    ready,
+    onStart: () => bed?.start(audioPos),
+    onLoop: () => bed?.start(audioPos), // only 'all' loops, and it starts at frame 0
     onFrame: (f) => studio.set({ playhead: f.index }),
     onEnd: () => {
       stopPlayback();
       if (mode === 'all') studio.set({ selected: returnTo });
     },
   });
+  stopFn = () => {
+    mine = false;
+    stopPlay();
+  };
+}
+
+/** Load the stored clip into an audio element, or null when there is none or it cannot be played. */
+async function prepareAudio(id: string, volume: number): Promise<AudioBed | null> {
+  const rec = await getAudio(id).catch(() => undefined);
+  const clip = rec ? await loadAudio(rec.blob) : null;
+  return clip ? new AudioBed(clip, volume) : null;
 }
 
 export function stopPlayback(): void {
   stopFn?.();
   stopFn = null;
+  bed?.dispose();
+  bed = null;
   cache?.clear();
   cache = null;
   if (playback.get().playing) playback.set({ playing: false });

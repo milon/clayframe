@@ -4,7 +4,8 @@ import type { Project } from '../model/types';
 import { parseManifest, planImport } from './zip';
 
 const project: Project = {
-  id: 'p', name: 'Ball', fps: 15, aspect: 'classic', width: 800, height: 600, coverFrameId: null, notes: 'Warm lamp, left', tags: ['clay', 'wip'], createdAt: 0, updatedAt: 0,
+  id: 'p', name: 'Ball', fps: 15, aspect: 'classic', width: 800, height: 600, coverFrameId: null, notes: 'Warm lamp, left', tags: ['clay', 'wip'],
+  audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1, createdAt: 0, updatedAt: 0,
   frames: [{ id: 'a', hold: 1 }, { id: 'b', hold: 3 }, { id: 'a', hold: 2 }],
 };
 

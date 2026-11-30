@@ -2,7 +2,7 @@ import { grabFrame } from '../capture/grab';
 import type { EncodedFrame } from '../capture/encode';
 import { insertHeldAt, normalizeIndices, rangeIndices, toggleIndex } from '../model/timeline';
 import type { FrameRef, Project } from '../model/types';
-import { collectGarbage, getImage, getProject, getThumb, saveCapture, saveProject } from '../storage/db';
+import { collectGarbage, deleteAudio, getImage, getProject, getThumb, saveAudio, saveCapture, saveProject } from '../storage/db';
 import { ensurePersistent, isPersisted } from '../storage/persist';
 import { history, type Snapshot } from './history';
 import { clearImageUrls, setImageLoader } from './images';
@@ -208,13 +208,49 @@ export function redo(): Promise<void> {
   return editFrames(() => next, false);
 }
 
-export function updateProject(patch: Partial<Pick<Project, 'name' | 'fps' | 'aspect' | 'coverFrameId' | 'notes' | 'tags'>>): Promise<void> {
+export function updateProject(patch: Partial<Pick<Project, 'name' | 'fps' | 'aspect' | 'coverFrameId' | 'notes' | 'tags' | 'audioOffsetMs' | 'audioVolume'>>): Promise<void> {
   return enqueue(async () => {
     const project = studio.get().project;
     if (!project) return;
     const next = { ...project, ...patch, updatedAt: Date.now() };
     studio.set({ project: next });
     await saveProject(next);
+  });
+}
+
+/**
+ * Make `blob` the film's audio bed, replacing any earlier one. Not an undo step: the old clip is
+ * deleted once the film points at the new one, so no blob is left behind.
+ */
+export function attachAudio(
+  blob: Blob, name: string, mime: string, settingsFrom?: Partial<Pick<Project, 'audioOffsetMs' | 'audioVolume'>>,
+): Promise<void> {
+  return enqueue(async () => {
+    const project = studio.get().project;
+    if (!project) return;
+    const audioId = await saveAudio(project.id, blob, mime);
+    const next: Project = {
+      ...project,
+      audioId,
+      audioName: name,
+      audioOffsetMs: settingsFrom?.audioOffsetMs ?? 0,
+      audioVolume: settingsFrom?.audioVolume ?? project.audioVolume,
+      updatedAt: Date.now(),
+    };
+    studio.set({ project: next });
+    await saveProject(next);
+    if (project.audioId) await deleteAudio(project.audioId);
+  });
+}
+
+export function removeAudio(): Promise<void> {
+  return enqueue(async () => {
+    const project = studio.get().project;
+    if (!project?.audioId) return;
+    const next: Project = { ...project, audioId: null, audioName: null, audioOffsetMs: 0, updatedAt: Date.now() };
+    studio.set({ project: next });
+    await saveProject(next);
+    await deleteAudio(project.audioId);
   });
 }
 

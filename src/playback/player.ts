@@ -12,6 +12,12 @@ export interface PlayOptions {
   cache: BitmapCache;
   /** Draw the Clayframe mark over each frame. */
   watermark?: boolean;
+  /** Held back until this settles along with the opening frames, so the clock and audio start together. */
+  ready?: Promise<unknown>;
+  /** The clock started: frame 0 is on screen now. */
+  onStart?: () => void;
+  /** A looping film went back to frame 0. */
+  onLoop?: () => void;
   onFrame?: (frame: SeqFrame, i: number) => void;
   onEnd?: () => void;
 }
@@ -39,6 +45,7 @@ export function play(o: PlayOptions): () => void {
       }
       start = now;
       i = 0;
+      o.onLoop?.();
     }
     if (i !== last) {
       last = i;
@@ -56,9 +63,10 @@ export function play(o: PlayOptions): () => void {
 
   // Decode the opening frames before the clock starts.
   const opening = lookahead(o.seq, 0, Math.min(AHEAD, 12), o.loop);
-  void Promise.all([...opening].map((id) => o.cache.get(id))).then(() => {
+  void Promise.all([...[...opening].map((id) => o.cache.get(id)), o.ready]).then(() => {
     if (stopped) return;
     start = performance.now();
+    o.onStart?.();
     raf = requestAnimationFrame(tick);
   });
 

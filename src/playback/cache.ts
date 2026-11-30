@@ -1,10 +1,14 @@
+import { keyBitmap } from '../export/chroma';
 import type { CropRect } from '../model/aspect';
+import type { ChromaKey } from '../model/chroma';
 import { getImage } from '../storage/db';
 
 export interface BitmapCacheOptions {
   width: number;
   height?: number;
   crop?: CropRect;
+  /** Key this color out of every decoded frame (on a copy). */
+  chroma?: ChromaKey;
 }
 
 /** Decoded frames at display size. Only a window around the playhead is kept. */
@@ -14,6 +18,7 @@ export class BitmapCache {
   private width: number;
   private height: number | undefined;
   private crop: CropRect | undefined;
+  private chroma: ChromaKey | undefined;
 
   constructor(widthOrOpts: number | BitmapCacheOptions) {
     if (typeof widthOrOpts === 'number') {
@@ -22,6 +27,7 @@ export class BitmapCache {
       this.width = widthOrOpts.width;
       this.height = widthOrOpts.height;
       this.crop = widthOrOpts.crop;
+      this.chroma = widthOrOpts.chroma;
     }
   }
 

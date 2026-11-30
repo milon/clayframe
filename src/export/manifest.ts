@@ -1,5 +1,6 @@
 import type { AspectPreset } from '../model/aspect';
 import { cropRect, type CropRect } from '../model/aspect';
+import { audioZipPath } from '../model/audio';
 import { expand } from '../model/timeline';
 import type { Project } from '../model/types';
 
@@ -17,12 +18,16 @@ export interface Manifest {
   /** Frames were written cropped to the aspect; width/height are the cropped size. */
   framesCropped: boolean;
   frames: { file: string; hold: number }[];
+  /** The film's audio bed, written under `audio/`; null or absent when it has none. */
+  audio?: { file: string; offsetMs: number; volume: number } | null;
 }
 
 export interface ZipPlan {
   manifest: Manifest;
   /** Zip path for each stored frame id, in the order to write them. */
   files: { id: string; path: string }[];
+  /** The stored audio clip and where it goes in the archive, or null when the film has none. */
+  audio: { id: string; path: string } | null;
 }
 
 /**
@@ -37,7 +42,8 @@ export function framesCrop(p: Project): CropRect | null {
   return crop.width === p.width && crop.height === p.height ? null : crop;
 }
 
-export function planZip(p: Project, expandHolds: boolean, cropped = false): ZipPlan {
+export function planZip(p: Project, expandHolds: boolean, cropped = false, audioMime = ''): ZipPlan {
+  const audioPath = p.audioId ? audioZipPath(p.audioName, audioMime) : null;
   const crop = cropped ? framesCrop(p) : null;
   const ids = expandHolds ? expand(p.frames) : p.frames.map((f) => f.id);
   const digits = Math.max(4, String(ids.length).length);
@@ -77,7 +83,9 @@ export function planZip(p: Project, expandHolds: boolean, cropped = false): ZipP
       holdsExpanded: expandHolds,
       framesCropped: crop !== null,
       frames,
+      audio: audioPath ? { file: audioPath, offsetMs: p.audioOffsetMs, volume: p.audioVolume } : null,
     },
     files,
+    audio: p.audioId && audioPath ? { id: p.audioId, path: audioPath } : null,
   };
 }

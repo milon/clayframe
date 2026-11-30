@@ -20,6 +20,14 @@ export interface Project {
   notes: string;
   /** Short labels for filtering the home grid; normalized (lowercase, unique). */
   tags: string[];
+  /** Id of the audio bed in the `audio` store, or null when the film has none. */
+  audioId: string | null;
+  /** Original file name of the audio bed, for display. */
+  audioName: string | null;
+  /** Position in the clip, in ms, that plays at frame 0. Negative delays the clip's start. */
+  audioOffsetMs: number;
+  /** Playback and export gain, 0 to 1. */
+  audioVolume: number;
   createdAt: number;
   updatedAt: number;
 }
@@ -36,4 +44,11 @@ export interface FrameRecord {
 export interface ThumbRecord {
   id: string;
   thumb: Blob;
+}
+
+export interface AudioRecord {
+  id: string;
+  projectId: string;
+  blob: Blob;
+  mime: string;
 }

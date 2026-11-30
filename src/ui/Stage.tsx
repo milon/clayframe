@@ -5,8 +5,9 @@ import { useImageUrls } from '../state/images';
 import { playback, setPlaybackCanvas } from '../state/playback';
 import { useStore } from '../state/store';
 import { previousIds, setStageVideo, studio } from '../state/studio';
-import { view } from '../state/view';
+import { chromaKey, view } from '../state/view';
 import { IntervalBadge } from './IntervalPanel';
+import { KeyedImage, KeyedVideo } from './KeyedView';
 import { Onion } from './Onion';
 
 export function Stage() {
@@ -35,6 +36,7 @@ export function Stage() {
   }, [stream]);
 
   const live = !!stream && !reviewing && !playing;
+  const key = chromaKey(v);
   const stillId = !live && !playing ? project.frames[Math.max(0, selected)]?.id : undefined;
   const [still] = useImageUrls(stillId ? [stillId] : [], 'image');
 
@@ -57,8 +59,12 @@ export function Stage() {
           '--capture-rot': `${v.captureRotation}deg`,
         }}
       >
-        <video ref={videoRef} autoPlay muted playsInline hidden={!live} class="live-video" />
-        {stillId && still && <img class="still" src={still} alt={`Frame ${Math.max(0, selected) + 1}`} />}
+        <video ref={videoRef} autoPlay muted playsInline hidden={!live} class={`live-video${key ? ' keyed-source' : ''}`} />
+        {key && live && <KeyedVideo video={videoRef} chroma={key} class="live-video" />}
+        {stillId && still && !key && <img class="still" src={still} alt={`Frame ${Math.max(0, selected) + 1}`} />}
+        {stillId && still && key && (
+          <KeyedImage class="still" src={still} chroma={key} alt={`Frame ${Math.max(0, selected) + 1}`} />
+        )}
         {!stream && project.frames.length === 0 && (
           <div class="stage-empty">Start the camera to shoot, or add a folder of images.</div>
         )}

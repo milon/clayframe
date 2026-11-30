@@ -48,6 +48,31 @@ export function ViewPanel() {
       </div>
       <p class="muted">Applied to new shots (and the live preview).</p>
 
+      <h2>Chroma key</h2>
+      <label class="check">
+        <input type="checkbox" checked={v.chroma} onChange={() => toggleView('chroma')} />
+        Key out a color
+      </label>
+      {v.chroma && (
+        <>
+          <label class="check">
+            Key color
+            <input
+              type="color" value={v.chromaColor}
+              onInput={(e) => view.set({ chromaColor: (e.currentTarget as HTMLInputElement).value })}
+            />
+          </label>
+          <label class="field">
+            <span>Tolerance {Math.round(v.chromaTolerance * 100)}%</span>
+            <input
+              type="range" min="0" max="1" step="0.01" value={v.chromaTolerance}
+              onInput={(e) => view.set({ chromaTolerance: Number((e.currentTarget as HTMLInputElement).value) })}
+            />
+          </label>
+        </>
+      )}
+      <p class="muted">Preview, playback and video export only. Captured frames and zip/folder exports keep the original pixels. Keyed areas show black.</p>
+
       <h2>Guides</h2>
       <label class="check">
         <input type="checkbox" checked={v.grid} onChange={() => toggleView('grid')} />

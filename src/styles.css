@@ -185,6 +185,9 @@ button.active { border-color: var(--accent); color: var(--accent); }
 
 .field { display: flex; flex-direction: column; gap: 4px; }
 .field > span { color: var(--muted); font-size: 12px; }
+.audio-field > * + * { margin-top: 6px; }
+.audio-name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.audio-volume { display: flex; flex-direction: column; gap: 4px; }
 .fps-field { display: flex; gap: 8px; }
 .field .fps-field select { width: auto; flex: 1; }
 .field .fps-field input[type="number"] { width: 4.5rem; flex: none; }
@@ -570,6 +573,7 @@ kbd {
 .stage.mirrored:not(.capture-flip) .live-video {
   transform: rotate(var(--capture-rot, 0deg)) scaleX(-1);
 }
+.stage .keyed-source { visibility: hidden; }
 .onion { pointer-events: none; }
 .onion img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .stage.mirrored .onion img { transform: scaleX(-1); }

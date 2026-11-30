@@ -1,11 +1,12 @@
 import { fileToFrame, folderName, sortImages } from '../import/folder';
+import { audioMimeFor } from '../model/audio';
 import { isZip, planImport, readZip, type ZipContents } from '../import/zip';
 import { createProject } from '../storage/db';
 import { ensurePersistent } from '../storage/persist';
 import { history } from './history';
 import { settings } from './settings';
 import { createStore } from './store';
-import { addFrame, describeSaveError, editFrames, openProject, snapshot, studio, updateProject } from './studio';
+import { addFrame, attachAudio, describeSaveError, editFrames, openProject, snapshot, studio, updateProject } from './studio';
 
 export interface ImportState {
   running: boolean;
@@ -139,5 +140,21 @@ async function restoreFilm({ manifest, byPath }: ZipContents, signal: AbortSigna
       .map((t) => ({ id: frames[position[t.file]].id, hold: t.hold }));
     return { frames: timeline, selected: timeline.length - 1 };
   }, false);
+
+  // The audio bed is optional: a missing or unreadable file leaves the film silent.
+  const bed = m.audio ? byPath.get(m.audio.file) : undefined;
+  if (m.audio && bed && studio.get().project?.id === created.id) {
+    const mime = bed.type.startsWith('audio/') ? bed.type : audioMimeFor(bed.name);
+    try {
+      await attachAudio(bed, bed.name, mime, { audioOffsetMs: m.audio.offsetMs, audioVolume: m.audio.volume });
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'QuotaExceededError') throw err;
+      skipped.push(m.audio.file);
+      importer.set({ skipped: skipped.slice() });
+    }
+  } else if (m.audio) {
+    skipped.push(m.audio.file);
+    importer.set({ skipped: skipped.slice() });
+  }
   void ensurePersistent().then((persisted) => studio.set({ persisted }));
 }

@@ -1,3 +1,4 @@
+import { DEFAULT_CHROMA, type ChromaKey } from '../model/chroma';
 import { createStore } from './store';
 
 export type GridStyle = 'thirds' | 'center' | 'golden' | '6x4';
@@ -17,6 +18,10 @@ export interface ViewState {
   /** Baked into captures (not just the live preview). */
   captureRotation: CaptureRotation;
   captureFlip: boolean;
+  /** Make `chromaColor` transparent in the live view, stills, playback and video export (stored frames are untouched). */
+  chroma: boolean;
+  chromaColor: string;
+  chromaTolerance: number;
 }
 
 const KEY = 'clayframe.view';
@@ -33,6 +38,9 @@ const defaults: ViewState = {
   mirror: false,
   captureRotation: 0,
   captureFlip: false,
+  chroma: false,
+  chromaColor: DEFAULT_CHROMA.color,
+  chromaTolerance: DEFAULT_CHROMA.tolerance,
 };
 
 export const MAX_ONION = 5;
@@ -48,8 +56,13 @@ export const view = createStore<ViewState>({ ...defaults, ...load() });
 
 view.subscribe((state) => localStorage.setItem(KEY, JSON.stringify(state)));
 
-export function toggleView(key: 'onion' | 'difference' | 'grid' | 'crosshair' | 'mirror' | 'captureFlip'): void {
+export function toggleView(key: 'onion' | 'difference' | 'grid' | 'crosshair' | 'mirror' | 'captureFlip' | 'chroma'): void {
   view.set((s) => ({ [key]: !s[key] }));
+}
+
+/** The active key, or undefined when keying is off. */
+export function chromaKey(state: Pick<ViewState, 'chroma' | 'chromaColor' | 'chromaTolerance'> = view.get()): ChromaKey | undefined {
+  return state.chroma ? { color: state.chromaColor, tolerance: state.chromaTolerance } : undefined;
 }
 
 export function cycleCaptureRotation(): void {
@@ -65,7 +78,12 @@ function load(): Partial<ViewState> {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<ViewState>;
     const gridStyle = GRID_STYLES.some((g) => g.id === raw.gridStyle) ? raw.gridStyle : defaults.gridStyle;
-    return { ...raw, gridStyle };
+    const chromaColor = typeof raw.chromaColor === 'string' && /^#[0-9a-f]{6}$/i.test(raw.chromaColor)
+      ? raw.chromaColor
+      : defaults.chromaColor;
+    const tol = Number(raw.chromaTolerance);
+    const chromaTolerance = Number.isFinite(tol) ? Math.max(0, Math.min(1, tol)) : defaults.chromaTolerance;
+    return { ...raw, gridStyle, chromaColor, chromaTolerance };
   } catch {
     return {};
   }
