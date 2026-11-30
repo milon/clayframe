@@ -1,6 +1,6 @@
 import { grabFrame } from '../capture/grab';
 import type { EncodedFrame } from '../capture/encode';
-import { insertAt } from '../model/timeline';
+import { insertAt, normalizeIndices, rangeIndices, toggleIndex } from '../model/timeline';
 import type { FrameRef, Project } from '../model/types';
 import { collectGarbage, getImage, getProject, getThumb, saveCapture, saveProject } from '../storage/db';
 import { ensurePersistent, isPersisted } from '../storage/persist';
@@ -14,6 +14,13 @@ export interface StudioState {
   project: Project | null;
   /** Index of the frame the next capture goes after; -1 inserts at the start. */
   selected: number;
+  /**
+   * Indices picked as a multi-selection, sorted. Empty means only `selected` is
+   * selected; otherwise it always contains `selected`.
+   */
+  selectedSet: number[];
+  /** Where a shift-click range starts. */
+  anchor: number;
   capturing: boolean;
   /** Bumped on each capture so the stage can flash. */
   shot: number;
@@ -30,12 +37,21 @@ setImageLoader((id, kind) => (kind === 'image' ? getImage(id) : getThumb(id)));
 export const studio = createStore<StudioState>({
   project: null,
   selected: -1,
+  selectedSet: [],
+  anchor: -1,
   capturing: false,
   shot: 0,
   error: null,
   persisted: null,
   playhead: null,
 });
+
+let session = 0;
+
+/** Changes each time a film is opened or closed; stored images unused by the timeline may be cleaned up then. */
+export function projectSession(): number {
+  return session;
+}
 
 let stageVideo: HTMLVideoElement | null = null;
 
@@ -69,12 +85,15 @@ export function openProject(id: string): Promise<boolean> {
       return false;
     }
     await collectGarbage(project);
+    session++;
     history.reset();
     clearImageUrls();
     localStorage.setItem(LAST_PROJECT_KEY, id);
     studio.set({
       project,
       selected: project.frames.length - 1,
+      selectedSet: [],
+      anchor: project.frames.length - 1,
       capturing: false,
       error: null,
       playhead: null,
@@ -85,16 +104,58 @@ export function openProject(id: string): Promise<boolean> {
 }
 
 export function closeProject(): void {
+  session++;
   localStorage.removeItem(LAST_PROJECT_KEY);
   history.reset();
   clearImageUrls();
-  studio.set({ project: null, selected: -1, error: null, playhead: null });
+  studio.set({ project: null, selected: -1, selectedSet: [], anchor: -1, error: null, playhead: null });
 }
 
-export function select(index: number): void {
+/** Every selected frame index, sorted. Empty when only the start marker is selected. */
+export function selectedIndices(state: Pick<StudioState, 'selected' | 'selectedSet'>): number[] {
+  if (state.selectedSet.length > 0) return state.selectedSet;
+  return state.selected >= 0 ? [state.selected] : [];
+}
+
+export type SelectMode = 'single' | 'range' | 'toggle';
+
+/** Select a frame. `range` extends from the anchor, `toggle` adds or removes one; the clicked frame becomes primary. */
+export function select(index: number, mode: SelectMode = 'single'): void {
+  const state = studio.get();
+  const p = state.project;
+  if (!p) return;
+  const i = clampSelection(index, p.frames.length);
+  if (i < 0 || mode === 'single') {
+    studio.set({ selected: i, selectedSet: [], anchor: i });
+    return;
+  }
+  if (mode === 'range') {
+    const from = state.anchor >= 0 ? state.anchor : Math.max(0, state.selected);
+    setSelection(rangeIndices(from, i), i, state.anchor >= 0 ? state.anchor : from);
+    return;
+  }
+  const next = toggleIndex(selectedIndices(state), i);
+  if (next.length === 0) return;
+  setSelection(next, next.includes(i) ? i : next[next.length - 1], i);
+}
+
+/** Select several frames at once; `primary` is where the next paste or capture goes after. */
+export function setSelection(indices: number[], primary: number, anchor = primary): void {
   const p = studio.get().project;
   if (!p) return;
-  studio.set({ selected: clampSelection(index, p.frames.length) });
+  const set = normalizeIndices(indices, p.frames.length);
+  if (set.length === 0) return;
+  studio.set({
+    selected: set.includes(primary) ? primary : set[set.length - 1],
+    selectedSet: set.length > 1 ? set : [],
+    anchor,
+  });
+}
+
+export function selectAll(): void {
+  const p = studio.get().project;
+  if (!p || p.frames.length === 0) return;
+  setSelection(rangeIndices(0, p.frames.length - 1), p.frames.length - 1, 0);
 }
 
 export function snapshot(): Snapshot {
@@ -102,18 +163,33 @@ export function snapshot(): Snapshot {
   return { frames: s.project?.frames ?? [], selected: s.selected };
 }
 
-export type FrameEdit = (frames: FrameRef[], selected: number) => { frames: FrameRef[]; selected: number } | null;
+export interface FrameEditResult {
+  frames: FrameRef[];
+  selected: number;
+  /** Multi-selection to show afterwards; omit for just `selected`. */
+  selectedSet?: number[];
+}
+
+export type FrameEdit = (frames: FrameRef[], selected: number, selection: number[]) => FrameEditResult | null;
 
 /** Apply an edit to the timeline, show it at once and save it. Returning null makes no change. */
 export function editFrames(edit: FrameEdit, record = true): Promise<void> {
   return enqueue(async () => {
-    const { project, selected } = studio.get();
+    const state = studio.get();
+    const { project, selected } = state;
     if (!project) return;
-    const out = edit(project.frames, selected);
+    const out = edit(project.frames, selected, selectedIndices(state));
     if (!out) return;
     if (record) history.push(snapshot());
     const next = { ...project, frames: out.frames, updatedAt: Date.now() };
-    studio.set({ project: next, selected: clampSelection(out.selected, out.frames.length) });
+    const primary = clampSelection(out.selected, out.frames.length);
+    const set = normalizeIndices(out.selectedSet ?? [], out.frames.length);
+    studio.set({
+      project: next,
+      selected: primary,
+      selectedSet: set.length > 1 && set.includes(primary) ? set : [],
+      anchor: set.length > 1 ? set[0] : primary,
+    });
     await saveProject(next);
   });
 }
@@ -164,7 +240,7 @@ export function addFrame(frame: EncodedFrame, index?: number, record = true): Pr
       { id, thumb: frame.thumb },
     );
     if (record) history.push(before);
-    studio.set({ project: saved, selected: at });
+    studio.set({ project: saved, selected: at, selectedSet: [], anchor: at });
   });
 }
 

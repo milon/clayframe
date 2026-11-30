@@ -1,4 +1,4 @@
-import { duplicateAt, move, removeAt, setHold } from '../model/timeline';
+import { duplicateAt, move, removeAt, removeIndices, setHold } from '../model/timeline';
 import { editFrames, select, studio } from './studio';
 import { announce } from './ui';
 
@@ -14,11 +14,14 @@ export function selectStart(): void {
   select(-1);
 }
 
+/** Delete every selected frame as one undo step. */
 export function deleteSelected(): Promise<void> {
-  return editFrames((frames, selected) => {
-    if (selected < 0 || !frames[selected]) return null;
-    announce(`Frame ${selected + 1} deleted`);
-    return { frames: removeAt(frames, selected), selected: selected > 0 ? selected - 1 : frames.length > 1 ? 0 : -1 };
+  return editFrames((frames, _selected, selection) => {
+    const picked = selection.filter((i) => frames[i]);
+    if (picked.length === 0) return null;
+    const out = removeIndices(frames, picked);
+    announce(picked.length === 1 ? `Frame ${picked[0] + 1} deleted` : `${picked.length} frames deleted`);
+    return { frames: out, selected: picked[0] > 0 ? picked[0] - 1 : out.length > 0 ? 0 : -1 };
   });
 }
 
@@ -63,4 +66,11 @@ export function moveToGap(from: number, gap: number): Promise<void> {
     if (to === from || !frames[from]) return null;
     return { frames: move(frames, from, to), selected: to };
   });
+}
+
+/** Shift-arrow: grow or shrink the selection by one frame from the anchor. */
+export function extendSelection(delta: number): void {
+  const { selected } = studio.get();
+  if (selected < 0 && delta < 0) return;
+  select(Math.max(0, selected + delta), 'range');
 }

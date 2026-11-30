@@ -1,7 +1,8 @@
 import { useEffect, useMemo } from 'preact/hooks';
 import { cameraWasEnabled, startCamera } from '../state/camera';
+import { copySelection, cutSelection, pasteClipboard } from '../state/clipboard';
 import {
-  changeHold, deleteSelected, duplicateSelected, moveSelected, selectEnd, selectStart, selectStep,
+  changeHold, deleteSelected, duplicateSelected, extendSelection, moveSelected, selectEnd, selectStart, selectStep,
 } from '../state/edit';
 import {
   playback, startPlayback, stopPlayback, toggleLoop, togglePlayback, toggleReview,
@@ -9,7 +10,7 @@ import {
 import { exporter } from '../state/exporter';
 import { stopInterval, toggleInterval } from '../state/interval';
 import { useStore } from '../state/store';
-import { capture, redo, undo } from '../state/studio';
+import { capture, redo, selectAll, undo } from '../state/studio';
 import { setMobilePanel, toggleHelp, ui, type MobilePanel } from '../state/ui';
 import { stepOnionCount, toggleView } from '../state/view';
 import { CameraPanel } from './CameraPanel';
@@ -56,6 +57,9 @@ export function Studio() {
     { key: 'l', label: 'Play the last frames', group: 'Playback', run: () => startPlayback('last') },
     { key: 'l', mods: ['shift'], label: 'Loop on/off', group: 'Playback', run: toggleLoop },
     { key: '0', label: 'Live / selected frame', group: 'Playback', run: toggleReview },
+    // Shift variants come first: a plain arrow also matches while Shift is held.
+    { key: 'ArrowLeft', mods: ['shift'], label: 'Extend selection left', group: 'Navigate', run: () => extendSelection(-1) },
+    { key: 'ArrowRight', mods: ['shift'], label: 'Extend selection right', group: 'Navigate', run: () => extendSelection(1) },
     { key: ',', label: 'Previous frame', group: 'Navigate', run: () => selectStep(-1) },
     { key: '.', label: 'Next frame', group: 'Navigate', run: () => selectStep(1) },
     { key: 'ArrowLeft', label: 'Previous frame', group: 'Navigate', run: () => selectStep(-1) },
@@ -64,8 +68,12 @@ export function Studio() {
     { key: 'End', label: 'Go to the last frame', group: 'Navigate', run: selectEnd },
     { key: 'ArrowLeft', mods: ['alt'], label: 'Move frame left', group: 'Edit', run: () => void moveSelected(-1) },
     { key: 'ArrowRight', mods: ['alt'], label: 'Move frame right', group: 'Edit', run: () => void moveSelected(1) },
-    { key: 'Backspace', label: 'Delete frame', group: 'Edit', run: () => void deleteSelected() },
-    { key: 'Delete', label: 'Delete frame', group: 'Edit', run: () => void deleteSelected() },
+    { key: 'a', mods: ['mod'], label: 'Select all frames', group: 'Edit', run: selectAll },
+    { key: 'c', mods: ['mod'], label: 'Copy frames', group: 'Edit', run: copySelection },
+    { key: 'x', mods: ['mod'], label: 'Cut frames', group: 'Edit', run: () => void cutSelection() },
+    { key: 'v', mods: ['mod'], label: 'Paste after the selection', group: 'Edit', run: () => void pasteClipboard() },
+    { key: 'Backspace', label: 'Delete selected frames', group: 'Edit', run: () => void deleteSelected() },
+    { key: 'Delete', label: 'Delete selected frames', group: 'Edit', run: () => void deleteSelected() },
     { key: 'd', label: 'Duplicate frame', group: 'Edit', run: () => void duplicateSelected() },
     { key: '+', label: 'Longer hold', group: 'Edit', run: () => void changeHold(1) },
     { key: '=', label: 'Longer hold', group: 'Edit', run: () => void changeHold(1) },

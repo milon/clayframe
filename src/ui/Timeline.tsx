@@ -5,7 +5,7 @@ import type { FrameRef } from '../model/types';
 import { changeHold, deleteAt, duplicateSelected, moveToGap } from '../state/edit';
 import { useImageUrls } from '../state/images';
 import { useStore } from '../state/store';
-import { select, studio, updateProject } from '../state/studio';
+import { select, studio, updateProject, type SelectMode } from '../state/studio';
 
 const DRAG_TYPE = 'application/x-clayframe-frame';
 
@@ -13,6 +13,7 @@ export function Timeline() {
   const frames = useStore(studio, (s) => s.project!.frames);
   const cover = useStore(studio, (s) => coverFrameId(s.project!));
   const selected = useStore(studio, (s) => s.selected);
+  const selectedSet = useStore(studio, (s) => s.selectedSet);
   const playing = useStore(studio, (s) => s.playhead);
   const thumbs = useImageUrls(frames.map((f) => f.id), 'thumb');
   const stripRef = useRef<HTMLOListElement>(null);
@@ -67,7 +68,9 @@ export function Timeline() {
             frame={f}
             index={i}
             thumb={thumbs[i]}
-            selected={i === selected}
+            selected={i === selected || selectedSet.includes(i)}
+            primary={i === selected}
+            multi={selectedSet.length > 1}
             isCover={f.id === cover}
             playing={i === playing}
             dropBefore={dropGap === i}
@@ -84,14 +87,25 @@ interface CellProps {
   index: number;
   thumb: string | null;
   selected: boolean;
+  /** The frame new captures and pastes go after. */
+  primary: boolean;
+  /** More than one frame is selected. */
+  multi: boolean;
   isCover: boolean;
   playing: boolean;
   dropBefore: boolean;
   dropAfter: boolean;
 }
 
-function Cell({ frame, index, thumb, selected, isCover, playing, dropBefore, dropAfter }: CellProps) {
-  const cls = ['cell', selected && 'selected', playing && 'playing', dropBefore && 'drop-before', dropAfter && 'drop-after']
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+
+function clickMode(e: MouseEvent): SelectMode {
+  if (e.shiftKey) return 'range';
+  return (isMac ? e.metaKey : e.ctrlKey) ? 'toggle' : 'single';
+}
+
+function Cell({ frame, index, thumb, selected, primary, multi, isCover, playing, dropBefore, dropAfter }: CellProps) {
+  const cls = ['cell', selected && 'selected', selected && multi && 'multi', primary && 'primary', playing && 'playing', dropBefore && 'drop-before', dropAfter && 'drop-after']
     .filter(Boolean).join(' ');
   return (
     <li
@@ -101,15 +115,20 @@ function Cell({ frame, index, thumb, selected, isCover, playing, dropBefore, dro
       onDragStart={(e) => {
         e.dataTransfer?.setData(DRAG_TYPE, String(index));
         if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-        select(index);
+        if (!selected) select(index);
       }}
     >
-      <button class="cell-body" onClick={() => select(index)} aria-label={`Frame ${index + 1}${frame.hold > 1 ? `, held for ${frame.hold}` : ''}`}>
+      <button
+        class="cell-body"
+        onClick={(e) => select(index, clickMode(e))}
+        aria-pressed={selected}
+        aria-label={`Frame ${index + 1}${frame.hold > 1 ? `, held for ${frame.hold}` : ''}`}
+      >
         {thumb ? <img src={thumb} alt="" draggable={false} /> : <span class="cell-placeholder" />}
         <span class="cell-index">{index + 1}</span>
         {frame.hold > 1 && <span class="cell-hold">×{frame.hold}</span>}
       </button>
-      {selected && (
+      {primary && !multi && (
         <div class="cell-tools">
           <button onClick={() => void changeHold(-1, index)} disabled={frame.hold <= 1} title="Shorter hold (−)" aria-label="Shorter hold">−</button>
           <button onClick={() => void changeHold(1, index)} disabled={frame.hold >= MAX_HOLD} title="Longer hold (+)" aria-label="Longer hold">+</button>

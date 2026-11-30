@@ -281,8 +281,10 @@ button.active { border-color: var(--accent); color: var(--accent); }
 }
 .cell-body img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .cell.selected .cell-body { border-color: var(--accent); }
+.cell.multi .cell-body { box-shadow: inset 0 0 0 2px var(--accent); }
+.cell.multi:not(.primary) .cell-body { opacity: 0.85; }
 .cell.playing .cell-body { border-color: var(--text); }
-.cell.selected::after {
+.cell.selected.primary::after {
   content: '';
   position: absolute;
   top: 0;
