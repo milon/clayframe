@@ -1,12 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Clayframe">
   <rect width="128" height="128" rx="28" fill="#303446"/>
-  <rect x="20" y="44" width="88" height="54" rx="12" fill="none" stroke="#ef9f76" stroke-width="5"/>
-  <rect x="40" y="32" width="26" height="14" rx="4" fill="none" stroke="#ef9f76" stroke-width="5"/>
-  <circle cx="56" cy="71" r="16" fill="none" stroke="#c6d0f5" stroke-width="4"/>
-  <circle cx="56" cy="71" r="5" fill="#c6d0f5"/>
-  <circle cx="94" cy="56" r="3.5" fill="#ef9f76"/>
-  <circle cx="98" cy="90" r="20" fill="#ef9f76"/>
-  <circle cx="98" cy="90" r="12" fill="none" stroke="#303446" stroke-width="3"/>
-  <path d="M98 82v10l6 3" fill="none" stroke="#303446" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="94" y="72" width="8" height="5" rx="1.5" fill="#303446"/>
+  <!-- side viewscreen -->
+  <rect x="78" y="58" width="34" height="42" rx="6" fill="#c6d0f5" stroke="#232634" stroke-width="3"/>
+  <line x1="86" y1="72" x2="104" y2="72" stroke="#232634" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="86" y1="84" x2="104" y2="84" stroke="#232634" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- hinges -->
+  <rect x="70" y="68" width="10" height="5" rx="1.5" fill="#ef9f76"/>
+  <rect x="70" y="86" width="10" height="5" rx="1.5" fill="#ef9f76"/>
+  <!-- body -->
+  <path d="M28 58h46a6 6 0 0 1 6 6v42a10 10 0 0 1-10 10H38a10 10 0 0 1-10-10V64a6 6 0 0 1 6-6z" fill="#c6d0f5" stroke="#232634" stroke-width="3"/>
+  <!-- control panel -->
+  <rect x="38" y="78" width="26" height="28" rx="4" fill="none" stroke="#232634" stroke-width="2.5"/>
+  <circle cx="46" cy="88" r="3.5" fill="#ef9f76"/>
+  <circle cx="46" cy="98" r="3.5" fill="#ef9f76"/>
+  <rect x="54" y="85" width="4" height="16" rx="2" fill="#e78284"/>
+  <!-- lens stack -->
+  <circle cx="51" cy="48" r="26" fill="#a5adce" stroke="#232634" stroke-width="3"/>
+  <circle cx="51" cy="48" r="18" fill="#c6d0f5" stroke="#232634" stroke-width="2.5"/>
+  <circle cx="51" cy="48" r="10" fill="#414559" stroke="#232634" stroke-width="2"/>
+  <circle cx="51" cy="48" r="4" fill="#232634"/>
+  <!-- lens highlight -->
+  <path d="M58 36a10 10 0 0 1 6 8" fill="none" stroke="#c6d0f5" stroke-width="2.5" stroke-linecap="round"/>
 </svg>

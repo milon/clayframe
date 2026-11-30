@@ -1,30 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Clayframe">
   <style>
     .bg { fill: #303446; }
-    .accent { fill: none; stroke: #ef9f76; }
-    .accent-fill { fill: #ef9f76; }
-    .lens { fill: none; stroke: #c6d0f5; }
-    .lens-fill { fill: #c6d0f5; }
-    .on-accent { fill: #303446; stroke: #303446; }
-    .on-accent-fill { fill: #303446; }
+    .body { fill: #c6d0f5; stroke: #232634; }
+    .lens-outer { fill: #a5adce; stroke: #232634; }
+    .lens-mid { fill: #c6d0f5; stroke: #232634; }
+    .lens-inner { fill: #414559; stroke: #232634; }
+    .lens-core { fill: #232634; }
+    .hi { stroke: #c6d0f5; }
+    .hinge { fill: #ef9f76; }
+    .btn { fill: #ef9f76; }
+    .rec { fill: #e78284; }
+    .line { stroke: #232634; }
     @media (prefers-color-scheme: light) {
       .bg { fill: #eff1f5; }
-      .accent { stroke: #fe640b; }
-      .accent-fill { fill: #fe640b; }
-      .lens { stroke: #4c4f69; }
-      .lens-fill { fill: #4c4f69; }
-      .on-accent { fill: #eff1f5; stroke: #eff1f5; }
-      .on-accent-fill { fill: #eff1f5; }
+      .body { fill: #e6e9ef; stroke: #4c4f69; }
+      .lens-outer { fill: #ccd0da; stroke: #4c4f69; }
+      .lens-mid { fill: #e6e9ef; stroke: #4c4f69; }
+      .lens-inner { fill: #9ca0b0; stroke: #4c4f69; }
+      .lens-core { fill: #4c4f69; }
+      .hi { stroke: #eff1f5; }
+      .hinge { fill: #fe640b; }
+      .btn { fill: #fe640b; }
+      .rec { fill: #d20f39; }
+      .line { stroke: #4c4f69; }
     }
   </style>
   <rect class="bg" width="128" height="128" rx="28"/>
-  <rect class="accent" x="20" y="44" width="88" height="54" rx="12" stroke-width="5"/>
-  <rect class="accent" x="40" y="32" width="26" height="14" rx="4" stroke-width="5"/>
-  <circle class="lens" cx="56" cy="71" r="16" stroke-width="4"/>
-  <circle class="lens-fill" cx="56" cy="71" r="5"/>
-  <circle class="accent-fill" cx="94" cy="56" r="3.5"/>
-  <circle class="accent-fill" cx="98" cy="90" r="20"/>
-  <circle class="on-accent" cx="98" cy="90" r="12" fill="none" stroke-width="3"/>
-  <path class="on-accent" d="M98 82v10l6 3" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect class="on-accent-fill" x="94" y="72" width="8" height="5" rx="1.5"/>
+  <rect class="body" x="78" y="58" width="34" height="42" rx="6" stroke-width="3"/>
+  <line class="line" x1="86" y1="72" x2="104" y2="72" stroke-width="2.5" stroke-linecap="round"/>
+  <line class="line" x1="86" y1="84" x2="104" y2="84" stroke-width="2.5" stroke-linecap="round"/>
+  <rect class="hinge" x="70" y="68" width="10" height="5" rx="1.5"/>
+  <rect class="hinge" x="70" y="86" width="10" height="5" rx="1.5"/>
+  <path class="body" d="M28 58h46a6 6 0 0 1 6 6v42a10 10 0 0 1-10 10H38a10 10 0 0 1-10-10V64a6 6 0 0 1 6-6z" stroke-width="3"/>
+  <rect class="line" x="38" y="78" width="26" height="28" rx="4" fill="none" stroke-width="2.5"/>
+  <circle class="btn" cx="46" cy="88" r="3.5"/>
+  <circle class="btn" cx="46" cy="98" r="3.5"/>
+  <rect class="rec" x="54" y="85" width="4" height="16" rx="2"/>
+  <circle class="lens-outer" cx="51" cy="48" r="26" stroke-width="3"/>
+  <circle class="lens-mid" cx="51" cy="48" r="18" stroke-width="2.5"/>
+  <circle class="lens-inner" cx="51" cy="48" r="10" stroke-width="2"/>
+  <circle class="lens-core" cx="51" cy="48" r="4"/>
+  <path class="hi" d="M58 36a10 10 0 0 1 6 8" fill="none" stroke-width="2.5" stroke-linecap="round"/>
 </svg>
