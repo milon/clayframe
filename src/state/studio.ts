@@ -1,6 +1,6 @@
 import { grabFrame } from '../capture/grab';
 import type { EncodedFrame } from '../capture/encode';
-import { insertAt, normalizeIndices, rangeIndices, toggleIndex } from '../model/timeline';
+import { insertHeldAt, normalizeIndices, rangeIndices, toggleIndex } from '../model/timeline';
 import type { FrameRef, Project } from '../model/types';
 import { collectGarbage, getImage, getProject, getThumb, saveCapture, saveProject } from '../storage/db';
 import { ensurePersistent, isPersisted } from '../storage/persist';
@@ -220,27 +220,30 @@ export function updateProject(patch: Partial<Pick<Project, 'name' | 'fps' | 'asp
 
 /**
  * Store an encoded frame and insert it at `index` (default: after the
- * selection), then select it. Resolves once the frame is safely written.
+ * selection), then select it. `shownFor` is how many output frames it lasts
+ * (1 for a capture). Resolves once the frame is safely written.
  */
-export function addFrame(frame: EncodedFrame, index?: number, record = true): Promise<void> {
+export function addFrame(frame: EncodedFrame, index?: number, record = true, shownFor = 1): Promise<void> {
   return enqueue(async () => {
     const { project, selected } = studio.get();
     if (!project) return;
     const at = index ?? selected + 1;
     const id = crypto.randomUUID();
     const before = snapshot();
+    const frames = insertHeldAt(project.frames, at, id, shownFor);
     const saved = await saveCapture(
       {
         ...project,
         width: project.width ?? frame.width,
         height: project.height ?? frame.height,
-        frames: insertAt(project.frames, at, id),
+        frames,
       },
       { id, projectId: project.id, image: frame.image, width: frame.width, height: frame.height, createdAt: Date.now() },
       { id, thumb: frame.thumb },
     );
     if (record) history.push(before);
-    studio.set({ project: saved, selected: at, selectedSet: [], anchor: at });
+    const last = Math.min(at, frames.length - 1) + (frames.length - project.frames.length) - 1;
+    studio.set({ project: saved, selected: last, selectedSet: [], anchor: last });
   });
 }
 

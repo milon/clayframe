@@ -7,6 +7,7 @@ import { importer } from './state/importer';
 import { toggleTheme, theme } from './state/theme';
 import { toggleAbout, toggleHelp, toggleSettings, ui } from './state/ui';
 import { AboutDialog } from './ui/AboutDialog';
+import { CardDialog } from './ui/CardDialog';
 import { ExportDialog } from './ui/ExportDialog';
 import {
   AboutIcon, ExportIcon, FilmsIcon, KeyboardIcon, MoonIcon, SettingsIcon, SunIcon,
@@ -123,6 +124,7 @@ export function App() {
       {ready && project && <Onboarding />}
       <ImportStatus />
       <ExportDialog />
+      <CardDialog />
       <PwaToast />
       <SettingsDialog />
       <AboutDialog />

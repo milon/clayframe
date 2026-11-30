@@ -1,4 +1,5 @@
 import { ASPECT_LABELS } from '../model/aspect';
+import { openCard } from '../state/card';
 import { durationSeconds } from '../model/timeline';
 import { useStore } from '../state/store';
 import { studio, updateProject } from '../state/studio';
@@ -45,6 +46,7 @@ export function ProjectPanel() {
         {project.aspect !== 'match' && ` · ${ASPECT_LABELS[project.aspect]} mask`}
       </p>
       <ImportButtons folderLabel="Add folder…" />
+      <button type="button" onClick={() => openCard()}>Title card…</button>
       {persisted === false && project.frames.length > 0 && (
         <p class="notice warn">The browser may clear this film when disk space runs low. Export a zip now and then as a backup.</p>
       )}

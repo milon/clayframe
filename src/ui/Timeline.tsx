@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { coverFrameId } from '../model/cover';
 import { MAX_HOLD } from '../model/timeline';
 import type { FrameRef } from '../model/types';
+import { openCard } from '../state/card';
 import { changeHold, deleteAt, deleteSelected, duplicateSelected, moveToGap, reverseSelected } from '../state/edit';
 import { useImageUrls } from '../state/images';
 import { useStore } from '../state/store';
@@ -61,6 +62,11 @@ export function Timeline() {
       >
         <li class={`cell cell-start${selected === -1 ? ' selected' : ''}`}>
           <button class="cell-body" onClick={() => select(-1)} title="Insert at the start (Home)">Start</button>
+          {selected === -1 && (
+            <div class="cell-tools">
+              <button onClick={() => openCard('start')} title="Add a title card at the start" aria-label="Add title card">T</button>
+            </div>
+          )}
         </li>
         {frames.map((f, i) => (
           <Cell
@@ -138,6 +144,7 @@ function Cell({ frame, index, thumb, selected, primary, multi, isCover, playing,
             title={isCover ? 'This frame is the cover' : 'Set as cover'}
             aria-label={isCover ? 'Cover frame' : 'Set as cover'}
           >{isCover ? '★' : '☆'}</button>
+          <button onClick={() => openCard('after')} title="Add a title card after this frame" aria-label="Add title card">T</button>
           <button onClick={() => void duplicateSelected(index)} title="Duplicate (D)" aria-label="Duplicate frame">⧉</button>
           <button class="danger" onClick={() => void deleteAt(index)} title="Delete (Backspace)" aria-label="Delete frame">✕</button>
         </div>

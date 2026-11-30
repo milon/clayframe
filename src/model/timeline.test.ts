@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  copyFrames, duplicateAt, durationSeconds, expand, frameCount, insertAt, insertManyAt, move, normalizeIndices,
+  copyFrames, duplicateAt, durationSeconds, expand, frameCount, insertAt, insertHeldAt, insertManyAt, move, normalizeIndices,
   pasteFrames, rangeIndices, removeAt, removeIndices, reverseRange, setHold, setHoldMany, toggleIndex,
 } from './timeline';
 import type { FrameRef } from './types';
@@ -11,6 +11,12 @@ const ids = (frames: FrameRef[]) => frames.map((f) => f.id);
 describe('timeline', () => {
   it('inserts at an index', () => {
     expect(ids(insertAt(refs('a', 'c'), 1, 'b'))).toEqual(['a', 'b', 'c']);
+  });
+
+  it('splits a long card hold across entries of one image', () => {
+    const out = insertHeldAt(refs('a'), 0, 'card', 20);
+    expect(out.map((f) => [f.id, f.hold])).toEqual([['card', 8], ['card', 8], ['card', 4], ['a', 1]]);
+    expect(insertHeldAt(refs('a'), 1, 'card', 3).map((f) => f.hold)).toEqual([1, 3]);
   });
 
   it('clamps insertion past the end', () => {

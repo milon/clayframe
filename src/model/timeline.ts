@@ -12,6 +12,20 @@ export function insertManyAt(frames: FrameRef[], index: number, ids: string[]): 
   return next;
 }
 
+/**
+ * Insert one stored image shown for `count` output frames. A hold tops out at
+ * MAX_HOLD, so a longer stay becomes several entries of the same image.
+ */
+export function insertHeldAt(frames: FrameRef[], index: number, id: string, count: number): FrameRef[] {
+  const refs: FrameRef[] = [];
+  for (let left = Math.max(1, Math.round(count)); left > 0; left -= MAX_HOLD) {
+    refs.push({ id, hold: Math.min(MAX_HOLD, left) });
+  }
+  const next = frames.slice();
+  next.splice(clampIndex(index, frames.length), 0, ...refs);
+  return next;
+}
+
 export function removeAt(frames: FrameRef[], index: number): FrameRef[] {
   return frames.filter((_, i) => i !== index);
 }

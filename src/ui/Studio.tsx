@@ -7,6 +7,7 @@ import {
 import {
   playback, startPlayback, stopPlayback, toggleLoop, togglePlayback, toggleReview,
 } from '../state/playback';
+import { card } from '../state/card';
 import { exporter } from '../state/exporter';
 import { stopInterval, toggleInterval } from '../state/interval';
 import { useStore } from '../state/store';
@@ -89,8 +90,9 @@ export function Studio() {
   ], []);
   const helpOpen = useStore(ui, (s) => s.help || s.settings || s.about);
   const exportOpen = useStore(exporter, (s) => s.open);
+  const cardOpen = useStore(card, (s) => s.open);
   const mobilePanel = useStore(ui, (s) => s.mobilePanel);
-  useShortcuts(shortcuts, !helpOpen && !exportOpen && !mobilePanel);
+  useShortcuts(shortcuts, !helpOpen && !exportOpen && !cardOpen && !mobilePanel);
 
   return (
     <div class="studio">
