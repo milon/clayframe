@@ -52,6 +52,7 @@ export class BitmapCache {
           }
           return createImageBitmap(blob, opts);
         })
+        .then((bmp) => (bmp && this.chroma ? keyBitmap(bmp, this.chroma) : bmp))
         .then((bmp) => {
           if (bmp && this.pending.get(id) === p) this.ready.set(id, bmp);
           else bmp?.close();

@@ -9,6 +9,7 @@ import {
 import { settings } from '../state/settings';
 import { useStore } from '../state/store';
 import { studio } from '../state/studio';
+import { view } from '../state/view';
 
 const FORMATS: { id: ExportFormat; label: string; hint: string }[] = [
   { id: 'mp4', label: 'MP4 video', hint: 'H.264, plays everywhere. Encodes faster than real time.' },
@@ -21,6 +22,7 @@ export function ExportDialog() {
   const s = useStore(exporter, (x) => x);
   const project = useStore(studio, (x) => x.project);
   const watermark = useStore(settings, (x) => x.watermark);
+  const keyed = useStore(view, (x) => x.chroma);
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -138,6 +140,7 @@ export function ExportDialog() {
             </p>
           )}
           <p class="muted">Watermark: {watermark ? 'on' : 'off'} (change in Settings)</p>
+          <p class="muted">Chroma key: {keyed ? 'on, keyed areas export black' : 'off'} (change in View)</p>
         </fieldset>
       )}
       {video && project.aspect !== 'match' && (

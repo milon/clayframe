@@ -1,4 +1,5 @@
 import { drawContain } from '../playback/player';
+import { keyBitmap } from './chroma';
 import { ExportCancelled } from './download';
 import { decode, type VideoExportOptions } from './mp4';
 import { drawWatermark, loadWatermark } from './watermark';
@@ -30,6 +31,10 @@ export async function exportWebm(o: VideoExportOptions): Promise<Blob> {
   const stopped = new Promise<void>((resolve) => { rec.onstop = () => resolve(); });
 
   if (o.watermark) await loadWatermark();
+  const load = async (id: string) => {
+    const bmp = await decode(id, o.size, o.crop);
+    return o.chroma ? keyBitmap(bmp, o.chroma) : bmp;
+  };
 
   // Decode ahead so drawing each frame is instant when its time comes.
   const unique = [...new Set(o.seq)];
@@ -37,7 +42,7 @@ export async function exportWebm(o: VideoExportOptions): Promise<Blob> {
   try {
     for (const id of unique) {
       if (o.signal?.aborted) throw new ExportCancelled();
-      bitmaps.set(id, await decode(id, o.size, o.crop));
+      bitmaps.set(id, await load(id));
       if (bitmaps.size >= 64) break;
     }
 
@@ -49,7 +54,7 @@ export async function exportWebm(o: VideoExportOptions): Promise<Blob> {
       const id = o.seq[i];
       let bmp = bitmaps.get(id);
       if (!bmp) {
-        bmp = await decode(id, o.size, o.crop);
+        bmp = await load(id);
         bitmaps.set(id, bmp);
       }
       drawContain(ctx, bmp, canvas.width, canvas.height);

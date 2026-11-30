@@ -7,6 +7,7 @@ import { BitmapCache } from '../playback/cache';
 import { play } from '../playback/player';
 import { sequence } from '../playback/sequence';
 import { settings } from './settings';
+import { chromaKey } from './view';
 import { createStore } from './store';
 import { studio } from './studio';
 
@@ -71,6 +72,7 @@ export function startPlayback(mode: 'all' | 'last' = 'all'): void {
     width: decodeW,
     height: decodeH,
     crop: project.aspect === 'match' ? undefined : crop,
+    chroma: chromaKey(),
   });
 
   const watermark = settings.get().watermark;

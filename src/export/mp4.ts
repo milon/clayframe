@@ -1,6 +1,8 @@
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import type { CropRect } from '../model/aspect';
+import type { ChromaKey } from '../model/chroma';
 import { getImage } from '../storage/db';
+import { keyBitmap } from './chroma';
 import { ExportCancelled } from './download';
 import { drawWatermark, loadWatermark } from './watermark';
 import type { ExportSize } from './size';
@@ -14,6 +16,8 @@ export interface VideoExportOptions {
   crop?: CropRect;
   /** Composite the Clayframe mark top-right on every frame. */
   watermark?: boolean;
+  /** Key this color out of each exported frame, composited on black. Stored frames stay as they are. */
+  chroma?: ChromaKey;
   onProgress: (done: number, total: number) => void;
   signal?: AbortSignal;
 }
@@ -69,6 +73,7 @@ export async function exportMp4(o: VideoExportOptions): Promise<Blob> {
       if (!bmp || o.seq[i] !== bmpId) {
         bmp?.close();
         bmp = await decode(o.seq[i], o.size, o.crop);
+        if (o.chroma) bmp = await keyBitmap(bmp, o.chroma);
         if (mark) bmp = await withWatermark(bmp, mark);
         bmpId = o.seq[i];
       }

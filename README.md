@@ -15,6 +15,7 @@ Films stay in the browser. Nothing is uploaded, and a finished film can be expor
 - Import a folder of images, in numeric order, or drop files on the window
 - Timeline editing: delete, duplicate, hold a frame, drag to reorder, undo and redo
 - Title and end cards: type text, pick colors and a length in frames, and insert the card at the start, end or after the selection (Film panel or the **T** button on the timeline)
+- Chroma key in the View panel: pick a color and tolerance to make it transparent in the live view, stills, playback and MP4/WebM export (keyed areas export black); captured frames and zip/folder exports are never changed
 - Playback at the film's frame rate, including the last few frames and looping
 - A small Clayframe mark sits top-right of playback and MP4/WebM exports (Settings turns it off); zip and folder exports are never marked
 - Export MP4, WebM, a zip of JPEGs plus `project.json`, or (in Chromium) straight into a folder

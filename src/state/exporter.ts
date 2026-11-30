@@ -10,6 +10,7 @@ import { settings } from './settings';
 import { createStore } from './store';
 import { stopPlayback } from './playback';
 import { studio } from './studio';
+import { chromaKey } from './view';
 
 export type ExportFormat = 'mp4' | 'webm' | 'zip' | 'folder';
 
@@ -96,7 +97,7 @@ export async function runExport(): Promise<void> {
     } else {
       const size = exportSize(project.width, project.height, preset, project.aspect);
       const crop = exportCrop(project.width, project.height, project.aspect);
-      const opts = { seq: expand(project.frames), fps: project.fps, size, crop, watermark: settings.get().watermark, onProgress, signal };
+      const opts = { seq: expand(project.frames), fps: project.fps, size, crop, watermark: settings.get().watermark, chroma: chromaKey(), onProgress, signal };
       const blob = format === 'mp4' ? await exportMp4(opts) : await exportWebm(opts);
       const file = toFile(blob, exportFilename(project.name, blob.type === 'video/mp4' ? 'mp4' : 'webm'));
       download(file, file.name);
