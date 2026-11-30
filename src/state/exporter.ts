@@ -6,6 +6,7 @@ import { exportGif } from '../export/gif';
 import { exportMp4, mp4Supported } from '../export/mp4';
 import { exportCrop, exportSize, type SizePreset } from '../export/size';
 import { exportWebm, recorderMimeType } from '../export/webm';
+import { exportWebp, webpEncodeSupported } from '../export/webp';
 import { exportZip } from '../export/zip';
 import { exportFolder, folderExportSupported, pickFolder } from '../export/folder';
 import { expand } from '../model/timeline';
@@ -15,7 +16,7 @@ import { stopPlayback } from './playback';
 import { studio } from './studio';
 import { chromaKey } from './view';
 
-export type ExportFormat = 'mp4' | 'webm' | 'gif' | 'zip' | 'folder';
+export type ExportFormat = 'mp4' | 'webm' | 'gif' | 'webp' | 'zip' | 'folder';
 
 export interface ExportState {
   open: boolean;
@@ -41,6 +42,7 @@ export function formatAvailable(format: ExportFormat): boolean {
     case 'mp4': return mp4Supported();
     case 'webm': return recorderMimeType() !== null;
     case 'gif': return true;
+    case 'webp': return webpEncodeSupported();
     case 'zip': return true;
     case 'folder': return folderExportSupported();
   }
@@ -104,13 +106,14 @@ export async function runExport(): Promise<void> {
     } else if (format === 'zip') {
       const blob = await exportZip(project, expandHolds, cropFrames, quality, onProgress, signal);
       download(blob, exportFilename(project.name, 'zip'));
-    } else if (format === 'gif') {
+    } else if (format === 'gif' || format === 'webp') {
       const size = exportSize(project.width, project.height, preset, project.aspect);
       const crop = exportCrop(project.width, project.height, project.aspect);
-      const blob = await exportGif({
+      const opts = {
         seq: expand(project.frames), fps: project.fps, size, crop, watermark: settings.get().watermark, chroma: chromaKey(), onProgress, signal,
-      });
-      const file = toFile(blob, exportFilename(project.name, 'gif'));
+      };
+      const blob = format === 'gif' ? await exportGif(opts) : await exportWebp(opts);
+      const file = toFile(blob, exportFilename(project.name, format));
       download(file, file.name);
       if (canShareFile(file)) {
         exporter.set({ shareable: file, saved: file.name });
@@ -151,7 +154,7 @@ export async function runExport(): Promise<void> {
 
 export function audioNote(format: ExportFormat, hasAudio: boolean): string | null {
   if (!hasAudio) return null;
-  if (format === 'gif') return 'GIFs have no sound, so the audio bed is left out.';
+  if (format === 'gif' || format === 'webp') return 'Animated images have no sound, so the audio bed is left out.';
   if (format === 'webm') return 'WebM export does not include the audio yet. Use MP4 for sound, or export the zip to keep the audio file.';
   if (format === 'mp4' && !audioEncodeSupported()) return AUDIO_UNSUPPORTED;
   return null;

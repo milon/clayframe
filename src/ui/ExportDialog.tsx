@@ -16,6 +16,7 @@ const FORMATS: { id: ExportFormat; label: string; hint: string }[] = [
   { id: 'mp4', label: 'MP4 video', hint: 'H.264, plays everywhere. Encodes faster than real time.' },
   { id: 'webm', label: 'WebM video', hint: 'Recorded in real time, so it takes as long as the film. Keep this tab in front.' },
   { id: 'gif', label: 'Animated GIF', hint: 'Loops forever, 256 colors, no sound. Best for short clips; try 480p.' },
+  { id: 'webp', label: 'Animated WebP', hint: 'Smaller than GIF, loops forever, no sound. Best for short clips; try 480p.' },
   { id: 'zip', label: 'Image sequence (zip)', hint: 'Full-size JPEGs plus project.json. Also a backup you can import later.' },
   { id: 'folder', label: 'Image sequence (folder)', hint: 'The same files written straight into a folder you pick. No unzipping.' },
 ];
@@ -39,8 +40,8 @@ export function ExportDialog() {
     ? exportSize(project.width, project.height, s.size, project.aspect)
     : null;
   const crop = framesCrop(project);
-  const video = s.format === 'mp4' || s.format === 'webm' || s.format === 'gif';
-  const gifLong = s.format === 'gif' ? gifWarning(frameCount(project.frames)) : null;
+  const video = s.format === 'mp4' || s.format === 'webm' || s.format === 'gif' || s.format === 'webp';
+  const gifLong = s.format === 'gif' || s.format === 'webp' ? gifWarning(frameCount(project.frames)) : null;
 
   if (s.shareable || s.saved) {
     return (

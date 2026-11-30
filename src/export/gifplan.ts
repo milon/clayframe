@@ -16,7 +16,7 @@ export function gifTooLong(expandedFrames: number): boolean {
 
 export function gifWarning(expandedFrames: number): string | null {
   return gifTooLong(expandedFrames)
-    ? `This film is ${expandedFrames} frames with holds expanded. GIFs that long get very large and are slow to encode; pick a smaller size or export MP4.`
+    ? `This film is ${expandedFrames} frames with holds expanded. Animated GIF/WebP that long get very large and are slow to encode; pick a smaller size or export MP4.`
     : null;
 }
 

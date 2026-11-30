@@ -19,7 +19,7 @@ Films stay in the browser. Nothing is uploaded, and a finished film can be expor
 - Playback at the film's frame rate, including the last few frames and looping
 - One audio bed per film (Film panel: add or remove a file, volume slider) that plays in sync with playback and is muxed into MP4 where the browser can encode AAC; otherwise the MP4 is video-only and the export dialog says so. WebM does not carry audio yet. Zip and folder exports include the audio file and restore it on import
 - A small Clayframe mark sits top-right of playback and MP4/WebM exports (Settings turns it off); zip and folder exports are never marked
-- Export MP4, WebM, an animated GIF (lazy-loaded encoder; warns past 300 frames), a zip of JPEGs plus `project.json`, or (in Chromium) straight into a folder
+- Export MP4, WebM, animated GIF or WebP (warns past 300 frames; GIF encoder loads on demand), a zip of JPEGs plus `project.json`, or (in Chromium) straight into a folder
 - Import a Clayframe zip back as the same film, with its order, holds and frame rate
 - Installable, and usable with no network connection
 
