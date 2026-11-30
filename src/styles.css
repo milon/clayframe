@@ -44,7 +44,12 @@
 
 * { box-sizing: border-box; }
 
-html, body, #app { height: 100%; margin: 0; }
+html, body, #app {
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+}
 
 button, input, select {
   font: inherit;
@@ -129,15 +134,65 @@ button.active { border-color: var(--accent); color: var(--accent); }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.app { display: flex; flex-direction: column; height: 100%; }
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
 
 .topbar {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 8px 16px;
+  padding-top: max(8px, env(safe-area-inset-top));
   border-bottom: 1px solid var(--line);
   background: var(--panel);
+  flex: none;
+}
+.topbar-desktop-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.topbar-mobile-actions {
+  display: none;
+  position: relative;
+  align-items: center;
+  gap: 6px;
+}
+.topbar-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 70;
+  min-width: 180px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 10px 28px var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.topbar-menu > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  font-weight: 500;
+}
+.topbar-menu > button:hover,
+.topbar-menu > button:focus-visible {
+  background: var(--panel-2);
 }
 .brand-lockup {
   display: inline-flex;
@@ -698,28 +753,58 @@ meter { width: 100%; height: 10px; }
   .topbar {
     gap: 8px;
     padding: 8px 12px;
+    padding-top: max(8px, env(safe-area-inset-top));
     padding-left: max(12px, env(safe-area-inset-left));
     padding-right: max(12px, env(safe-area-inset-right));
   }
   .brand { font-size: 15px; }
+  .brand-mark { width: 24px; height: 24px; }
   .topbar .muted,
   .topbar > span:not(.spacer):not(.badge) { display: none; }
+  .topbar-desktop-actions { display: none; }
+  .topbar-mobile-actions { display: inline-flex; }
+  .topbar .badge { font-size: 11px; padding: 2px 6px; }
 
   .projects {
     grid-template-columns: 1fr;
+    -webkit-overflow-scrolling: touch;
   }
   .new-project {
     border-right: 0;
     border-bottom: 1px solid var(--line);
+    padding-bottom: 16px;
   }
   .project-grid {
     grid-template-columns: 1fr;
     padding: 12px;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .project-card > .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .project-card > .row > .danger {
+    grid-column: 1 / -1;
+  }
+  .project-card > .row > button {
+    min-height: 44px;
+    justify-content: center;
+  }
+  .tag {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 14px;
+  }
+  .tags-field input[type="text"] {
+    font-size: 18px;
+    min-height: 44px;
+    padding: 10px 12px;
   }
 
   .studio {
     grid-template-columns: 1fr;
-    grid-template-rows: 1fr auto auto auto;
+    grid-template-rows: minmax(0, 1fr) auto auto auto;
     grid-template-areas:
       "stage"
       "tabs"
@@ -732,20 +817,23 @@ meter { width: 100%; height: 10px; }
     grid-template-columns: repeat(4, 1fr);
     gap: 4px;
     padding: 6px 8px;
-    padding-bottom: max(6px, env(safe-area-inset-bottom));
+    padding-left: max(8px, env(safe-area-inset-left));
+    padding-right: max(8px, env(safe-area-inset-right));
     border-top: 1px solid var(--line);
     background: var(--panel);
   }
   .mobile-tabs > button {
-    min-height: 44px;
-    font-size: 12px;
-    padding: 6px 4px;
+    min-height: 48px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 4px;
   }
   .mobile-sheet {
     display: block;
     position: fixed;
     inset: 0;
     z-index: 40;
+    padding-top: env(safe-area-inset-top);
   }
   .mobile-sheet-backdrop {
     position: absolute;
@@ -757,8 +845,9 @@ meter { width: 100%; height: 10px; }
     left: 0;
     right: 0;
     bottom: 0;
-    max-height: min(75dvh, 90vh);
+    max-height: min(78dvh, 92vh);
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     background: var(--panel);
     border-radius: 12px 12px 0 0;
     padding-bottom: env(safe-area-inset-bottom);
@@ -773,9 +862,13 @@ meter { width: 100%; height: 10px; }
     background: var(--panel);
     border-bottom: 1px solid var(--line);
   }
+  .mobile-sheet-head > button { min-width: 44px; min-height: 44px; }
   .mobile-sheet-body .panel { border-bottom: 0; }
 
-  .stage-wrap { padding: 8px; }
+  .stage-wrap {
+    padding: 8px;
+    max-height: 52dvh;
+  }
   .shutter-bar {
     grid-template-columns: 1fr;
     justify-items: center;
@@ -784,45 +877,118 @@ meter { width: 100%; height: 10px; }
   }
   .shutter-bar > .row:first-child,
   .shutter-right { justify-self: center; }
+  .shutter-bar .playback {
+    width: 100%;
+    justify-content: center;
+  }
+  .shutter-bar .playback > button {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
   .shutter {
-    width: 64px;
-    height: 64px;
+    width: 68px;
+    height: 68px;
   }
 
   .timeline {
     padding-bottom: max(8px, env(safe-area-inset-bottom));
   }
-  .cell { width: 88px; }
+  .strip {
+    padding: 10px 12px 12px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .cell { width: 96px; }
+  .cell-body {
+    width: 96px;
+    height: 54px;
+  }
+  .cell-tools button {
+    min-width: 40px;
+    min-height: 40px;
+    line-height: 1;
+    font-size: 14px;
+  }
 
   .dialog {
     width: min(96vw, 520px);
-    max-height: 90dvh;
+    max-width: calc(100vw - 16px);
+    max-height: min(90dvh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px));
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     margin: auto;
+    padding: 16px;
   }
+  .dialog-actions {
+    position: sticky;
+    bottom: 0;
+    padding-top: 8px;
+    background: var(--panel);
+  }
+  .dialog-actions > button { min-height: 44px; flex: 1; justify-content: center; }
+  .key-help { width: min(96vw, 720px); }
+  .key-groups { columns: 1; }
+  .segmented { width: 100%; }
+  .segment { flex: 1; }
+  .segment-body {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .toast,
+  .toast-left {
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: auto;
+    max-width: none;
+  }
+  /* Sit above the studio tab bar when a film is open. */
+  .studio ~ .toast,
+  .studio ~ .onboard {
+    bottom: max(64px, calc(56px + env(safe-area-inset-bottom)));
+  }
+
   /* Selects and text inputs: large enough to read and to avoid iOS focus-zoom. */
   select,
   .inline-select,
   .field select,
   .field input[type="number"],
   .field input[type="text"],
-  .field textarea.notes {
+  .field textarea.notes,
+  .new-project input[type="text"] {
     font-size: 18px;
   }
   .field select,
   .field input[type="number"],
-  .field input[type="text"] {
+  .field input[type="text"],
+  .new-project input[type="text"] {
     padding: 10px 12px;
     min-height: 44px;
+  }
+  .field textarea.notes {
+    padding: 10px 12px;
   }
   .inline-select {
     padding: 0 10px;
     min-height: 44px;
     font-size: 18px;
   }
+
+  /* Hover tooltips are useless on touch; aria-label remains. */
+  button.icon[data-tooltip]::after,
+  a.icon[data-tooltip]::after {
+    display: none;
+  }
 }
 
 @media (pointer: coarse) {
-  .shutter { width: 64px; height: 64px; }
-  button:not(.icon):not(.shutter) { min-height: 40px; }
+  .shutter { width: 68px; height: 68px; }
+  button:not(.icon):not(.shutter) { min-height: 44px; }
+  button.icon,
+  a.icon {
+    width: 44px;
+    height: 44px;
+  }
 }

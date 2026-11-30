@@ -18,6 +18,7 @@ import { Onboarding } from './ui/Onboarding';
 import { OfflineBadge, PwaToast } from './ui/PwaStatus';
 import { SettingsDialog } from './ui/SettingsDialog';
 import { Studio } from './ui/Studio';
+import { TopbarMenu } from './ui/TopbarMenu';
 
 export function App() {
   const project = useStore(studio, (s) => s.project);
@@ -65,60 +66,63 @@ export function App() {
         )}
         <span class="spacer" />
         <OfflineBadge />
-        <button
-          class="icon"
-          aria-pressed={resolvedTheme === 'dark'}
-          aria-label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          data-tooltip={resolvedTheme === 'dark' ? 'Light mode' : 'Dark mode'}
-          onClick={toggleTheme}
-        >
-          {resolvedTheme === 'dark' ? <SunIcon /> : <MoonIcon />}
-        </button>
-        <button
-          class="icon"
-          aria-label="Settings"
-          data-tooltip="Settings"
-          onClick={() => toggleSettings(true)}
-        >
-          <SettingsIcon />
-        </button>
-        <button
-          class="icon"
-          aria-label="About"
-          data-tooltip="About"
-          onClick={() => toggleAbout(true)}
-        >
-          <AboutIcon />
-        </button>
-        {project && (
-          <>
-            <button
-              class="icon"
-              aria-label="Keyboard shortcuts"
-              data-tooltip="Keyboard shortcuts (?)"
-              onClick={() => toggleHelp(true)}
-            >
-              <KeyboardIcon />
-            </button>
-            <button
-              class="icon primary"
-              disabled={project.frames.length === 0}
-              aria-label="Export"
-              data-tooltip="Export…"
-              onClick={() => openExport()}
-            >
-              <ExportIcon />
-            </button>
-            <button
-              class="icon"
-              aria-label="All films"
-              data-tooltip="All films"
-              onClick={back}
-            >
-              <FilmsIcon />
-            </button>
-          </>
-        )}
+        <div class="topbar-desktop-actions">
+          <button
+            class="icon"
+            aria-pressed={resolvedTheme === 'dark'}
+            aria-label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            data-tooltip={resolvedTheme === 'dark' ? 'Light mode' : 'Dark mode'}
+            onClick={toggleTheme}
+          >
+            {resolvedTheme === 'dark' ? <SunIcon /> : <MoonIcon />}
+          </button>
+          <button
+            class="icon"
+            aria-label="Settings"
+            data-tooltip="Settings"
+            onClick={() => toggleSettings(true)}
+          >
+            <SettingsIcon />
+          </button>
+          <button
+            class="icon"
+            aria-label="About"
+            data-tooltip="About"
+            onClick={() => toggleAbout(true)}
+          >
+            <AboutIcon />
+          </button>
+          {project && (
+            <>
+              <button
+                class="icon"
+                aria-label="Keyboard shortcuts"
+                data-tooltip="Keyboard shortcuts (?)"
+                onClick={() => toggleHelp(true)}
+              >
+                <KeyboardIcon />
+              </button>
+              <button
+                class="icon primary"
+                disabled={project.frames.length === 0}
+                aria-label="Export"
+                data-tooltip="Export…"
+                onClick={() => openExport()}
+              >
+                <ExportIcon />
+              </button>
+              <button
+                class="icon"
+                aria-label="All films"
+                data-tooltip="All films"
+                onClick={back}
+              >
+                <FilmsIcon />
+              </button>
+            </>
+          )}
+        </div>
+        <TopbarMenu onBack={back} />
       </header>
       {ready && (project ? <Studio key={project.id} /> : <ProjectList />)}
       {ready && project && <Onboarding />}
