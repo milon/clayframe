@@ -1,4 +1,6 @@
-import { GRID_STYLES, MAX_ONION, stepOnionCount, toggleView, view, type GridStyle } from '../state/view';
+import {
+  cycleCaptureRotation, GRID_STYLES, MAX_ONION, stepOnionCount, toggleView, view, type GridStyle,
+} from '../state/view';
 import { useStore } from '../state/store';
 
 export function ViewPanel() {
@@ -24,10 +26,27 @@ export function ViewPanel() {
           onInput={(e) => view.set({ onionOpacity: Number((e.currentTarget as HTMLInputElement).value) })}
         />
       </label>
+      <label class="field">
+        <span>Falloff {v.onionFalloff.toFixed(1)}</span>
+        <input
+          type="range" min="0.5" max="2.5" step="0.1" value={v.onionFalloff}
+          onInput={(e) => view.set({ onionFalloff: Number((e.currentTarget as HTMLInputElement).value) })}
+        />
+      </label>
       <label class="check">
         <input type="checkbox" checked={v.difference} onChange={() => toggleView('difference')} />
         Difference blend
       </label>
+
+      <h2>Capture mount</h2>
+      <div class="row">
+        <button type="button" onClick={cycleCaptureRotation}>Rotate {v.captureRotation}°</button>
+        <label class="check">
+          <input type="checkbox" checked={v.captureFlip} onChange={() => toggleView('captureFlip')} />
+          Flip H
+        </label>
+      </div>
+      <p class="muted">Applied to new shots (and the live preview).</p>
 
       <h2>Guides</h2>
       <label class="check">

@@ -49,13 +49,20 @@ export function Stage() {
 
   return (
     <div class="stage-wrap">
-      <div class={`stage${v.mirror ? ' mirrored' : ''}`} style={{ '--stage-ratio': ratio, aspectRatio: ratio }}>
-        <video ref={videoRef} autoPlay muted playsInline hidden={!live} />
+      <div
+        class={`stage${v.mirror ? ' mirrored' : ''}${v.captureFlip ? ' capture-flip' : ''}`}
+        style={{
+          '--stage-ratio': ratio,
+          aspectRatio: ratio,
+          '--capture-rot': `${v.captureRotation}deg`,
+        }}
+      >
+        <video ref={videoRef} autoPlay muted playsInline hidden={!live} class="live-video" />
         {stillId && still && <img class="still" src={still} alt={`Frame ${Math.max(0, selected) + 1}`} />}
         {!stream && project.frames.length === 0 && (
           <div class="stage-empty">Start the camera to shoot, or add a folder of images.</div>
         )}
-        <Onion ids={onionIds} opacity={v.onionOpacity} difference={v.difference} />
+        <Onion ids={onionIds} opacity={v.onionOpacity} falloff={v.onionFalloff} difference={v.difference} />
         <canvas ref={canvasRef} class="player" hidden={!playing} />
         {v.grid && !playing && <div class={`grid grid-${v.gridStyle}`} />}
         {v.crosshair && !playing && <div class="crosshair" />}
