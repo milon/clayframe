@@ -1,4 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { DEFAULT_ASPECT, normalizeAspect, type AspectPreset } from '../model/aspect';
 import type { FrameRecord, Project, ThumbRecord } from '../model/types';
 
 interface ClayDB extends DBSchema {
@@ -22,21 +23,27 @@ function db(): Promise<IDBPDatabase<ClayDB>> {
 
 export async function listProjects(): Promise<Project[]> {
   const all = await (await db()).getAll('projects');
-  return all.sort((a, b) => b.updatedAt - a.updatedAt);
+  return all.map(withAspect).sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
 export async function getProject(id: string): Promise<Project | undefined> {
-  return (await db()).get('projects', id);
+  const p = await (await db()).get('projects', id);
+  return p ? withAspect(p) : undefined;
 }
 
-export async function createProject(name: string, fps = 12): Promise<Project> {
+export async function createProject(name: string, fps = 12, aspect: AspectPreset = DEFAULT_ASPECT): Promise<Project> {
   const now = Date.now();
   const p: Project = {
-    id: crypto.randomUUID(), name, fps, width: null, height: null,
+    id: crypto.randomUUID(), name, fps, aspect, width: null, height: null,
     frames: [], createdAt: now, updatedAt: now,
   };
   await (await db()).put('projects', p);
   return p;
+}
+
+/** Fill in `aspect` for films saved before the field existed. */
+export function withAspect(p: Project): Project {
+  return { ...p, aspect: normalizeAspect(p.aspect) };
 }
 
 export async function saveProject(p: Project): Promise<Project> {

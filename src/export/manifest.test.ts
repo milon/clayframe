@@ -3,7 +3,7 @@ import type { Project } from '../model/types';
 import { planZip } from './manifest';
 
 const project: Project = {
-  id: 'p', name: 'Walk', fps: 12, width: 640, height: 360,
+  id: 'p', name: 'Walk', fps: 12, aspect: 'youtube', width: 640, height: 360,
   frames: [{ id: 'a', hold: 2 }, { id: 'b', hold: 1 }, { id: 'a', hold: 1 }],
   createdAt: 0, updatedAt: 0,
 };
@@ -31,4 +31,11 @@ describe('planZip', () => {
     const long = { ...project, frames: Array.from({ length: 12000 }, (_, i) => ({ id: `f${i}`, hold: 1 })) };
     expect(planZip(long, true).files[0].path).toBe('frames/frame_00001.jpg');
   });
+
+  it('round-trips aspect in the manifest', () => {
+    expect(planZip(project, false).manifest.aspect).toBe('youtube');
+    expect(planZip({ ...project, aspect: 'cinema' }, true).manifest.aspect).toBe('cinema');
+
+  });
 });
+

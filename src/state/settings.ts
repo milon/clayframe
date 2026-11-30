@@ -1,8 +1,11 @@
+import { DEFAULT_ASPECT, isAspectPreset, type AspectPreset } from '../model/aspect';
 import { createStore } from './store';
 
 export interface Settings {
   /** Frame rate offered for new films. */
   defaultFps: number;
+  /** Aspect mask offered for new films. */
+  defaultAspect: AspectPreset;
   /** JPEG quality for captured and imported frames, 0.5–1. */
   quality: number;
   shutterSound: boolean;
@@ -16,7 +19,7 @@ export const QUALITY_PRESETS = [
   { value: 0.98, label: 'Best quality' },
 ];
 
-const defaults: Settings = { defaultFps: 12, quality: 0.92, shutterSound: false };
+const defaults: Settings = { defaultFps: 12, defaultAspect: DEFAULT_ASPECT, quality: 0.92, shutterSound: false };
 
 export const settings = createStore<Settings>({ ...defaults, ...load() });
 
@@ -24,7 +27,11 @@ settings.subscribe((s) => localStorage.setItem(KEY, JSON.stringify(s)));
 
 function load(): Partial<Settings> {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Settings>;
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Settings>;
+    return {
+      ...raw,
+      defaultAspect: isAspectPreset(raw.defaultAspect) ? raw.defaultAspect : DEFAULT_ASPECT,
+    };
   } catch {
     return {};
   }

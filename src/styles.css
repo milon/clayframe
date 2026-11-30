@@ -473,6 +473,12 @@ kbd {
   background-size: calc(100% / 3) calc(100% / 3);
   background-position: -1px -1px;
 }
+.aspect-mask {
+  pointer-events: none;
+  z-index: 4;
+  inset: auto;
+  box-shadow: 0 0 0 9999px rgb(0 0 0 / .55);
+}
 kbd {
   font: 11px ui-monospace, SFMono-Regular, Menlo, monospace;
   border: 1px solid var(--line);

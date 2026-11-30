@@ -34,7 +34,7 @@ export async function exportWebm(o: VideoExportOptions): Promise<Blob> {
   try {
     for (const id of unique) {
       if (o.signal?.aborted) throw new ExportCancelled();
-      bitmaps.set(id, await decode(id, o.size));
+      bitmaps.set(id, await decode(id, o.size, o.crop));
       if (bitmaps.size >= 64) break;
     }
 
@@ -46,7 +46,7 @@ export async function exportWebm(o: VideoExportOptions): Promise<Blob> {
       const id = o.seq[i];
       let bmp = bitmaps.get(id);
       if (!bmp) {
-        bmp = await decode(id, o.size);
+        bmp = await decode(id, o.size, o.crop);
         bitmaps.set(id, bmp);
       }
       drawContain(ctx, bmp, canvas.width, canvas.height);

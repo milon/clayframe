@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'preact/hooks';
+import type { AspectPreset } from '../model/aspect';
 import { durationSeconds } from '../model/timeline';
 import type { Project } from '../model/types';
 import { createProject, deleteProject, listProjects, saveProject } from '../storage/db';
 import { useImageUrls } from '../state/images';
 import { settings } from '../state/settings';
 import { openProject } from '../state/studio';
+import { AspectField } from './AspectField';
 import { FpsField } from './FpsField';
 import { DropTarget, ImportButtons } from './ImportControls';
 
@@ -12,13 +14,14 @@ export function ProjectList() {
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [name, setName] = useState('');
   const [fps, setFps] = useState(() => settings.get().defaultFps);
+  const [aspect, setAspect] = useState<AspectPreset>(() => settings.get().defaultAspect);
 
   const reload = () => void listProjects().then(setProjects);
   useEffect(reload, []);
 
   const create = async (e: Event) => {
     e.preventDefault();
-    const p = await createProject(name.trim() || 'Untitled', fps);
+    const p = await createProject(name.trim() || 'Untitled', fps, aspect);
     await openProject(p.id);
   };
 
@@ -33,6 +36,10 @@ export function ProjectList() {
         <label class="field">
           <span>Frames per second</span>
           <FpsField value={fps} onChange={setFps} />
+        </label>
+        <label class="field">
+          <span>Aspect ratio</span>
+          <AspectField value={aspect} onChange={setAspect} />
         </label>
         <div class="row">
           <button class="primary" type="submit">Create</button>

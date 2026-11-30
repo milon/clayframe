@@ -1,3 +1,4 @@
+import { exportCrop, exportSize } from '../export/size';
 import { BitmapCache } from '../playback/cache';
 import { play } from '../playback/player';
 import { sequence } from '../playback/sequence';
@@ -50,7 +51,20 @@ export function startPlayback(mode: 'all' | 'last' = 'all'): void {
   const dpr = window.devicePixelRatio || 1;
   canvas.width = Math.max(1, Math.round(rect.width * dpr));
   canvas.height = Math.max(1, Math.round(rect.height * dpr));
-  cache = new BitmapCache(Math.min(canvas.width, project.width ?? canvas.width));
+
+  const srcW = project.width ?? canvas.width;
+  const srcH = project.height ?? canvas.height;
+  const crop = exportCrop(srcW, srcH, project.aspect);
+  // Decode at the cropped aspect so drawContain letterboxes into the stage like the mask.
+  const out = exportSize(srcW, srcH, 'original', project.aspect);
+  const fit = Math.min(canvas.width / out.width, canvas.height / out.height);
+  const decodeW = Math.max(2, Math.round(out.width * fit));
+  const decodeH = Math.max(2, Math.round(out.height * fit));
+  cache = new BitmapCache({
+    width: decodeW,
+    height: decodeH,
+    crop: project.aspect === 'match' ? undefined : crop,
+  });
 
   const returnTo = selected;
   playback.set({ playing: true });

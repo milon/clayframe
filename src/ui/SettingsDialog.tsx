@@ -5,6 +5,7 @@ import { useStore } from '../state/store';
 import { studio } from '../state/studio';
 import { toggleSettings, ui } from '../state/ui';
 import { ensurePersistent, formatBytes, isPersisted, storageUsage } from '../storage/persist';
+import { AspectField } from './AspectField';
 import { FpsField } from './FpsField';
 
 interface Storage {
@@ -79,6 +80,10 @@ export function SettingsDialog() {
         <label class="field">
           <span>Frames per second</span>
           <FpsField value={s.defaultFps} onChange={(defaultFps) => settings.set({ defaultFps })} />
+        </label>
+        <label class="field">
+          <span>Aspect ratio</span>
+          <AspectField value={s.defaultAspect} onChange={(defaultAspect) => settings.set({ defaultAspect })} />
         </label>
       </fieldset>
 

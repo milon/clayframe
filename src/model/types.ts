@@ -1,3 +1,5 @@
+import type { AspectPreset } from './aspect';
+
 export interface FrameRef {
   id: string;
   hold: number;
@@ -7,6 +9,8 @@ export interface Project {
   id: string;
   name: string;
   fps: number;
+  /** Framing mask for preview and video export; stored frames stay full size. */
+  aspect: AspectPreset;
   width: number | null;
   height: number | null;
   frames: FrameRef[];

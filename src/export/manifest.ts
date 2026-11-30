@@ -1,3 +1,4 @@
+import type { AspectPreset } from '../model/aspect';
 import { expand } from '../model/timeline';
 import type { Project } from '../model/types';
 
@@ -6,6 +7,7 @@ export interface Manifest {
   version: 1;
   name: string;
   fps: number;
+  aspect: AspectPreset;
   width: number | null;
   height: number | null;
   holdsExpanded: boolean;
@@ -54,6 +56,7 @@ export function planZip(p: Project, expandHolds: boolean): ZipPlan {
       version: 1,
       name: p.name,
       fps: p.fps,
+      aspect: p.aspect,
       width: p.width,
       height: p.height,
       holdsExpanded: expandHolds,

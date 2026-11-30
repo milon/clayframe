@@ -132,7 +132,7 @@ export function redo(): Promise<void> {
   return editFrames(() => next, false);
 }
 
-export function updateProject(patch: Partial<Pick<Project, 'name' | 'fps'>>): Promise<void> {
+export function updateProject(patch: Partial<Pick<Project, 'name' | 'fps' | 'aspect'>>): Promise<void> {
   return enqueue(async () => {
     const project = studio.get().project;
     if (!project) return;

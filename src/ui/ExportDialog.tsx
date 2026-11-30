@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
+import { ASPECT_LABELS } from '../model/aspect';
 import { durationSeconds } from '../model/timeline';
 import { exportSize, SIZE_LABELS, type SizePreset } from '../export/size';
 import {
@@ -27,7 +28,10 @@ export function ExportDialog() {
   }, [s.open]);
 
   if (!project) return null;
-  const sized = project.width && project.height ? exportSize(project.width, project.height, s.size) : null;
+  const sized = project.width && project.height
+    ? exportSize(project.width, project.height, s.size, project.aspect)
+    : null;
+  const video = s.format === 'mp4' || s.format === 'webm';
 
   return (
     <dialog
@@ -41,6 +45,7 @@ export function ExportDialog() {
       <h2>Export “{project.name}”</h2>
       <p class="muted">
         {project.frames.length} frames · {durationSeconds(project.frames, project.fps).toFixed(1)} s at {project.fps} fps
+        {project.aspect !== 'match' && ` · ${ASPECT_LABELS[project.aspect]}`}
       </p>
 
       <fieldset disabled={s.running}>
@@ -88,8 +93,16 @@ export function ExportDialog() {
               </label>
             ))}
           </div>
-          {sized && <p class="muted">{sized.width}×{sized.height}</p>}
+          {sized && (
+            <p class="muted">
+              {sized.width}×{sized.height}
+              {project.aspect !== 'match' && ' (cropped to aspect)'}
+            </p>
+          )}
         </fieldset>
+      )}
+      {!video && project.aspect !== 'match' && (
+        <p class="muted">Image sequences keep full-size frames. Video export crops to the {ASPECT_LABELS[project.aspect]} mask.</p>
       )}
 
       {s.running && <progress max={s.total} value={s.done} />}

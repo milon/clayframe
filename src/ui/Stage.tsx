@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
+import { cropRect } from '../model/aspect';
 import { camera } from '../state/camera';
 import { useImageUrls } from '../state/images';
 import { playback, setPlaybackCanvas } from '../state/playback';
@@ -38,7 +39,13 @@ export function Stage() {
   const [still] = useImageUrls(stillId ? [stillId] : [], 'image');
 
   const onionIds = v.onion && live ? previous.slice(-v.onionCount) : [];
-  const ratio = project.width && project.height ? project.width / project.height : 16 / 9;
+  const srcW = project.width || 16;
+  const srcH = project.height || 9;
+  const ratio = srcW / srcH;
+  const crop = cropRect(srcW, srcH, project.aspect);
+  const showMask = project.aspect !== 'match'
+    && crop.width > 0
+    && (crop.width < srcW || crop.height < srcH);
 
   return (
     <div class="stage-wrap">
@@ -51,6 +58,17 @@ export function Stage() {
         <Onion ids={onionIds} opacity={v.onionOpacity} difference={v.difference} />
         <canvas ref={canvasRef} class="player" hidden={!playing} />
         {v.grid && !playing && <div class="grid" />}
+        {showMask && (
+          <div
+            class="aspect-mask"
+            style={{
+              left: `${(crop.x / srcW) * 100}%`,
+              top: `${(crop.y / srcH) * 100}%`,
+              width: `${(crop.width / srcW) * 100}%`,
+              height: `${(crop.height / srcH) * 100}%`,
+            }}
+          />
+        )}
         {shot > 0 && <div key={shot} class="flash" />}
         <IntervalBadge />
         {stream && reviewing && !playing && <span class="stage-badge">Frame {Math.max(0, selected) + 1} · press 0 for live</span>}

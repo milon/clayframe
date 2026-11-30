@@ -1,6 +1,6 @@
 import { download, ExportCancelled, exportFilename } from '../export/download';
 import { exportMp4, mp4Supported } from '../export/mp4';
-import { exportSize, type SizePreset } from '../export/size';
+import { exportCrop, exportSize, type SizePreset } from '../export/size';
 import { exportWebm, recorderMimeType } from '../export/webm';
 import { exportZip } from '../export/zip';
 import { exportFolder, folderExportSupported, pickFolder } from '../export/folder';
@@ -85,8 +85,9 @@ export async function runExport(): Promise<void> {
       const blob = await exportZip(project, expandHolds, onProgress, signal);
       download(blob, exportFilename(project.name, 'zip'));
     } else {
-      const size = exportSize(project.width, project.height, preset);
-      const opts = { seq: expand(project.frames), fps: project.fps, size, onProgress, signal };
+      const size = exportSize(project.width, project.height, preset, project.aspect);
+      const crop = exportCrop(project.width, project.height, project.aspect);
+      const opts = { seq: expand(project.frames), fps: project.fps, size, crop, onProgress, signal };
       const blob = format === 'mp4' ? await exportMp4(opts) : await exportWebm(opts);
       download(blob, exportFilename(project.name, blob.type === 'video/mp4' ? 'mp4' : 'webm'));
     }

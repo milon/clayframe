@@ -1,5 +1,6 @@
 import { strFromU8, unzip } from 'fflate';
 import type { Manifest } from '../export/manifest';
+import { normalizeAspect } from '../model/aspect';
 import { MAX_HOLD } from '../model/timeline';
 
 export function isZip(file: File): boolean {
@@ -65,6 +66,7 @@ export function parseManifest(json: string): Manifest | null {
     version: 1,
     name: typeof o.name === 'string' && o.name.trim() ? o.name.trim() : 'Imported film',
     fps: Number.isFinite(fps) && fps > 0 && fps <= 60 ? fps : 12,
+    aspect: normalizeAspect(o.aspect),
     width: dim(o.width),
     height: dim(o.height),
     holdsExpanded: o.holdsExpanded === true,

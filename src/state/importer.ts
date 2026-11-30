@@ -73,7 +73,8 @@ async function addImages(files: File[], signal: AbortSignal): Promise<void> {
   importer.set({ total: sorted.length });
 
   if (!studio.get().project) {
-    const created = await createProject(folderName(files) || 'Imported film', settings.get().defaultFps);
+    const s = settings.get();
+    const created = await createProject(folderName(files) || 'Imported film', s.defaultFps, s.defaultAspect);
     await openProject(created.id);
   }
   const projectId = studio.get().project!.id;
@@ -106,7 +107,7 @@ async function restoreFilm({ manifest, byPath }: ZipContents, signal: AbortSigna
   }
   importer.set({ total: plan.files.length, restored: m.name });
 
-  const created = await createProject(m.name, m.fps);
+  const created = await createProject(m.name, m.fps, m.aspect);
   await openProject(created.id);
   const skipped: string[] = [];
   // Where each stored file landed in the timeline, or -1 if it could not be read.

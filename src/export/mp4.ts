@@ -1,4 +1,5 @@
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
+import type { CropRect } from '../model/aspect';
 import { getImage } from '../storage/db';
 import { ExportCancelled } from './download';
 import type { ExportSize } from './size';
@@ -8,6 +9,8 @@ export interface VideoExportOptions {
   seq: string[];
   fps: number;
   size: ExportSize;
+  /** Center crop in source pixels before scaling to `size`. */
+  crop?: CropRect;
   onProgress: (done: number, total: number) => void;
   signal?: AbortSignal;
 }
@@ -61,7 +64,7 @@ export async function exportMp4(o: VideoExportOptions): Promise<Blob> {
       if (failure) throw failure;
       if (!bmp || o.seq[i] !== bmpId) {
         bmp?.close();
-        bmp = await decode(o.seq[i], o.size);
+        bmp = await decode(o.seq[i], o.size, o.crop);
         bmpId = o.seq[i];
       }
       const frame = new VideoFrame(bmp as ImageBitmap, { timestamp: Math.round(i * frameUs), duration: Math.round(frameUs) });
@@ -81,8 +84,12 @@ export async function exportMp4(o: VideoExportOptions): Promise<Blob> {
   }
 }
 
-export async function decode(id: string, size: ExportSize): Promise<ImageBitmap> {
+export async function decode(id: string, size: ExportSize, crop?: CropRect): Promise<ImageBitmap> {
   const blob = await getImage(id);
   if (!blob) throw new Error('A frame is missing from storage.');
-  return createImageBitmap(blob, { resizeWidth: size.width, resizeHeight: size.height, resizeQuality: 'high' });
+  const opts = { resizeWidth: size.width, resizeHeight: size.height, resizeQuality: 'high' as const };
+  if (crop && (crop.x !== 0 || crop.y !== 0 || crop.width > 0)) {
+    return createImageBitmap(blob, crop.x, crop.y, crop.width, crop.height, opts);
+  }
+  return createImageBitmap(blob, opts);
 }

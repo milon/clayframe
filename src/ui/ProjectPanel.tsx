@@ -1,6 +1,8 @@
+import { ASPECT_LABELS } from '../model/aspect';
 import { durationSeconds } from '../model/timeline';
 import { useStore } from '../state/store';
 import { studio, updateProject } from '../state/studio';
+import { AspectField } from './AspectField';
 import { FpsField } from './FpsField';
 import { ImportButtons } from './ImportControls';
 
@@ -23,9 +25,14 @@ export function ProjectPanel() {
         <span>Frames per second</span>
         <FpsField value={project.fps} onChange={(fps) => void updateProject({ fps })} />
       </label>
+      <label class="field">
+        <span>Aspect ratio</span>
+        <AspectField value={project.aspect} onChange={(aspect) => void updateProject({ aspect })} />
+      </label>
       <p class="muted">
         {project.frames.length} frames · {durationSeconds(project.frames, project.fps).toFixed(1)} s
         {project.width && ` · ${project.width}×${project.height}`}
+        {project.aspect !== 'match' && ` · ${ASPECT_LABELS[project.aspect]} mask`}
       </p>
       <ImportButtons folderLabel="Add folder…" />
       {persisted === false && project.frames.length > 0 && (
