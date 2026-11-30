@@ -18,7 +18,7 @@ Films stay in the browser. Nothing is uploaded, and a finished film can be expor
 
 ## Requirements
 
-A current version of Chrome, Edge or Safari. The camera needs a secure page (`https://`, or `http://localhost`).
+A current version of Chrome, Edge or Safari. The camera only works on `http://localhost` or an `https://` URL — browsers block it on plain `http://` hosts.
 
 MP4 export uses WebCodecs. WebM is the fallback, and it records in real time. Writing frames straight to a folder uses the File System Access API, which Chromium provides; the zip export works in every supported browser and imports back into Clayframe.
 
@@ -31,7 +31,7 @@ npm install
 npm run dev
 ```
 
-The dev server is at <http://localhost:5193>. Port 5193 is fixed so it does not collide with other Vite apps on 5173.
+The dev server is at <http://localhost:5193>. Port 5193 is fixed so it does not collide with other Vite apps on 5173. Localhost is enough for the camera; tip: lerd can proxy that server over HTTPS on a `.test` domain if you want a named local URL.
 
 | Script | What it does |
 | --- | --- |
@@ -42,22 +42,6 @@ The dev server is at <http://localhost:5193>. Port 5193 is fixed so it does not 
 | `npm run preview` | Serve `dist/` locally |
 
 The dev server is not the offline app. The service worker and the installable manifest come from the production build, so test offline use with `npm run build && npm run preview`.
-
-## Local development with lerd
-
-Clayframe is a Vite app, not PHP, so lerd serves it as a host-proxy site: the dev server runs on the machine, and nginx proxies `clayframe.test` to it. That is declared in `.lerd.yaml`.
-
-```bash
-lerd link --yes
-```
-
-Then open <https://clayframe.test>. HTTPS is turned on in `.lerd.yaml` because the camera is refused on `http://clayframe.test`. lerd terminates TLS and proxies plain HTTP to Vite.
-
-`lerd link` asks before it starts the dev command the repository declares. `--yes` approves that command. If the command in `.lerd.yaml` later changes, run `lerd link` again to review and approve the new one. `lerd restart` restarts the dev server; `lerd pause` stops it.
-
-Hot reload works without extra Vite settings, because the dev server runs on the host. `server.allowedHosts` in `vite.config.ts` includes `.test`, which is what lets the proxied domain through, including a worktree's `branch.clayframe.test`.
-
-Films saved on `localhost:5193` and films saved on `clayframe.test` are separate. The browser treats them as different sites, so each has its own library.
 
 ## Using it
 
