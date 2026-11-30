@@ -1,5 +1,7 @@
-import { duplicateAt, move, removeAt, removeIndices, setHold } from '../model/timeline';
-import { editFrames, select, studio } from './studio';
+import {
+  duplicateAt, move, removeAt, removeIndices, reverseRange, setHold, setHoldMany,
+} from '../model/timeline';
+import { editFrames, select, selectedIndices, studio } from './studio';
 import { announce } from './ui';
 
 export function selectStep(delta: number): void {
@@ -42,12 +44,36 @@ export function duplicateSelected(index?: number): Promise<void> {
 }
 
 export function changeHold(delta: number, index?: number): Promise<void> {
-  return editFrames((frames, selected) => {
-    const i = index ?? selected;
-    const f = frames[i];
-    if (!f) return null;
-    const next = setHold(frames, i, f.hold + delta);
-    return next[i].hold === f.hold ? null : { frames: next, selected: i };
+  return editFrames((frames, selected, selection) => {
+    if (index !== undefined) {
+      const f = frames[index];
+      if (!f) return null;
+      const next = setHold(frames, index, f.hold + delta);
+      return next[index].hold === f.hold ? null : { frames: next, selected: index };
+    }
+    const picked = selection.length > 0 ? selection : selected >= 0 ? [selected] : [];
+    if (picked.length === 0) return null;
+    if (picked.length === 1) {
+      const i = picked[0];
+      const f = frames[i];
+      if (!f) return null;
+      const next = setHold(frames, i, f.hold + delta);
+      return next[i].hold === f.hold ? null : { frames: next, selected: i };
+    }
+    const hold = Math.max(1, Math.min(8, frames[picked[0]].hold + delta));
+    return { frames: setHoldMany(frames, picked, hold), selected };
+  });
+}
+
+/** Reverse the current multi-selection (or the primary frame alone). */
+export function reverseSelected(): Promise<void> {
+  return editFrames((frames, selected, selection) => {
+    const picked = selection.length > 0 ? selection : selectedIndices({ selected, selectedSet: [] });
+    if (picked.length < 2) return null;
+    const from = picked[0];
+    const to = picked[picked.length - 1];
+    announce(`Reversed frames ${from + 1}–${to + 1}`);
+    return { frames: reverseRange(frames, from, to), selected: to, selectedSet: picked };
   });
 }
 

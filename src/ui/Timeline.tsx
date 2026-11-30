@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { coverFrameId } from '../model/cover';
 import { MAX_HOLD } from '../model/timeline';
 import type { FrameRef } from '../model/types';
-import { changeHold, deleteAt, duplicateSelected, moveToGap } from '../state/edit';
+import { changeHold, deleteAt, deleteSelected, duplicateSelected, moveToGap, reverseSelected } from '../state/edit';
 import { useImageUrls } from '../state/images';
 import { useStore } from '../state/store';
 import { select, studio, updateProject, type SelectMode } from '../state/studio';
@@ -140,6 +140,14 @@ function Cell({ frame, index, thumb, selected, primary, multi, isCover, playing,
           >{isCover ? '★' : '☆'}</button>
           <button onClick={() => void duplicateSelected(index)} title="Duplicate (D)" aria-label="Duplicate frame">⧉</button>
           <button class="danger" onClick={() => void deleteAt(index)} title="Delete (Backspace)" aria-label="Delete frame">✕</button>
+        </div>
+      )}
+      {primary && multi && (
+        <div class="cell-tools">
+          <button onClick={() => void changeHold(-1)} title="Shorter hold for selection" aria-label="Shorter hold">−</button>
+          <button onClick={() => void changeHold(1)} title="Longer hold for selection" aria-label="Longer hold">+</button>
+          <button onClick={() => void reverseSelected()} title="Reverse selection" aria-label="Reverse selection">⇄</button>
+          <button class="danger" onClick={() => void deleteSelected()} title="Delete selection" aria-label="Delete selection">✕</button>
         </div>
       )}
     </li>
