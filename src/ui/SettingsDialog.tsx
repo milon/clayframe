@@ -5,7 +5,9 @@ import { setTheme, theme, type ThemeChoice } from '../state/theme';
 import { useStore } from '../state/store';
 import { studio } from '../state/studio';
 import { toggleSettings, ui } from '../state/ui';
+import { backupAllToFolder } from '../state/backup';
 import { ensurePersistent, formatBytes, isPersisted, storageUsage } from '../storage/persist';
+import { folderExportSupported } from '../export/folder';
 import { AspectField } from './AspectField';
 import { FpsField } from './FpsField';
 import { MoonIcon, SunIcon, SystemIcon } from './icons';
@@ -150,6 +152,9 @@ export function SettingsDialog() {
           <p class="muted">This browser does not report storage use.</p>
         )}
         <p class="muted">Films live only in this browser. Export a zip to back one up.</p>
+        {folderExportSupported() && (
+          <button type="button" onClick={() => void backupAllToFolder()}>Backup all films to a folder…</button>
+        )}
       </fieldset>
 
       <div class="row dialog-actions">
