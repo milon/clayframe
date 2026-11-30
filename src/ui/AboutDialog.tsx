@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { version } from '../../package.json';
+import { needsIosInstallHint, promptInstall, pwa } from '../state/pwa';
 import { useStore } from '../state/store';
 import { toggleAbout, ui } from '../state/ui';
 import { GitHubIcon } from './icons';
@@ -8,7 +9,10 @@ const REPO = 'https://github.com/milon/clayframe';
 
 export function AboutDialog() {
   const open = useStore(ui, (s) => s.about);
+  const canInstall = useStore(pwa, (s) => s.canInstall);
+  const standalone = useStore(pwa, (s) => s.standalone);
   const ref = useRef<HTMLDialogElement>(null);
+  const iosHint = needsIosInstallHint();
 
   useEffect(() => {
     const d = ref.current;
@@ -52,6 +56,18 @@ export function AboutDialog() {
           Source on GitHub
         </a>
       </p>
+      {!standalone && (
+        <fieldset>
+          <legend>Install</legend>
+          {canInstall ? (
+            <button type="button" class="primary" onClick={() => void promptInstall()}>Install Clayframe</button>
+          ) : iosHint ? (
+            <p class="muted">On iPhone: Share → Add to Home Screen.</p>
+          ) : (
+            <p class="muted">Install from the browser menu when the option appears, after you’ve used the site a bit.</p>
+          )}
+        </fieldset>
+      )}
       <div class="row dialog-actions">
         <button class="primary" onClick={() => toggleAbout(false)}>Close</button>
       </div>

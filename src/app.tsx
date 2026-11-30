@@ -13,6 +13,7 @@ import {
 } from './ui/icons';
 import { ImportStatus } from './ui/ImportControls';
 import { ProjectList } from './ui/ProjectList';
+import { Onboarding } from './ui/Onboarding';
 import { OfflineBadge, PwaToast } from './ui/PwaStatus';
 import { SettingsDialog } from './ui/SettingsDialog';
 import { Studio } from './ui/Studio';
@@ -119,6 +120,7 @@ export function App() {
         )}
       </header>
       {ready && (project ? <Studio key={project.id} /> : <ProjectList />)}
+      {ready && project && <Onboarding />}
       <ImportStatus />
       <ExportDialog />
       <PwaToast />
