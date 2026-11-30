@@ -142,7 +142,9 @@ async function restoreFilm({ manifest, byPath }: ZipContents, signal: AbortSigna
   await editFrames((frames) => {
     const timeline = plan.timeline
       .filter((t) => (position[t.file] ?? -1) >= 0)
-      .map((t) => ({ id: frames[position[t.file]].id, hold: t.hold }));
+      .map((t) => (t.filter && t.filter !== 'none'
+        ? { id: frames[position[t.file]].id, hold: t.hold, filter: t.filter }
+        : { id: frames[position[t.file]].id, hold: t.hold }));
     return { frames: timeline, selected: timeline.length - 1 };
   }, false);
 

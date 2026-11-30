@@ -45,7 +45,15 @@ export function KeyedVideo({ video, chroma, class: cls }: { video: RefObject<HTM
 }
 
 /** A stored frame with the key color made transparent. */
-export function KeyedImage({ src, chroma, class: cls, alt }: { src: string; chroma: ChromaKey; class?: string; alt: string }) {
+export function KeyedImage({
+  src, chroma, class: cls, alt, style,
+}: {
+  src: string;
+  chroma: ChromaKey;
+  class?: string;
+  alt: string;
+  style?: { filter?: string };
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const img = useRef<HTMLImageElement | null>(null);
 
@@ -67,5 +75,5 @@ export function KeyedImage({ src, chroma, class: cls, alt }: { src: string; chro
     return () => { live = false; };
   }, [src, chroma.color, chroma.tolerance]);
 
-  return <canvas ref={canvasRef} class={cls} role="img" aria-label={alt} />;
+  return <canvas ref={canvasRef} class={cls} role="img" aria-label={alt} style={style} />;
 }

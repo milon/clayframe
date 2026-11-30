@@ -1,8 +1,11 @@
 import type { AspectPreset } from './aspect';
+import type { FrameFilter } from './filter';
 
 export interface FrameRef {
   id: string;
   hold: number;
+  /** Look applied at preview/export; the stored JPEG stays untouched. Omitted means none. */
+  filter?: FrameFilter;
 }
 
 export interface Project {

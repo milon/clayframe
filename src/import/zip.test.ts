@@ -62,6 +62,25 @@ describe('planImport', () => {
     expect(plan.timeline).toEqual([{ file: 0, hold: 1 }, { file: 1, hold: 3 }, { file: 0, hold: 2 }]);
   });
 
+  it('round-trips per-frame looks', () => {
+    const filtered = {
+      ...project,
+      frames: [
+        { id: 'a', hold: 1, filter: 'vivid' as const },
+        { id: 'b', hold: 2, filter: 'mono' as const },
+        { id: 'a', hold: 1 },
+      ],
+    };
+    const { manifest, files } = planZip(filtered, false);
+    expect(parseManifest(JSON.stringify(manifest))).toEqual(manifest);
+    const plan = planImport(manifest, new Set(files.map((f) => f.path)));
+    expect(plan.timeline).toEqual([
+      { file: 0, hold: 1, filter: 'vivid' },
+      { file: 1, hold: 2, filter: 'mono' },
+      { file: 0, hold: 1 },
+    ]);
+  });
+
   it('drops frames whose file is missing', () => {
     const { manifest } = planZip(project, true);
     const plan = planImport(manifest, new Set(['frames/frame_0002.jpg']));

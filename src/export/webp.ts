@@ -1,5 +1,6 @@
 import { keyBitmap } from './chroma';
 import { ExportCancelled } from './download';
+import { filterBitmap } from './filter';
 import type { GifExportOptions } from './gif';
 import { gifSteps } from './gifplan';
 import { decode } from './mp4';
@@ -38,6 +39,7 @@ export async function exportWebp(o: GifExportOptions): Promise<Blob> {
     if (o.signal?.aborted) throw new ExportCancelled();
     let bmp = await decode(step.id, o.size, o.crop);
     if (o.chroma) bmp = await keyBitmap(bmp, o.chroma);
+    bmp = await filterBitmap(bmp, step.filter);
     ctx.drawImage(bmp, 0, 0, width, height);
     bmp.close();
     if (o.watermark) drawWatermark(ctx, width, height);

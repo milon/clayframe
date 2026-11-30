@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  copyFrames, duplicateAt, durationSeconds, expand, frameCount, insertAt, insertHeldAt, insertManyAt, move, normalizeIndices,
-  pasteFrames, rangeIndices, removeAt, removeIndices, reverseRange, setHold, setHoldMany, toggleIndex,
+  copyFrames, duplicateAt, durationSeconds, expand, expandSlots, frameCount, insertAt, insertHeldAt, insertManyAt, move, normalizeIndices,
+  pasteFrames, rangeIndices, removeAt, removeIndices, reverseRange, setFilterMany, setHold, setHoldMany, toggleIndex,
 } from './timeline';
 import type { FrameRef } from './types';
 
@@ -56,6 +56,20 @@ describe('timeline', () => {
 
   it('expands holds', () => {
     expect(expand([{ id: 'a', hold: 2 }, { id: 'b', hold: 1 }])).toEqual(['a', 'a', 'b']);
+  });
+
+  it('expands holds with their looks', () => {
+    expect(expandSlots([{ id: 'a', hold: 2, filter: 'mono' }, { id: 'b', hold: 1 }])).toEqual([
+      { id: 'a', filter: 'mono' }, { id: 'a', filter: 'mono' }, { id: 'b', filter: 'none' },
+    ]);
+  });
+
+  it('sets a look on several frames and drops none', () => {
+    const frames = [{ id: 'a', hold: 1 }, { id: 'b', hold: 1, filter: 'warm' as const }, { id: 'c', hold: 1 }];
+    expect(setFilterMany(frames, [0, 2], 'sepia')).toEqual([
+      { id: 'a', hold: 1, filter: 'sepia' }, { id: 'b', hold: 1, filter: 'warm' }, { id: 'c', hold: 1, filter: 'sepia' },
+    ]);
+    expect(setFilterMany(frames, [1], 'none')).toEqual([{ id: 'a', hold: 1 }, { id: 'b', hold: 1 }, { id: 'c', hold: 1 }]);
   });
 
   it('measures length and duration', () => {

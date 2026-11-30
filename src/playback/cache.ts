@@ -1,6 +1,8 @@
 import { keyBitmap } from '../export/chroma';
+import { filterBitmap } from '../export/filter';
 import type { CropRect } from '../model/aspect';
 import type { ChromaKey } from '../model/chroma';
+import { filterCacheKey, normalizeFilter, type FrameFilter } from '../model/filter';
 import { getImage } from '../storage/db';
 
 export interface BitmapCacheOptions {
@@ -31,12 +33,14 @@ export class BitmapCache {
     }
   }
 
-  peek(id: string): ImageBitmap | undefined {
-    return this.ready.get(id);
+  peek(id: string, filter: FrameFilter = 'none'): ImageBitmap | undefined {
+    return this.ready.get(filterCacheKey(id, normalizeFilter(filter)));
   }
 
-  get(id: string): Promise<ImageBitmap | null> {
-    let p = this.pending.get(id);
+  get(id: string, filter: FrameFilter = 'none'): Promise<ImageBitmap | null> {
+    const look = normalizeFilter(filter);
+    const key = filterCacheKey(id, look);
+    let p = this.pending.get(key);
     if (!p) {
       p = getImage(id)
         .then((blob) => {
@@ -53,18 +57,19 @@ export class BitmapCache {
           return createImageBitmap(blob, opts);
         })
         .then((bmp) => (bmp && this.chroma ? keyBitmap(bmp, this.chroma) : bmp))
+        .then((bmp) => (bmp ? filterBitmap(bmp, look) : null))
         .then((bmp) => {
-          if (bmp && this.pending.get(id) === p) this.ready.set(id, bmp);
+          if (bmp && this.pending.get(key) === p) this.ready.set(key, bmp);
           else bmp?.close();
-          return bmp && this.ready.get(id) === bmp ? bmp : null;
+          return bmp && this.ready.get(key) === bmp ? bmp : null;
         })
         .catch(() => null);
-      this.pending.set(id, p);
+      this.pending.set(key, p);
     }
     return p;
   }
 
-  /** Keep only `keep`; close everything else. */
+  /** Keep only `keep` cache keys; close everything else. */
   trim(keep: Set<string>): void {
     for (const id of this.pending.keys()) {
       if (keep.has(id)) continue;

@@ -3,14 +3,15 @@ import type { CropRect } from '../model/aspect';
 import type { ChromaKey } from '../model/chroma';
 import { keyBitmap } from './chroma';
 import { ExportCancelled } from './download';
+import { filterBitmap } from './filter';
 import { gifSteps } from './gifplan';
-import { decode } from './mp4';
+import { decode, type ExportSlot } from './mp4';
 import type { ExportSize } from './size';
 import { drawWatermark, loadWatermark } from './watermark';
 
 export interface GifExportOptions {
-  /** Frame ids with holds expanded. */
-  seq: string[];
+  /** Frame ids (or id+filter slots) with holds expanded. */
+  seq: Array<string | ExportSlot>;
   fps: number;
   size: ExportSize;
   /** Center crop in source pixels before scaling to `size`. */
@@ -41,6 +42,7 @@ export async function exportGif(o: GifExportOptions): Promise<Blob> {
     if (o.signal?.aborted) throw new ExportCancelled();
     let bmp = await decode(step.id, o.size, o.crop);
     if (o.chroma) bmp = await keyBitmap(bmp, o.chroma);
+    bmp = await filterBitmap(bmp, step.filter);
     ctx.drawImage(bmp, 0, 0, width, height);
     bmp.close();
     if (o.watermark) drawWatermark(ctx, width, height);

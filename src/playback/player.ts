@@ -53,17 +53,19 @@ export function play(o: PlayOptions): () => void {
       o.cache.trim(keep);
       keep.forEach((id) => void o.cache.get(id));
       const frame = o.seq[i];
-      const ready = o.cache.peek(frame.id);
+      const ready = o.cache.peek(frame.id, frame.filter);
       if (ready) draw(ready);
-      else void o.cache.get(frame.id).then((bmp) => { if (bmp && !stopped && last === i) draw(bmp); });
+      else void o.cache.get(frame.id, frame.filter).then((bmp) => { if (bmp && !stopped && last === i) draw(bmp); });
       o.onFrame?.(frame, i);
     }
     raf = requestAnimationFrame(tick);
   };
 
   // Decode the opening frames before the clock starts.
-  const opening = lookahead(o.seq, 0, Math.min(AHEAD, 12), o.loop);
-  void Promise.all([...[...opening].map((id) => o.cache.get(id)), o.ready]).then(() => {
+  void Promise.all([
+    ...o.seq.slice(0, Math.min(AHEAD, 12)).map((f) => o.cache.get(f.id, f.filter)),
+    o.ready,
+  ]).then(() => {
     if (stopped) return;
     start = performance.now();
     o.onStart?.();

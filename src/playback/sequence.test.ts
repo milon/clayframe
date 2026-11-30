@@ -15,11 +15,18 @@ describe('sequence', () => {
 
 describe('lookahead', () => {
   const seq = sequence(frames);
-  it('takes the next frames', () => {
+  it('takes the next frames as cache keys', () => {
     expect([...lookahead(seq, 0, 3, false)]).toEqual(['a', 'b']);
   });
   it('wraps when looping', () => {
     expect([...lookahead(seq, 5, 3, true)].sort()).toEqual(['a', 'c']);
     expect([...lookahead(seq, 5, 3, false)]).toEqual(['c']);
+  });
+  it('keeps filtered shots distinct from the same id', () => {
+    const mixed = sequence([
+      { id: 'a', hold: 1, filter: 'mono' },
+      { id: 'a', hold: 1 },
+    ]);
+    expect([...lookahead(mixed, 0, 2, false)].sort()).toEqual(['a', 'a:mono']);
   });
 });

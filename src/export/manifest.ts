@@ -1,8 +1,16 @@
 import type { AspectPreset } from '../model/aspect';
 import { cropRect, type CropRect } from '../model/aspect';
 import { audioZipPath } from '../model/audio';
-import { expand } from '../model/timeline';
+import { normalizeFilter, type FrameFilter } from '../model/filter';
+import { expandSlots } from '../model/timeline';
 import type { Project } from '../model/types';
+
+export interface ManifestFrame {
+  file: string;
+  hold: number;
+  /** Look applied at preview/export; omitted means none. Stored JPEGs stay unfiltered. */
+  filter?: FrameFilter;
+}
 
 export interface Manifest {
   app: 'clayframe';
@@ -21,7 +29,7 @@ export interface Manifest {
   holdsExpanded: boolean;
   /** Frames were written cropped to the aspect; width/height are the cropped size. */
   framesCropped: boolean;
-  frames: { file: string; hold: number }[];
+  frames: ManifestFrame[];
   /** The film's audio bed, written under `audio/`; null or absent when it has none. */
   audio?: { file: string; offsetMs: number; volume: number } | null;
 }
@@ -46,32 +54,38 @@ export function framesCrop(p: Project): CropRect | null {
   return crop.width === p.width && crop.height === p.height ? null : crop;
 }
 
+function manifestFrame(file: string, hold: number, filter?: FrameFilter): ManifestFrame {
+  const look = normalizeFilter(filter);
+  return look === 'none' ? { file, hold } : { file, hold, filter: look };
+}
+
 export function planZip(p: Project, expandHolds: boolean, cropped = false, audioMime = ''): ZipPlan {
   const audioPath = p.audioId ? audioZipPath(p.audioName, audioMime) : null;
   const crop = cropped ? framesCrop(p) : null;
-  const ids = expandHolds ? expand(p.frames) : p.frames.map((f) => f.id);
-  const digits = Math.max(4, String(ids.length).length);
+  const digits = Math.max(4, String(expandHolds ? expandSlots(p.frames).length : p.frames.length).length);
   const name = (n: number) => `frames/frame_${String(n).padStart(digits, '0')}.jpg`;
 
   const files: ZipPlan['files'] = [];
   const pathFor = new Map<string, string>();
   const frames: Manifest['frames'] = [];
 
-  ids.forEach((id, i) => {
-    if (expandHolds) {
+  if (expandHolds) {
+    expandSlots(p.frames).forEach((slot, i) => {
       const path = name(i + 1);
-      files.push({ id, path });
-      frames.push({ file: path, hold: 1 });
-      return;
-    }
-    let path = pathFor.get(id);
-    if (!path) {
-      path = name(files.length + 1);
-      pathFor.set(id, path);
-      files.push({ id, path });
-    }
-    frames.push({ file: path, hold: p.frames[i].hold });
-  });
+      files.push({ id: slot.id, path });
+      frames.push(manifestFrame(path, 1, slot.filter));
+    });
+  } else {
+    p.frames.forEach((f) => {
+      let path = pathFor.get(f.id);
+      if (!path) {
+        path = name(files.length + 1);
+        pathFor.set(f.id, path);
+        files.push({ id: f.id, path });
+      }
+      frames.push(manifestFrame(path, f.hold, f.filter));
+    });
+  }
 
   return {
     manifest: {

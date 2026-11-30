@@ -9,7 +9,7 @@ import { exportWebm, recorderMimeType } from '../export/webm';
 import { exportWebp, webpEncodeSupported } from '../export/webp';
 import { exportZip } from '../export/zip';
 import { exportFolder, folderExportSupported, pickFolder } from '../export/folder';
-import { expand } from '../model/timeline';
+import { expandSlots } from '../model/timeline';
 import { settings } from './settings';
 import { createStore } from './store';
 import { stopPlayback } from './playback';
@@ -110,7 +110,7 @@ export async function runExport(): Promise<void> {
       const size = exportSize(project.width, project.height, preset, project.aspect, project.cropX, project.cropY);
       const crop = exportCrop(project.width, project.height, project.aspect, project.cropX, project.cropY);
       const opts = {
-        seq: expand(project.frames), fps: project.fps, size, crop, watermark: settings.get().watermark, chroma: chromaKey(), onProgress, signal,
+        seq: expandSlots(project.frames), fps: project.fps, size, crop, watermark: settings.get().watermark, chroma: chromaKey(), onProgress, signal,
       };
       const blob = format === 'gif' ? await exportGif(opts) : await exportWebp(opts);
       const file = toFile(blob, exportFilename(project.name, format));
@@ -127,7 +127,7 @@ export async function runExport(): Promise<void> {
       const bed = format === 'mp4' && project.audioId ? await getAudio(project.audioId) : undefined;
       const audio = bed ? { blob: bed.blob, offsetMs: project.audioOffsetMs, volume: project.audioVolume } : undefined;
       const opts = {
-        seq: expand(project.frames), fps: project.fps, size, crop, watermark: settings.get().watermark, chroma: chromaKey(), audio,
+        seq: expandSlots(project.frames), fps: project.fps, size, crop, watermark: settings.get().watermark, chroma: chromaKey(), audio,
         onWarning: (message: string) => { warning = message; },
         onProgress, signal,
       };

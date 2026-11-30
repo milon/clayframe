@@ -1,16 +1,20 @@
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import type { CropRect } from '../model/aspect';
 import type { ChromaKey } from '../model/chroma';
+import { normalizeFilter, type FrameFilter } from '../model/filter';
 import { getImage } from '../storage/db';
 import { prepareAudio, type AudioExportInput, type EncodedAudio } from './audio';
 import { keyBitmap } from './chroma';
 import { ExportCancelled } from './download';
+import { filterBitmap } from './filter';
 import { drawWatermark, loadWatermark } from './watermark';
 import type { ExportSize } from './size';
 
+export type ExportSlot = { id: string; filter?: FrameFilter };
+
 export interface VideoExportOptions {
-  /** Frame ids with holds expanded. */
-  seq: string[];
+  /** Frame ids (or id+filter slots) with holds expanded. */
+  seq: Array<string | ExportSlot>;
   fps: number;
   size: ExportSize;
   /** Center crop in source pixels before scaling to `size`. */
@@ -78,19 +82,22 @@ export async function exportMp4(o: VideoExportOptions): Promise<Blob> {
   const frameUs = 1_000_000 / o.fps;
   const keyEvery = Math.max(1, Math.round(o.fps * 2));
   let bmp: ImageBitmap | null = null;
-  let bmpId = '';
+  let bmpKey = '';
   const mark = o.watermark ? await markCanvas(o.size) : null;
 
   try {
     for (let i = 0; i < o.seq.length; i++) {
       if (o.signal?.aborted) throw new ExportCancelled();
       if (failure) throw failure;
-      if (!bmp || o.seq[i] !== bmpId) {
+      const slot = exportSlot(o.seq[i]);
+      const key = `${slot.id}:${slot.filter}`;
+      if (!bmp || key !== bmpKey) {
         bmp?.close();
-        bmp = await decode(o.seq[i], o.size, o.crop);
+        bmp = await decode(slot.id, o.size, o.crop);
         if (o.chroma) bmp = await keyBitmap(bmp, o.chroma);
+        bmp = await filterBitmap(bmp, slot.filter);
         if (mark) bmp = await withWatermark(bmp, mark);
-        bmpId = o.seq[i];
+        bmpKey = key;
       }
       const frame = new VideoFrame(bmp as ImageBitmap, { timestamp: Math.round(i * frameUs), duration: Math.round(frameUs) });
       encoder.encode(frame, { keyFrame: i % keyEvery === 0 });
@@ -132,4 +139,10 @@ export async function decode(id: string, size: ExportSize, crop?: CropRect): Pro
     return createImageBitmap(blob, crop.x, crop.y, crop.width, crop.height, opts);
   }
   return createImageBitmap(blob, opts);
+}
+
+export function exportSlot(s: string | ExportSlot): { id: string; filter: FrameFilter } {
+  return typeof s === 'string'
+    ? { id: s, filter: 'none' }
+    : { id: s.id, filter: normalizeFilter(s.filter) };
 }

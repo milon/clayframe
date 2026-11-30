@@ -29,6 +29,24 @@ describe('planZip', () => {
     ]);
   });
 
+  it('carries per-frame looks without rewriting JPEG paths', () => {
+    const filtered = {
+      ...project,
+      frames: [
+        { id: 'a', hold: 2, filter: 'mono' as const },
+        { id: 'b', hold: 1 },
+        { id: 'a', hold: 1, filter: 'warm' as const },
+      ],
+    };
+    const plan = planZip(filtered, false);
+    expect(plan.files.map((f) => f.id)).toEqual(['a', 'b']);
+    expect(plan.manifest.frames).toEqual([
+      { file: 'frames/frame_0001.jpg', hold: 2, filter: 'mono' },
+      { file: 'frames/frame_0002.jpg', hold: 1 },
+      { file: 'frames/frame_0001.jpg', hold: 1, filter: 'warm' },
+    ]);
+  });
+
   it('widens numbering for long films', () => {
     const long = { ...project, frames: Array.from({ length: 12000 }, (_, i) => ({ id: `f${i}`, hold: 1 })) };
     expect(planZip(long, true).files[0].path).toBe('frames/frame_00001.jpg');

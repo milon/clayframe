@@ -1,5 +1,6 @@
+import type { FrameFilter } from '../model/filter';
 import {
-  duplicateAt, move, removeAt, removeIndices, reverseRange, setHold, setHoldMany,
+  duplicateAt, move, removeAt, removeIndices, reverseRange, setFilterMany, setHold, setHoldMany,
 } from '../model/timeline';
 import { editFrames, select, selectedIndices, studio } from './studio';
 import { announce } from './ui';
@@ -62,6 +63,16 @@ export function changeHold(delta: number, index?: number): Promise<void> {
     }
     const hold = Math.max(1, Math.min(8, frames[picked[0]].hold + delta));
     return { frames: setHoldMany(frames, picked, hold), selected };
+  });
+}
+
+/** Apply a look to every selected frame (or the primary frame alone). */
+export function setSelectedFilter(filter: FrameFilter): Promise<void> {
+  return editFrames((frames, selected, selection) => {
+    const picked = selection.length > 0 ? selection : selected >= 0 ? [selected] : [];
+    if (picked.length === 0) return null;
+    const next = setFilterMany(frames, picked, filter);
+    return next === frames ? null : { frames: next, selected };
   });
 }
 

@@ -1,7 +1,9 @@
+import { filterCacheKey, normalizeFilter, type FrameFilter } from '../model/filter';
 import type { FrameRef } from '../model/types';
 
 export interface SeqFrame {
   id: string;
+  filter: FrameFilter;
   /** Position in the timeline, for highlighting. */
   index: number;
 }
@@ -10,19 +12,20 @@ export interface SeqFrame {
 export function sequence(frames: FrameRef[], from = 0, to = frames.length): SeqFrame[] {
   const out: SeqFrame[] = [];
   for (let i = Math.max(0, from); i < Math.min(frames.length, to); i++) {
-    for (let h = 0; h < frames[i].hold; h++) out.push({ id: frames[i].id, index: i });
+    const filter = normalizeFilter(frames[i].filter);
+    for (let h = 0; h < frames[i].hold; h++) out.push({ id: frames[i].id, filter, index: i });
   }
   return out;
 }
 
-/** Ids to have decoded when showing `seq[i]`: the next `ahead`, wrapping when looping. */
+/** Cache keys to have decoded when showing `seq[i]`: the next `ahead`, wrapping when looping. */
 export function lookahead(seq: SeqFrame[], i: number, ahead: number, loop: boolean): Set<string> {
   const keep = new Set<string>();
   const n = Math.min(ahead, seq.length);
   for (let k = 0; k < n; k++) {
     const j = i + k;
-    if (j < seq.length) keep.add(seq[j].id);
-    else if (loop) keep.add(seq[j % seq.length].id);
+    const frame = j < seq.length ? seq[j] : loop ? seq[j % seq.length] : undefined;
+    if (frame) keep.add(filterCacheKey(frame.id, frame.filter));
   }
   return keep;
 }

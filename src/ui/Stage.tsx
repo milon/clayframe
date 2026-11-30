@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { cropRect, cropSlack, normalizeCropAnchor } from '../model/aspect';
+import { filterCss, normalizeFilter } from '../model/filter';
 import { camera } from '../state/camera';
 import { useImageUrls } from '../state/images';
 import { playback, setPlaybackCanvas } from '../state/playback';
@@ -46,7 +47,10 @@ export function Stage() {
 
   const live = !!stream && !reviewing && !playing;
   const key = chromaKey(v);
-  const stillId = !live && !playing ? project.frames[Math.max(0, selected)]?.id : undefined;
+  const stillFrame = !live && !playing ? project.frames[Math.max(0, selected)] : undefined;
+  const stillId = stillFrame?.id;
+  const stillFilter = normalizeFilter(stillFrame?.filter);
+  const stillStyle = stillFilter !== 'none' ? { filter: filterCss(stillFilter) } : undefined;
   const [still] = useImageUrls(stillId ? [stillId] : [], 'image');
 
   const onionIds = v.onion && live ? previous.slice(-v.onionCount) : [];
@@ -87,9 +91,11 @@ export function Stage() {
       >
         <video ref={videoRef} autoPlay muted playsInline hidden={!live} class={`live-video${key ? ' keyed-source' : ''}`} />
         {key && live && <KeyedVideo video={videoRef} chroma={key} class="live-video" />}
-        {stillId && still && !key && <img class="still" src={still} alt={`Frame ${Math.max(0, selected) + 1}`} />}
+        {stillId && still && !key && (
+          <img class="still" src={still} alt={`Frame ${Math.max(0, selected) + 1}`} style={stillStyle} />
+        )}
         {stillId && still && key && (
-          <KeyedImage class="still" src={still} chroma={key} alt={`Frame ${Math.max(0, selected) + 1}`} />
+          <KeyedImage class="still" src={still} chroma={key} alt={`Frame ${Math.max(0, selected) + 1}`} style={stillStyle} />
         )}
         {!stream && project.frames.length === 0 && (
           <div class="stage-empty">Start the camera to shoot, or add a folder of images.</div>

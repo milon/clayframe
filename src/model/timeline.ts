@@ -1,3 +1,4 @@
+import { normalizeFilter, type FrameFilter } from './filter';
 import type { FrameRef } from './types';
 
 export const MAX_HOLD = 8;
@@ -71,6 +72,28 @@ export function reverseRange(frames: FrameRef[], from: number, to: number): Fram
 /** One entry per output frame, with holds expanded. */
 export function expand(frames: FrameRef[]): string[] {
   return frames.flatMap((f) => Array<string>(f.hold).fill(f.id));
+}
+
+/** Expanded shots with the filter each output frame should use. */
+export function expandSlots(frames: FrameRef[]): { id: string; filter: FrameFilter }[] {
+  return frames.flatMap((f) => {
+    const filter = normalizeFilter(f.filter);
+    return Array.from({ length: f.hold }, () => ({ id: f.id, filter }));
+  });
+}
+
+export function setFilterMany(frames: FrameRef[], indices: Iterable<number>, filter: FrameFilter): FrameRef[] {
+  const set = new Set(indices);
+  const next = normalizeFilter(filter);
+  return frames.map((f, i) => {
+    if (!set.has(i)) return f;
+    if (next === 'none') {
+      if (!f.filter || f.filter === 'none') return f;
+      const { filter: _drop, ...rest } = f;
+      return rest;
+    }
+    return { ...f, filter: next };
+  });
 }
 
 export function frameCount(frames: FrameRef[]): number {

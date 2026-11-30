@@ -1,8 +1,9 @@
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPObjectStore, type StoreNames } from 'idb';
 import { DEFAULT_ASPECT, DEFAULT_CROP_ANCHOR, normalizeAspect, normalizeCropAnchor, type AspectPreset } from '../model/aspect';
+import { normalizeFilter } from '../model/filter';
 import { normalizeTags } from '../model/tags';
 import { NO_AUDIO, withAudioDefaults } from '../model/audio';
-import type { AudioRecord, FrameRecord, Project, ThumbRecord } from '../model/types';
+import type { AudioRecord, FrameRecord, FrameRef, Project, ThumbRecord } from '../model/types';
 
 interface ClayDB extends DBSchema {
   projects: { key: string; value: Project };
@@ -61,17 +62,26 @@ export async function createProject(name: string, fps = 12, aspect: AspectPreset
   return p;
 }
 
-/** Fill in `aspect`, crop anchors, `coverFrameId`, `notes`, `tags` and the audio fields for films saved before they existed. */
+/** Fill in `aspect`, crop anchors, frame filters, `coverFrameId`, `notes`, `tags` and the audio fields for films saved before they existed. */
 export function withAspect(p: Project): Project {
   return {
     ...withAudioDefaults(p),
     aspect: normalizeAspect(p.aspect),
     cropX: normalizeCropAnchor(p.cropX),
     cropY: normalizeCropAnchor(p.cropY),
+    frames: Array.isArray(p.frames) ? p.frames.map(normalizeFrameRef) : [],
     coverFrameId: typeof p.coverFrameId === 'string' && p.coverFrameId ? p.coverFrameId : null,
     notes: typeof p.notes === 'string' ? p.notes : '',
     tags: normalizeTags(p.tags),
   };
+}
+
+function normalizeFrameRef(f: FrameRef): FrameRef {
+  const filter = normalizeFilter(f.filter);
+  const hold = Number.isFinite(f.hold) ? Math.max(1, Math.round(f.hold)) : 1;
+  return filter === 'none'
+    ? { id: f.id, hold }
+    : { id: f.id, hold, filter };
 }
 
 export async function saveProject(p: Project): Promise<Project> {

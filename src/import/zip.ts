@@ -1,7 +1,8 @@
 import { strFromU8, unzip } from 'fflate';
-import type { Manifest } from '../export/manifest';
+import type { Manifest, ManifestFrame } from '../export/manifest';
 import { audioMimeFor, normalizeOffsetMs, normalizeVolume } from '../model/audio';
 import { normalizeAspect, normalizeCropAnchor } from '../model/aspect';
+import { normalizeFilter, type FrameFilter } from '../model/filter';
 import { normalizeTags } from '../model/tags';
 import { MAX_HOLD } from '../model/timeline';
 
@@ -55,11 +56,17 @@ export function parseManifest(json: string): Manifest | null {
   const o = m as Record<string, unknown>;
   if (o.app !== 'clayframe' || o.version !== 1 || !Array.isArray(o.frames)) return null;
   const frames = o.frames.flatMap((f) => {
-    const file = (f as { file?: unknown })?.file;
-    const hold = Number((f as { hold?: unknown })?.hold);
-    return typeof file === 'string'
-      ? [{ file, hold: Number.isFinite(hold) ? Math.max(1, Math.min(MAX_HOLD, Math.round(hold))) : 1 }]
-      : [];
+    const row = f as { file?: unknown; hold?: unknown; filter?: unknown };
+    const file = row?.file;
+    const hold = Number(row?.hold);
+    if (typeof file !== 'string') return [];
+    const entry: ManifestFrame = {
+      file,
+      hold: Number.isFinite(hold) ? Math.max(1, Math.min(MAX_HOLD, Math.round(hold))) : 1,
+    };
+    const filter = normalizeFilter(row.filter);
+    if (filter !== 'none') entry.filter = filter;
+    return [entry];
   });
   const fps = Number(o.fps);
   const dim = (v: unknown) => (typeof v === 'number' && v > 0 ? Math.round(v) : null);
@@ -93,10 +100,12 @@ function parseAudio(a: unknown): Manifest['audio'] {
  * The files to store, each once in order of first use, and the timeline as
  * indexes into that list. Frames whose file is missing are dropped.
  */
-export function planImport(manifest: Manifest, available: Set<string>): { files: string[]; timeline: { file: number; hold: number }[] } {
+export type ImportTimelineEntry = { file: number; hold: number; filter?: FrameFilter };
+
+export function planImport(manifest: Manifest, available: Set<string>): { files: string[]; timeline: ImportTimelineEntry[] } {
   const files: string[] = [];
   const index = new Map<string, number>();
-  const timeline: { file: number; hold: number }[] = [];
+  const timeline: ImportTimelineEntry[] = [];
   for (const f of manifest.frames) {
     if (!available.has(f.file)) continue;
     let i = index.get(f.file);
@@ -104,7 +113,8 @@ export function planImport(manifest: Manifest, available: Set<string>): { files:
       i = files.push(f.file) - 1;
       index.set(f.file, i);
     }
-    timeline.push({ file: i, hold: f.hold });
+    const filter = normalizeFilter(f.filter);
+    timeline.push(filter === 'none' ? { file: i, hold: f.hold } : { file: i, hold: f.hold, filter });
   }
   return { files, timeline };
 }

@@ -4,13 +4,18 @@ import { GIF_WARN_FRAMES, gifSteps, gifTooLong, gifWarning } from './gifplan';
 describe('gifSteps', () => {
   it('merges holds into one step with the combined delay', () => {
     expect(gifSteps(['a', 'a', 'b'], 10)).toEqual([
-      { id: 'a', frames: 2, delayCs: 20 },
-      { id: 'b', frames: 1, delayCs: 10 },
+      { id: 'a', filter: 'none', frames: 2, delayCs: 20 },
+      { id: 'b', filter: 'none', frames: 1, delayCs: 10 },
     ]);
   });
 
   it('does not merge a shot that returns later', () => {
     expect(gifSteps(['a', 'b', 'a'], 10).map((s) => s.id)).toEqual(['a', 'b', 'a']);
+  });
+
+  it('does not merge the same id under different filters', () => {
+    expect(gifSteps([{ id: 'a', filter: 'mono' }, { id: 'a', filter: 'none' }], 10).map((s) => s.filter))
+      .toEqual(['mono', 'none']);
   });
 
   it('keeps total time from drifting at fps that do not divide 100', () => {

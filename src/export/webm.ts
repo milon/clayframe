@@ -1,7 +1,9 @@
+import { filterCacheKey } from '../model/filter';
 import { drawContain } from '../playback/player';
 import { keyBitmap } from './chroma';
 import { ExportCancelled } from './download';
-import { decode, type VideoExportOptions } from './mp4';
+import { filterBitmap } from './filter';
+import { decode, exportSlot, type VideoExportOptions } from './mp4';
 import { drawWatermark, loadWatermark } from './watermark';
 
 const MIME_TYPES = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
@@ -31,40 +33,44 @@ export async function exportWebm(o: VideoExportOptions): Promise<Blob> {
   const stopped = new Promise<void>((resolve) => { rec.onstop = () => resolve(); });
 
   if (o.watermark) await loadWatermark();
-  const load = async (id: string) => {
-    const bmp = await decode(id, o.size, o.crop);
-    return o.chroma ? keyBitmap(bmp, o.chroma) : bmp;
+  const load = async (id: string, filter: ReturnType<typeof exportSlot>['filter']) => {
+    let bmp = await decode(id, o.size, o.crop);
+    if (o.chroma) bmp = await keyBitmap(bmp, o.chroma);
+    return filterBitmap(bmp, filter);
   };
 
   // Decode ahead so drawing each frame is instant when its time comes.
-  const unique = [...new Set(o.seq)];
+  const slots = o.seq.map(exportSlot);
+  const unique = [...new Map(slots.map((s) => [filterCacheKey(s.id, s.filter), s])).values()];
   const bitmaps = new Map<string, ImageBitmap>();
   try {
-    for (const id of unique) {
+    for (const slot of unique) {
       if (o.signal?.aborted) throw new ExportCancelled();
-      bitmaps.set(id, await load(id));
+      bitmaps.set(filterCacheKey(slot.id, slot.filter), await load(slot.id, slot.filter));
       if (bitmaps.size >= 64) break;
     }
 
     rec.start();
     const frameMs = 1000 / o.fps;
     const t0 = performance.now();
-    for (let i = 0; i < o.seq.length; i++) {
+    for (let i = 0; i < slots.length; i++) {
       if (o.signal?.aborted) throw new ExportCancelled();
-      const id = o.seq[i];
-      let bmp = bitmaps.get(id);
+      const slot = slots[i];
+      const key = filterCacheKey(slot.id, slot.filter);
+      let bmp = bitmaps.get(key);
       if (!bmp) {
-        bmp = await load(id);
-        bitmaps.set(id, bmp);
+        bmp = await load(slot.id, slot.filter);
+        bitmaps.set(key, bmp);
       }
       drawContain(ctx, bmp, canvas.width, canvas.height);
       if (o.watermark) drawWatermark(ctx, canvas.width, canvas.height);
       track.requestFrame();
-      o.onProgress(i + 1, o.seq.length);
+      o.onProgress(i + 1, slots.length);
       // Release frames that won't be shown again.
-      if (!o.seq.slice(i + 1).includes(id)) {
-        bitmaps.get(id)?.close();
-        bitmaps.delete(id);
+      const stillNeeded = slots.slice(i + 1).some((s) => filterCacheKey(s.id, s.filter) === key);
+      if (!stillNeeded) {
+        bitmaps.get(key)?.close();
+        bitmaps.delete(key);
       }
       const wait = t0 + (i + 1) * frameMs - performance.now();
       if (wait > 0) await new Promise((r) => setTimeout(r, wait));
