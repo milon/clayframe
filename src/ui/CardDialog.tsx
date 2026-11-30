@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { drawCard } from '../capture/card';
 import { CARD_DEFAULT_SIZE, CARD_MAX_FRAMES, CARD_MIN_FRAMES, CARD_PLACEMENTS, clampCardFrames, type CardPlacement } from '../model/card';
-import { addCard, card, closeCard } from '../state/card';
+import { addCard, card, cardReady, closeCard, setCardPhoto } from '../state/card';
 import { useStore } from '../state/store';
 import { studio } from '../state/studio';
 
@@ -13,6 +13,8 @@ export function CardDialog() {
   const ref = useRef<HTMLDialogElement>(null);
   const preview = useRef<HTMLCanvasElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [photoBmp, setPhotoBmp] = useState<ImageBitmap | null>(null);
 
   const width = project?.width ?? CARD_DEFAULT_SIZE.width;
   const height = project?.height ?? CARD_DEFAULT_SIZE.height;
@@ -29,14 +31,46 @@ export function CardDialog() {
   }, [c.open]);
 
   useEffect(() => {
+    let live = true;
+    if (!c.photo) {
+      setPhotoBmp((prev) => {
+        prev?.close();
+        return null;
+      });
+      return;
+    }
+    void createImageBitmap(c.photo).then((bmp) => {
+      if (!live) {
+        bmp.close();
+        return;
+      }
+      setPhotoBmp((prev) => {
+        prev?.close();
+        return bmp;
+      });
+    }).catch(() => {
+      if (live) setPhotoBmp(null);
+    });
+    return () => { live = false; };
+  }, [c.photo]);
+
+  useEffect(() => {
     const canvas = preview.current;
     if (!c.open || !canvas) return;
     canvas.width = PREVIEW_W;
     canvas.height = Math.max(1, Math.round((PREVIEW_W * height) / width));
-    drawCard(canvas.getContext('2d')!, canvas.width, canvas.height, c, aspect);
-  }, [c.open, c.text, c.fg, c.bg, width, height, aspect]);
+    drawCard(canvas.getContext('2d')!, canvas.width, canvas.height, {
+      text: c.text,
+      fg: c.fg,
+      bg: c.bg,
+      photo: photoBmp,
+      photoWidth: photoBmp?.width,
+      photoHeight: photoBmp?.height,
+    }, aspect);
+  }, [c.open, c.text, c.fg, c.bg, photoBmp, width, height, aspect]);
 
   const seconds = project ? clampCardFrames(c.frames) / project.fps : 0;
+  const ready = cardReady(c) && !!project;
 
   return (
     <dialog
@@ -56,6 +90,31 @@ export function CardDialog() {
     >
       <h2 id="card-title">Title card</h2>
       <canvas ref={preview} class="card-preview" aria-label="Title card preview" />
+      <div class="field">
+        <span>Photo</span>
+        {c.photoName ? (
+          <div class="row card-photo">
+            <p class="audio-name" title={c.photoName}>{c.photoName}</p>
+            <button type="button" disabled={c.busy} onClick={() => void setCardPhoto(null)}>Remove</button>
+          </div>
+        ) : (
+          <button type="button" disabled={c.busy} onClick={() => fileRef.current?.click()}>
+            Choose photo…
+          </button>
+        )}
+        <input
+          ref={fileRef}
+          type="file"
+          hidden
+          accept="image/*"
+          onChange={(e) => {
+            const file = (e.currentTarget as HTMLInputElement).files?.[0] ?? null;
+            (e.currentTarget as HTMLInputElement).value = '';
+            void setCardPhoto(file);
+          }}
+        />
+        <p class="muted">Optional. The photo fills the frame (letterboxed). Add text on top if you want.</p>
+      </div>
       <label class="field">
         <span>Text</span>
         <textarea
@@ -64,7 +123,7 @@ export function CardDialog() {
           rows={3}
           value={c.text}
           disabled={c.busy}
-          placeholder="Title, credits, The End…"
+          placeholder={c.photo ? 'Optional caption…' : 'Title, credits, The End…'}
           onInput={(e) => card.set({ text: (e.currentTarget as HTMLTextAreaElement).value })}
         />
       </label>
@@ -93,7 +152,7 @@ export function CardDialog() {
           <input type="color" value={c.fg} disabled={c.busy} onInput={(e) => card.set({ fg: (e.currentTarget as HTMLInputElement).value })} />
         </label>
         <label class="check">
-          Background
+          {c.photo ? 'Letterbox' : 'Background'}
           <input type="color" value={c.bg} disabled={c.busy} onInput={(e) => card.set({ bg: (e.currentTarget as HTMLInputElement).value })} />
         </label>
       </div>
@@ -110,7 +169,7 @@ export function CardDialog() {
       {c.error && <p class="notice error" role="alert">{c.error}</p>}
       <div class="row dialog-actions">
         <button type="button" disabled={c.busy} onClick={closeCard}>Cancel</button>
-        <button type="button" class="primary" disabled={c.busy || !c.text.trim() || !project} onClick={() => void addCard()}>
+        <button type="button" class="primary" disabled={c.busy || !ready} onClick={() => void addCard()}>
           {c.busy ? 'Adding…' : 'Add card'}
         </button>
       </div>

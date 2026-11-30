@@ -14,7 +14,7 @@ Films stay in the browser. Nothing is uploaded, and a finished film can be expor
 - Capture from the shutter or the keyboard, or on a timer for timelapse
 - Import a folder of images, in numeric order, or drop files on the window
 - Timeline editing: delete, duplicate, hold a frame, drag to reorder, undo and redo
-- Title and end cards: type text, pick colors and a length in frames, and insert the card at the start, end or after the selection (Film panel or the **T** button on the timeline)
+- Title and end cards: type text and/or upload a photo, pick colors and a length in frames, and insert the card at the start, end or after the selection (Film panel or the **T** button on the timeline)
 - Chroma key in the View panel: pick a color and tolerance to make it transparent in the live view, stills, playback and MP4/WebM export (keyed areas export black); captured frames and zip/folder exports are never changed
 - Playback at the film's frame rate, including the last few frames and looping
 - One audio bed per film (Film panel: add or remove a file, volume slider) that plays in sync with playback and is muxed into MP4 where the browser can encode AAC; otherwise the MP4 is video-only and the export dialog says so. WebM does not carry audio yet. Zip and folder exports include the audio file and restore it on import

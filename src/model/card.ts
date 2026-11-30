@@ -27,6 +27,19 @@ export function isHexColor(v: unknown): v is string {
   return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 }
 
+/** Where a `srcW`×`srcH` image sits when letterboxed into `dstW`×`dstH`. */
+export function fitContain(
+  srcW: number,
+  srcH: number,
+  dstW: number,
+  dstH: number,
+): { x: number; y: number; width: number; height: number } {
+  const scale = Math.min(dstW / Math.max(1, srcW), dstH / Math.max(1, srcH));
+  const width = srcW * scale;
+  const height = srcH * scale;
+  return { x: (dstW - width) / 2, y: (dstH - height) / 2, width, height };
+}
+
 /** Greedy word wrap. Blank lines are kept; a word wider than `maxWidth` gets a line to itself. */
 export function wrapText(measure: (text: string) => number, text: string, maxWidth: number): string[] {
   const lines: string[] = [];

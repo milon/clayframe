@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardIndex, clampCardFrames, isHexColor, layoutCard, wrapText } from './card';
+import { cardIndex, clampCardFrames, fitContain, isHexColor, layoutCard, wrapText } from './card';
 
 const mono = (t: string, size = 10) => t.length * size * 0.5;
 
@@ -37,5 +37,10 @@ describe('title card helpers', () => {
     expect(long.fontSize).toBeLessThan(short.fontSize);
     expect(long.lines.length * long.lineHeight).toBeLessThanOrEqual(200);
     expect(long.lines.every((l) => mono(l, long.fontSize) <= 400)).toBe(true);
+  });
+
+  it('letterboxes a photo into the frame', () => {
+    expect(fitContain(200, 100, 400, 400)).toEqual({ x: 0, y: 100, width: 400, height: 200 });
+    expect(fitContain(100, 200, 400, 400)).toEqual({ x: 100, y: 0, width: 200, height: 400 });
   });
 });
