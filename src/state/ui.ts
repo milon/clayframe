@@ -1,6 +1,15 @@
 import { createStore } from './store';
 
-export const ui = createStore({ help: false, settings: false, about: false, announcement: '' });
+export type MobilePanel = 'film' | 'camera' | 'interval' | 'view';
+
+export const ui = createStore({
+  help: false,
+  settings: false,
+  about: false,
+  announcement: '',
+  /** Phone studio: which sidebar sheet is open (`null` = closed). */
+  mobilePanel: null as MobilePanel | null,
+});
 
 export function toggleHelp(open = !ui.get().help): void {
   ui.set({ help: open });
@@ -12,6 +21,10 @@ export function toggleSettings(open = !ui.get().settings): void {
 
 export function toggleAbout(open = !ui.get().about): void {
   ui.set({ about: open });
+}
+
+export function setMobilePanel(panel: MobilePanel | null): void {
+  ui.set({ mobilePanel: panel });
 }
 
 let clear: ReturnType<typeof setTimeout> | undefined;

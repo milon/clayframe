@@ -21,7 +21,7 @@ Films stay in the browser. Nothing is uploaded, and a finished film can be expor
 
 ## Requirements
 
-A current version of Chrome, Edge or Safari. The camera only works on `http://localhost` or an `https://` URL — browsers block it on plain `http://` hosts.
+A current version of Chrome, Edge or Safari on desktop or phone. The camera only works on `http://localhost` or an `https://` URL — browsers block it on plain `http://` hosts. On phones, pick images or a zip to import (folder import is a desktop affordance).
 
 MP4 export uses WebCodecs. WebM is the fallback, and it records in real time. Writing frames straight to a folder uses the File System Access API, which Chromium provides; the zip export works in every supported browser and imports back into Clayframe.
 

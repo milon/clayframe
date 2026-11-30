@@ -10,7 +10,7 @@ import { exporter } from '../state/exporter';
 import { stopInterval, toggleInterval } from '../state/interval';
 import { useStore } from '../state/store';
 import { capture, redo, undo } from '../state/studio';
-import { toggleHelp, ui } from '../state/ui';
+import { setMobilePanel, toggleHelp, ui, type MobilePanel } from '../state/ui';
 import { stepOnionCount, toggleView } from '../state/view';
 import { CameraPanel } from './CameraPanel';
 import { DropTarget } from './ImportControls';
@@ -23,6 +23,13 @@ import { Stage } from './Stage';
 import { Timeline } from './Timeline';
 import { useWakeLock } from './useWakeLock';
 import { ViewPanel } from './ViewPanel';
+
+const MOBILE_TABS: { id: MobilePanel; label: string }[] = [
+  { id: 'film', label: 'Film' },
+  { id: 'camera', label: 'Camera' },
+  { id: 'interval', label: 'Interval' },
+  { id: 'view', label: 'View' },
+];
 
 export function Studio() {
   useWakeLock();
@@ -72,9 +79,10 @@ export function Studio() {
     { key: 'g', label: 'Grid on/off', group: 'View', run: () => toggleView('grid') },
     { key: '?', label: 'Show these shortcuts', group: 'Help', run: () => toggleHelp() },
   ], []);
-  const helpOpen = useStore(ui, (s) => s.help || s.settings);
+  const helpOpen = useStore(ui, (s) => s.help || s.settings || s.about);
   const exportOpen = useStore(exporter, (s) => s.open);
-  useShortcuts(shortcuts, !helpOpen && !exportOpen);
+  const mobilePanel = useStore(ui, (s) => s.mobilePanel);
+  useShortcuts(shortcuts, !helpOpen && !exportOpen && !mobilePanel);
 
   return (
     <div class="studio">
@@ -83,12 +91,40 @@ export function Studio() {
         <ShutterBar />
       </div>
       <DropTarget hint="Drop images to add them after the selected frame" />
-      <aside class="sidebar">
+      <aside class="sidebar desktop-sidebar">
         <ProjectPanel />
         <CameraPanel />
         <IntervalPanel />
         <ViewPanel />
       </aside>
+      <nav class="mobile-tabs" aria-label="Studio panels">
+        {MOBILE_TABS.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            class={mobilePanel === id ? 'active' : ''}
+            aria-pressed={mobilePanel === id}
+            onClick={() => setMobilePanel(mobilePanel === id ? null : id)}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+      {mobilePanel && (
+        <div class="mobile-sheet" role="dialog" aria-label={MOBILE_TABS.find((t) => t.id === mobilePanel)?.label}>
+          <div class="mobile-sheet-backdrop" onClick={() => setMobilePanel(null)} />
+          <div class="mobile-sheet-body">
+            <div class="row mobile-sheet-head">
+              <strong>{MOBILE_TABS.find((t) => t.id === mobilePanel)?.label}</strong>
+              <button type="button" onClick={() => setMobilePanel(null)}>Done</button>
+            </div>
+            {mobilePanel === 'film' && <ProjectPanel />}
+            {mobilePanel === 'camera' && <CameraPanel />}
+            {mobilePanel === 'interval' && <IntervalPanel />}
+            {mobilePanel === 'view' && <ViewPanel />}
+          </div>
+        </div>
+      )}
       <Timeline />
       <KeyHelp shortcuts={shortcuts} />
     </div>

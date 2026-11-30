@@ -3,15 +3,29 @@ export async function listCameras(): Promise<MediaDeviceInfo[]> {
   return devices.filter((d) => d.kind === 'videoinput');
 }
 
+/** Prefer the rear camera on phones when no device was chosen yet. */
+function preferEnvironment(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(max-width: 720px)').matches;
+}
+
 export async function openCamera(deviceId?: string): Promise<MediaStream> {
-  return navigator.mediaDevices.getUserMedia({
-    audio: false,
-    video: {
-      deviceId: deviceId ? { exact: deviceId } : undefined,
-      width: { ideal: 1920 },
-      height: { ideal: 1080 },
-    },
-  });
+  const video: MediaTrackConstraints = {
+    width: { ideal: 1920 },
+    height: { ideal: 1080 },
+  };
+  if (deviceId) video.deviceId = { exact: deviceId };
+  else if (preferEnvironment()) video.facingMode = { ideal: 'environment' };
+
+  try {
+    return await navigator.mediaDevices.getUserMedia({ audio: false, video });
+  } catch (err) {
+    if (!deviceId && video.facingMode) {
+      delete video.facingMode;
+      return navigator.mediaDevices.getUserMedia({ audio: false, video });
+    }
+    throw err;
+  }
 }
 
 export function closeCamera(stream: MediaStream | null): void {

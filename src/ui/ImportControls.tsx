@@ -20,9 +20,15 @@ export function ImportButtons({ folderLabel = 'Import folder…' }: { folderLabe
     if (files.length) void importImages(files);
   };
 
+  // Folder picks are unreliable on phones; prefer multi-image / zip there.
+  const folderOk = typeof window === 'undefined'
+    || (!window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(max-width: 720px)').matches);
+
   return (
     <div class="row">
-      <button type="button" disabled={running} onClick={() => folderRef.current?.click()}>{folderLabel}</button>
+      {folderOk && (
+        <button type="button" disabled={running} onClick={() => folderRef.current?.click()}>{folderLabel}</button>
+      )}
       <button type="button" disabled={running} onClick={() => filesRef.current?.click()}>Images or zip…</button>
       <input ref={folderRef} type="file" multiple hidden onChange={(e) => take(e.currentTarget as HTMLInputElement)} />
       <input ref={filesRef} type="file" multiple accept="image/*,.zip,application/zip" hidden onChange={(e) => take(e.currentTarget as HTMLInputElement)} />
