@@ -70,6 +70,10 @@ export function cycleCaptureRotation(): void {
   view.set((s) => ({ captureRotation: order[(order.indexOf(s.captureRotation) + 1) % order.length] }));
 }
 
+export function setCaptureRotation(rotation: CaptureRotation): void {
+  view.set({ captureRotation: rotation });
+}
+
 export function stepOnionCount(delta: number): void {
   view.set((s) => ({ onionCount: Math.max(1, Math.min(MAX_ONION, s.onionCount + delta)) }));
 }

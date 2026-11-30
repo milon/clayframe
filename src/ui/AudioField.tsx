@@ -6,7 +6,7 @@ import { useStore } from '../state/store';
 import { removeAudio, studio, updateProject } from '../state/studio';
 
 /** The film's audio bed: pick a file, set its volume, remove it. */
-export function AudioField() {
+export function AudioField({ bare = false }: { bare?: boolean }) {
   const audioId = useStore(studio, (s) => s.project!.audioId);
   const name = useStore(studio, (s) => s.project!.audioName);
   const volume = useStore(studio, (s) => s.project!.audioVolume);
@@ -37,8 +37,8 @@ export function AudioField() {
   };
 
   return (
-    <div class="field audio-field">
-      <span>Audio</span>
+    <div class={`audio-field${bare ? '' : ' field'}`}>
+      {!bare && <span>Audio</span>}
       {audioId ? (
         <>
           <p class="audio-name" title={name ?? undefined}>

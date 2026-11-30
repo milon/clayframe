@@ -4,31 +4,76 @@ import {
   interval, MAX_INTERVAL, MIN_INTERVAL, setIntervalSeconds, startInterval, stopInterval,
 } from '../state/interval';
 import { useStore } from '../state/store';
+import { PanelSection } from './PanelSection';
+
+const INTERVAL_PRESETS = [1, 2, 5, 10, 30];
 
 export function IntervalPanel() {
   const s = useStore(interval, (x) => x);
   const live = useStore(camera, (c) => c.status === 'on');
+  const [custom, setCustom] = useState(() => !INTERVAL_PRESETS.includes(s.seconds));
+
+  useEffect(() => {
+    if (!INTERVAL_PRESETS.includes(s.seconds)) setCustom(true);
+  }, [s.seconds]);
 
   return (
-    <section class="panel">
-      <h2>Interval</h2>
-      <label class="field">
+    <PanelSection
+      id="interval"
+      title="Interval"
+      defaultOpen={false}
+      summary={s.running ? `Every ${s.seconds}s · ${s.taken} shot${s.taken === 1 ? '' : 's'}` : `${s.seconds}s`}
+    >
+      <div class="field">
         <span>Seconds between shots</span>
-        <input
-          type="number" min={MIN_INTERVAL} max={MAX_INTERVAL} step={1} value={s.seconds}
-          onChange={(e) => setIntervalSeconds(Number((e.currentTarget as HTMLInputElement).value))}
-        />
-      </label>
-      <div class="row">
+        <div class="choice-pills" role="radiogroup" aria-label="Interval seconds">
+          {INTERVAL_PRESETS.map((n) => (
+            <button
+              key={n}
+              type="button"
+              role="radio"
+              aria-checked={!custom && s.seconds === n}
+              class={`choice-pill${!custom && s.seconds === n ? ' active' : ''}`}
+              onClick={() => {
+                setCustom(false);
+                setIntervalSeconds(n);
+              }}
+            >
+              {n}s
+            </button>
+          ))}
+          <button
+            type="button"
+            role="radio"
+            aria-checked={custom}
+            class={`choice-pill${custom ? ' active' : ''}`}
+            onClick={() => setCustom(true)}
+          >
+            Custom
+          </button>
+        </div>
+        {custom && (
+          <input
+            type="number"
+            min={MIN_INTERVAL}
+            max={MAX_INTERVAL}
+            step={1}
+            value={s.seconds}
+            aria-label="Custom interval seconds"
+            onChange={(e) => setIntervalSeconds(Number((e.currentTarget as HTMLInputElement).value))}
+          />
+        )}
+      </div>
+      <div class="row panel-actions">
         {s.running ? (
-          <button class="active" onClick={stopInterval}>Stop interval</button>
+          <button type="button" class="active" onClick={stopInterval}>Stop interval</button>
         ) : (
-          <button disabled={!live} onClick={startInterval} title="Shoot automatically (I)">Start interval</button>
+          <button type="button" disabled={!live} onClick={startInterval} title="Shoot automatically (I)">Start interval</button>
         )}
         {s.running && <span class="muted">{s.taken} {s.taken === 1 ? 'shot' : 'shots'}</span>}
       </div>
       {!live && <p class="muted">Start the camera to shoot on a timer, for timelapse or hands-free animating.</p>}
-    </section>
+    </PanelSection>
   );
 }
 

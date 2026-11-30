@@ -2,9 +2,9 @@ import { useEffect, useState } from 'preact/hooks';
 import { FPS_MAX, FPS_MIN, FPS_PRESETS, clampFps } from './fps';
 
 export function FpsField({ value, onChange }: { value: number; onChange: (fps: number) => void }) {
-  const [custom, setCustom] = useState(() => !FPS_PRESETS.includes(value));
+  const preset = FPS_PRESETS.includes(value);
+  const [custom, setCustom] = useState(() => !preset);
   const [draft, setDraft] = useState(String(value));
-  const outside = value < FPS_MIN || value > FPS_MAX;
 
   useEffect(() => {
     setDraft(String(value));
@@ -13,24 +13,36 @@ export function FpsField({ value, onChange }: { value: number; onChange: (fps: n
 
   return (
     <div class="fps-field">
-      <select
-        value={custom && !outside ? 'custom' : String(value)}
-        onChange={(e) => {
-          const next = (e.currentTarget as HTMLSelectElement).value;
-          if (next === 'custom') {
+      <div class="choice-pills" role="radiogroup" aria-label="Frames per second">
+        {FPS_PRESETS.map((n) => (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={!custom && value === n}
+            class={`choice-pill${!custom && value === n ? ' active' : ''}`}
+            onClick={() => {
+              setCustom(false);
+              onChange(n);
+            }}
+          >
+            {n}
+          </button>
+        ))}
+        <button
+          type="button"
+          role="radio"
+          aria-checked={custom}
+          class={`choice-pill${custom ? ' active' : ''}`}
+          onClick={() => {
             setCustom(true);
             onChange(clampFps(value));
-            return;
-          }
-          setCustom(false);
-          onChange(Number(next));
-        }}
-      >
-        {outside && <option value={value}>{value} fps</option>}
-        {FPS_PRESETS.map((n) => <option key={n} value={n}>{n} fps</option>)}
-        <option value="custom">Custom…</option>
-      </select>
-      {custom && !outside && (
+          }}
+        >
+          Custom
+        </button>
+      </div>
+      {custom && (
         <input
           type="number"
           min={FPS_MIN}
