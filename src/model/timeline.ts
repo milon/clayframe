@@ -36,6 +36,24 @@ export function setHold(frames: FrameRef[], index: number, hold: number): FrameR
   return frames.map((f, i) => (i === index ? { ...f, hold: clamped } : f));
 }
 
+export function setHoldMany(frames: FrameRef[], indices: Iterable<number>, hold: number): FrameRef[] {
+  const set = new Set(indices);
+  const clamped = Math.max(1, Math.min(MAX_HOLD, Math.round(hold)));
+  return frames.map((f, i) => (set.has(i) ? { ...f, hold: clamped } : f));
+}
+
+/** Reverse the inclusive range [from, to]. */
+export function reverseRange(frames: FrameRef[], from: number, to: number): FrameRef[] {
+  if (frames.length === 0) return frames;
+  const a = Math.max(0, Math.min(from, to));
+  const b = Math.min(frames.length - 1, Math.max(from, to));
+  if (a >= b) return frames;
+  const next = frames.slice();
+  const slice = next.slice(a, b + 1).reverse();
+  next.splice(a, slice.length, ...slice);
+  return next;
+}
+
 /** One entry per output frame, with holds expanded. */
 export function expand(frames: FrameRef[]): string[] {
   return frames.flatMap((f) => Array<string>(f.hold).fill(f.id));
@@ -47,6 +65,41 @@ export function frameCount(frames: FrameRef[]): number {
 
 export function durationSeconds(frames: FrameRef[], fps: number): number {
   return fps > 0 ? frameCount(frames) / fps : 0;
+}
+
+/** Sorted, de-duplicated indices that exist in a timeline of `length` frames. */
+export function normalizeIndices(indices: Iterable<number>, length: number): number[] {
+  return [...new Set(indices)].filter((i) => Number.isInteger(i) && i >= 0 && i < length).sort((a, b) => a - b);
+}
+
+/** Every index from `a` to `b`, inclusive, whichever way round they are given. */
+export function rangeIndices(a: number, b: number): number[] {
+  const lo = Math.min(a, b);
+  const hi = Math.max(a, b);
+  return Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+}
+
+/** Add `index` to a selection, or drop it when already there. */
+export function toggleIndex(indices: number[], index: number): number[] {
+  return indices.includes(index) ? indices.filter((i) => i !== index) : [...indices, index].sort((a, b) => a - b);
+}
+
+/** Copies of the selected frames in timeline order. Images are shared by id, not duplicated. */
+export function copyFrames(frames: FrameRef[], indices: Iterable<number>): FrameRef[] {
+  return normalizeIndices(indices, frames.length).map((i) => ({ ...frames[i] }));
+}
+
+/** Insert copies of `clip` after `index` (-1 pastes at the start). */
+export function pasteFrames(frames: FrameRef[], index: number, clip: FrameRef[]): FrameRef[] {
+  if (clip.length === 0) return frames;
+  const next = frames.slice();
+  next.splice(clampIndex(index + 1, frames.length), 0, ...clip.map((f) => ({ ...f })));
+  return next;
+}
+
+export function removeIndices(frames: FrameRef[], indices: Iterable<number>): FrameRef[] {
+  const drop = new Set(normalizeIndices(indices, frames.length));
+  return drop.size === 0 ? frames : frames.filter((_, i) => !drop.has(i));
 }
 
 function clampIndex(index: number, length: number): number {

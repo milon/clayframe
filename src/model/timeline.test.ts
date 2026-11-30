@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  duplicateAt, durationSeconds, expand, frameCount, insertAt, insertManyAt, move, removeAt, setHold,
+  copyFrames, duplicateAt, durationSeconds, expand, frameCount, insertAt, insertManyAt, move, normalizeIndices,
+  pasteFrames, rangeIndices, removeAt, removeIndices, reverseRange, setHold, setHoldMany, toggleIndex,
 } from './timeline';
 import type { FrameRef } from './types';
 
@@ -56,5 +57,58 @@ describe('timeline', () => {
     expect(frameCount(frames)).toBe(6);
     expect(durationSeconds(frames, 12)).toBe(0.5);
     expect(durationSeconds(frames, 0)).toBe(0);
+  });
+
+  it('normalizes indices', () => {
+    expect(normalizeIndices([3, 1, 1, -1, 9, 0], 4)).toEqual([0, 1, 3]);
+  });
+
+  it('builds ranges either way round', () => {
+    expect(rangeIndices(1, 3)).toEqual([1, 2, 3]);
+    expect(rangeIndices(3, 1)).toEqual([1, 2, 3]);
+    expect(rangeIndices(2, 2)).toEqual([2]);
+  });
+
+  it('toggles an index in a selection', () => {
+    expect(toggleIndex([1, 3], 2)).toEqual([1, 2, 3]);
+    expect(toggleIndex([1, 2, 3], 2)).toEqual([1, 3]);
+  });
+
+  it('copies frames in timeline order, ignoring bad indices', () => {
+    const frames = [{ id: 'a', hold: 2 }, { id: 'b', hold: 1 }, { id: 'c', hold: 3 }];
+    const clip = copyFrames(frames, [2, 0, 7]);
+    expect(clip).toEqual([{ id: 'a', hold: 2 }, { id: 'c', hold: 3 }]);
+    expect(clip[0]).not.toBe(frames[0]);
+  });
+
+  it('pastes copies after an index', () => {
+    const clip = [{ id: 'x', hold: 2 }, { id: 'y', hold: 1 }];
+    const out = pasteFrames(refs('a', 'b'), 0, clip);
+    expect(ids(out)).toEqual(['a', 'x', 'y', 'b']);
+    expect(out[1]).not.toBe(clip[0]);
+    expect(ids(pasteFrames(refs('a'), -1, clip))).toEqual(['x', 'y', 'a']);
+    expect(ids(pasteFrames(refs('a'), 99, clip))).toEqual(['a', 'x', 'y']);
+  });
+
+  it('pasting the same clip twice stacks the copies', () => {
+    const frames = refs('a', 'b', 'c');
+    const clip = copyFrames(frames, [0, 1, 2]);
+    const once = pasteFrames(frames, 2, clip);
+    expect(ids(pasteFrames(once, 5, clip))).toEqual(['a', 'b', 'c', 'a', 'b', 'c', 'a', 'b', 'c']);
+  });
+
+  it('returns the same frames when pasting nothing or removing nothing', () => {
+    const frames = refs('a');
+    expect(pasteFrames(frames, 0, [])).toBe(frames);
+    expect(removeIndices(frames, [])).toBe(frames);
+  });
+
+  it('removes several indices at once', () => {
+    expect(ids(removeIndices(refs('a', 'b', 'c', 'd'), [3, 1, 1, 9]))).toEqual(['a', 'c']);
+  });
+
+  it('reverses a range and sets holds on many frames', () => {
+    expect(ids(reverseRange(refs('a', 'b', 'c', 'd'), 1, 3))).toEqual(['a', 'd', 'c', 'b']);
+    expect(setHoldMany(refs('a', 'b', 'c'), [0, 2], 4).map((f) => f.hold)).toEqual([4, 1, 4]);
   });
 });
