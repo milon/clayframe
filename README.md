@@ -2,6 +2,8 @@
 
 Offline stop-motion studio in the browser. Shoot with a webcam and onion skinning, or turn a folder of images into an animation.
 
+Live at <https://clayframe.milon.im>.
+
 Films stay in the browser. Nothing is uploaded, and a finished film can be exported as a video, a zip of frames, or a folder.
 
 ## Features

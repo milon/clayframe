@@ -19,7 +19,7 @@
   "bugs": {
     "url": "https://github.com/milon/clayframe/issues"
   },
-  "homepage": "https://github.com/milon/clayframe#readme",
+  "homepage": "https://clayframe.milon.im",
   "author": "milon <contact@milon.im>",
   "dependencies": {
     "fflate": "^0.8.3",
