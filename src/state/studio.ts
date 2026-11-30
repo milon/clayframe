@@ -2,7 +2,7 @@ import { grabFrame } from '../capture/grab';
 import type { EncodedFrame } from '../capture/encode';
 import { insertHeldAt, normalizeIndices, rangeIndices, toggleIndex } from '../model/timeline';
 import type { FrameRef, Project } from '../model/types';
-import { collectGarbage, deleteAudio, getImage, getProject, getThumb, saveAudio, saveCapture, saveProject } from '../storage/db';
+import { collectGarbage, deleteAudio, getImage, getProject, getThumb, listProjects, saveAudio, saveCapture, saveProject } from '../storage/db';
 import { ensurePersistent, isPersisted } from '../storage/persist';
 import { history, type Snapshot } from './history';
 import { clearImageUrls, setImageLoader } from './images';
@@ -109,6 +109,19 @@ export function closeProject(): void {
   history.reset();
   clearImageUrls();
   studio.set({ project: null, selected: -1, selectedSet: [], anchor: -1, error: null, playhead: null });
+}
+
+/** Open the previous/next film in the home list (wraps). No-op with fewer than two films. */
+export async function openAdjacentProject(delta: -1 | 1): Promise<boolean> {
+  const current = studio.get().project;
+  if (!current) return false;
+  const list = await listProjects();
+  if (list.length < 2) return false;
+  const i = list.findIndex((p) => p.id === current.id);
+  if (i < 0) return false;
+  const next = list[(i + delta + list.length) % list.length]!;
+  if (next.id === current.id) return false;
+  return openProject(next.id);
 }
 
 /** Every selected frame index, sorted. Empty when only the start marker is selected. */

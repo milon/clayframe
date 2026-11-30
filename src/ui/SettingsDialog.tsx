@@ -95,14 +95,15 @@ export function SettingsDialog() {
 
       <fieldset>
         <legend>New films</legend>
-        <label class="field">
+        {/* div, not label: shared label would activate the first fps/aspect preset on tap. */}
+        <div class="field">
           <span>Frames per second</span>
           <FpsField value={s.defaultFps} onChange={(defaultFps) => settings.set({ defaultFps })} />
-        </label>
-        <label class="field">
+        </div>
+        <div class="field">
           <span>Aspect ratio</span>
           <AspectField value={s.defaultAspect} onChange={(defaultAspect) => settings.set({ defaultAspect })} />
-        </label>
+        </div>
       </fieldset>
 
       <fieldset>

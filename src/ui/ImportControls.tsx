@@ -22,7 +22,11 @@ export function ImportButtons({ folderLabel = 'Import folder…' }: { folderLabe
 
   // Folder picks are unreliable on phones; prefer multi-image / zip there.
   const folderOk = typeof window === 'undefined'
-    || (!window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(max-width: 720px)').matches);
+    || (
+      document.documentElement.dataset.layout !== 'phone'
+      && !window.matchMedia('(pointer: coarse)').matches
+      && !window.matchMedia('(max-width: 720px)').matches
+    );
 
   return (
     <div class="row">

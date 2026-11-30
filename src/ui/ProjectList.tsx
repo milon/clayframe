@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AspectPreset } from '../model/aspect';
 import { coverFrameId } from '../model/cover';
 import { allTags, filterByTags, pruneSelected } from '../model/tags';
@@ -35,70 +35,101 @@ export function ProjectList() {
     await openProject(p.id);
   };
 
+  const scrollToNew = () => {
+    document.getElementById('new-film')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
-    <div class="projects">
-      <form class="new-project panel" onSubmit={create}>
-        <h2>New film</h2>
-        <label class="field">
-          <span>Name</span>
-          <input type="text" value={name} placeholder="Untitled" onInput={(e) => setName((e.currentTarget as HTMLInputElement).value)} />
-        </label>
-        <label class="field">
-          <span>Frames per second</span>
-          <FpsField value={fps} onChange={setFps} />
-        </label>
-        <label class="field">
-          <span>Aspect ratio</span>
-          <AspectField value={aspect} onChange={setAspect} />
-        </label>
-        <div class="row">
-          <button class="primary" type="submit">Create</button>
-        </div>
-
-        <h2>From images</h2>
-        <p class="muted">Pick a folder of stills, or drop one on this window. Files are ordered by name, so frame_2 comes before frame_10. A zip exported from Clayframe comes back as the same film.</p>
-        <ImportButtons />
-      </form>
-      <DropTarget hint="Drop a folder to make a film from it" />
-
-      <section class="project-grid">
-        {tags.length > 0 && (
-          <div class="tag-filter" role="group" aria-label="Filter films by tag">
-            {tags.map((t) => (
-              <button
-                key={t}
-                type="button"
-                class={selectedTags.includes(t) ? 'tag active' : 'tag'}
-                aria-pressed={selectedTags.includes(t)}
-                onClick={() => setSelectedTags((sel) => (sel.includes(t) ? sel.filter((x) => x !== t) : [...sel, t]))}
-              >
-                {t}
+    <>
+      <div class="projects">
+        <section class="project-grid" aria-label="Your films">
+          <div class="project-grid-head">
+            <h2>Your films</h2>
+            {(projects?.length ?? 0) > 0 && (
+              <button type="button" class="project-new-link" onClick={scrollToNew}>
+                New film
               </button>
-            ))}
-            {selectedTags.length > 0 && <button type="button" class="tag clear" onClick={() => setSelectedTags([])}>Clear</button>}
+            )}
           </div>
-        )}
-        {projects === null && <p class="muted">Loading…</p>}
-        {projects?.length === 0 && <p class="muted">No films yet. Create one to start shooting.</p>}
-        {projects && projects.length > 0 && visible.length === 0 && <p class="muted">No films match those tags.</p>}
-        {visible.map((p) => <ProjectCard key={p.id} project={p} onChange={reload} />)}
-      </section>
-    </div>
+          {tags.length > 0 && (
+            <div class="tag-filter" role="group" aria-label="Filter films by tag">
+              {tags.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  class={selectedTags.includes(t) ? 'tag active' : 'tag'}
+                  aria-pressed={selectedTags.includes(t)}
+                  onClick={() => setSelectedTags((sel) => (sel.includes(t) ? sel.filter((x) => x !== t) : [...sel, t]))}
+                >
+                  {t}
+                </button>
+              ))}
+              {selectedTags.length > 0 && <button type="button" class="tag clear" onClick={() => setSelectedTags([])}>Clear</button>}
+            </div>
+          )}
+          {projects === null && <p class="muted">Loading…</p>}
+          {projects?.length === 0 && <p class="muted">No films yet. Create one below to start shooting.</p>}
+          {projects && projects.length > 0 && visible.length === 0 && <p class="muted">No films match those tags.</p>}
+          <div class="project-cards">
+            {visible.map((p) => <ProjectCard key={p.id} project={p} onChange={reload} />)}
+          </div>
+        </section>
+
+        <form id="new-film" class="new-project panel" onSubmit={create}>
+          <h2>New film</h2>
+          <label class="field">
+            <span>Name</span>
+            <input type="text" value={name} placeholder="Untitled" onInput={(e) => setName((e.currentTarget as HTMLInputElement).value)} />
+          </label>
+          {/* div, not label: pills + number input must not share a label (taps jump to the first preset). */}
+          <div class="field">
+            <span>Frames per second</span>
+            <FpsField value={fps} onChange={setFps} />
+          </div>
+          <div class="field">
+            <span>Aspect ratio</span>
+            <AspectField value={aspect} onChange={setAspect} />
+          </div>
+          <div class="row">
+            <button class="primary" type="submit">Create</button>
+          </div>
+
+          <h2>From images</h2>
+          <p class="muted">Pick a folder of stills, or drop one on this window. Files are ordered by name, so frame_2 comes before frame_10. A zip exported from Clayframe comes back as the same film.</p>
+          <ImportButtons />
+        </form>
+      </div>
+      <DropTarget hint="Drop a folder to make a film from it" />
+    </>
   );
 }
 
 function ProjectCard({ project, onChange }: { project: Project; onChange: () => void }) {
   const cover = coverFrameId(project);
   const [thumb] = useImageUrls(cover ? [cover] : [], 'thumb');
+  const [renaming, setRenaming] = useState(false);
+  const [draft, setDraft] = useState(project.name);
+  const [duplicating, setDuplicating] = useState(false);
+  const nameInput = useRef<HTMLInputElement>(null);
 
-  const rename = async () => {
-    const name = prompt('Rename film', project.name)?.trim();
-    if (!name || name === project.name) return;
+  useEffect(() => {
+    if (!renaming) return;
+    setDraft(project.name);
+    const id = requestAnimationFrame(() => {
+      nameInput.current?.focus();
+      nameInput.current?.select();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [renaming, project.name]);
+
+  const commitRename = async () => {
+    const name = draft.trim() || 'Untitled';
+    setRenaming(false);
+    if (name === project.name) return;
     await saveProject({ ...project, name });
     onChange();
   };
 
-  const [duplicating, setDuplicating] = useState(false);
   const duplicate = async () => {
     setDuplicating(true);
     try {
@@ -122,7 +153,30 @@ function ProjectCard({ project, onChange }: { project: Project; onChange: () => 
         {project.frames.length === 0 && <span class="muted">No frames</span>}
       </button>
       <div class="project-meta">
-        <strong>{project.name}</strong>
+        {renaming ? (
+          <input
+            ref={nameInput}
+            class="project-rename"
+            type="text"
+            aria-label="Film name"
+            value={draft}
+            onInput={(e) => setDraft((e.currentTarget as HTMLInputElement).value)}
+            onBlur={() => void commitRename()}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                (e.currentTarget as HTMLInputElement).blur();
+              }
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                setDraft(project.name);
+                setRenaming(false);
+              }
+            }}
+          />
+        ) : (
+          <strong>{project.name}</strong>
+        )}
         <span class="muted">
           {project.frames.length} frames · {durationSeconds(project.frames, project.fps).toFixed(1)} s · {project.fps} fps
         </span>
@@ -130,9 +184,9 @@ function ProjectCard({ project, onChange }: { project: Project; onChange: () => 
         <span class="muted">Edited {new Date(project.updatedAt).toLocaleString()}</span>
       </div>
       <div class="row">
-        <button onClick={() => void rename()}>Rename</button>
-        <button disabled={duplicating} onClick={() => void duplicate()}>{duplicating ? 'Duplicating…' : 'Duplicate'}</button>
-        <button class="danger" onClick={() => void remove()}>Delete</button>
+        <button type="button" disabled={renaming} onClick={() => setRenaming(true)}>Rename</button>
+        <button type="button" disabled={duplicating || renaming} onClick={() => void duplicate()}>{duplicating ? 'Duplicating…' : 'Duplicate'}</button>
+        <button type="button" class="danger" disabled={renaming} onClick={() => void remove()}>Delete</button>
       </div>
     </article>
   );

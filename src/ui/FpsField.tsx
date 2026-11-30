@@ -1,15 +1,38 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { FPS_MAX, FPS_MIN, FPS_PRESETS, clampFps } from './fps';
 
 export function FpsField({ value, onChange }: { value: number; onChange: (fps: number) => void }) {
-  const preset = FPS_PRESETS.includes(value);
-  const [custom, setCustom] = useState(() => !preset);
+  const [custom, setCustom] = useState(() => !FPS_PRESETS.includes(value));
   const [draft, setDraft] = useState(String(value));
+  const customInput = useRef<HTMLInputElement>(null);
+  const focusCustom = useRef(false);
 
   useEffect(() => {
     setDraft(String(value));
     if (!FPS_PRESETS.includes(value)) setCustom(true);
   }, [value]);
+
+  useEffect(() => {
+    if (!custom || !focusCustom.current) return;
+    focusCustom.current = false;
+    const id = requestAnimationFrame(() => {
+      customInput.current?.focus();
+      customInput.current?.select();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [custom]);
+
+  const commitDraft = (text: string) => {
+    setDraft(text);
+    const n = Number(text);
+    if (Number.isFinite(n) && n >= FPS_MIN && n <= FPS_MAX) onChange(Math.round(n));
+  };
+
+  const step = (delta: 1 | -1) => {
+    const next = clampFps((Number(draft) || value) + delta);
+    setDraft(String(next));
+    onChange(next);
+  };
 
   return (
     <div class="fps-field">
@@ -29,40 +52,69 @@ export function FpsField({ value, onChange }: { value: number; onChange: (fps: n
             {n}
           </button>
         ))}
-        <button
-          type="button"
-          role="radio"
-          aria-checked={custom}
-          class={`choice-pill${custom ? ' active' : ''}`}
-          onClick={() => {
-            setCustom(true);
-            onChange(clampFps(value));
-          }}
-        >
-          Custom
-        </button>
+        {custom ? (
+          <div class="choice-pill choice-pill-edit active" role="radio" aria-checked="true">
+            <input
+              ref={customInput}
+              class="choice-pill-input"
+              type="number"
+              inputMode="numeric"
+              min={FPS_MIN}
+              max={FPS_MAX}
+              step={1}
+              aria-label="Custom frames per second"
+              value={draft}
+              onInput={(e) => commitDraft((e.currentTarget as HTMLInputElement).value)}
+              onChange={(e) => commitDraft((e.currentTarget as HTMLInputElement).value)}
+              onBlur={() => {
+                const next = clampFps(Number(draft));
+                setDraft(String(next));
+                onChange(next);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') (e.currentTarget as HTMLInputElement).blur();
+              }}
+            />
+            <span class="choice-pill-steppers">
+              <button type="button" class="choice-pill-step" aria-label="Increase frames per second" onClick={() => step(1)}>
+                <StepUpIcon />
+              </button>
+              <button type="button" class="choice-pill-step" aria-label="Decrease frames per second" onClick={() => step(-1)}>
+                <StepDownIcon />
+              </button>
+            </span>
+          </div>
+        ) : (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={false}
+            class="choice-pill"
+            onClick={() => {
+              focusCustom.current = true;
+              setCustom(true);
+            }}
+          >
+            Custom
+          </button>
+        )}
       </div>
-      {custom && (
-        <input
-          type="number"
-          min={FPS_MIN}
-          max={FPS_MAX}
-          step={1}
-          aria-label="Custom frames per second"
-          value={draft}
-          onInput={(e) => {
-            const text = (e.currentTarget as HTMLInputElement).value;
-            setDraft(text);
-            const n = Number(text);
-            if (n >= FPS_MIN && n <= FPS_MAX) onChange(Math.round(n));
-          }}
-          onBlur={() => {
-            const next = clampFps(Number(draft));
-            setDraft(String(next));
-            onChange(next);
-          }}
-        />
-      )}
     </div>
+  );
+}
+
+function StepUpIcon() {
+  return (
+    <svg viewBox="0 0 12 8" width="8" height="5" aria-hidden="true">
+      <path d="M1 6.5 6 1.5l5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  );
+}
+
+function StepDownIcon() {
+  return (
+    <svg viewBox="0 0 12 8" width="8" height="5" aria-hidden="true">
+      <path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
   );
 }

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'preact/hooks';
 import { releaseCamera } from './state/camera';
 import { useStore } from './state/store';
-import { closeProject, lastProjectId, openProject, studio } from './state/studio';
+import { closeProject, lastProjectId, openAdjacentProject, openProject, studio } from './state/studio';
 import { exporter, openExport } from './state/exporter';
 import { importer } from './state/importer';
 import { toggleTheme, theme } from './state/theme';
 import { toggleAbout, toggleHelp, toggleSettings, ui } from './state/ui';
+import { listProjects } from './storage/db';
 import { AboutDialog } from './ui/AboutDialog';
 import { CardDialog } from './ui/CardDialog';
 import { ExportDialog } from './ui/ExportDialog';
@@ -23,10 +24,19 @@ import { TopbarMenu } from './ui/TopbarMenu';
 export function App() {
   const project = useStore(studio, (s) => s.project);
   const [ready, setReady] = useState(false);
+  const [filmCount, setFilmCount] = useState(0);
   const announcement = useStore(ui, (s) => s.announcement);
   const exporting = useStore(exporter, (s) => s.running);
   const importing = useStore(importer, (s) => s.running);
   const resolvedTheme = useStore(theme, (s) => s.resolved);
+
+  useEffect(() => {
+    if (!project) {
+      setFilmCount(0);
+      return;
+    }
+    void listProjects().then((list) => setFilmCount(list.length));
+  }, [project?.id]);
 
   useEffect(() => {
     if (!exporting && !importing) return;
@@ -61,7 +71,27 @@ export function App() {
         {project && (
           <>
             <span class="muted">/</span>
-            <span>{project.name}</span>
+            <span class="film-name">{project.name}</span>
+            {filmCount > 1 && (
+              <div class="film-switch topbar-desktop-actions" role="group" aria-label="Switch film">
+                <button
+                  class="icon"
+                  aria-label="Previous film"
+                  data-tooltip="Previous film"
+                  onClick={() => { releaseCamera(); void openAdjacentProject(-1); }}
+                >
+                  <ChevronLeftIcon />
+                </button>
+                <button
+                  class="icon"
+                  aria-label="Next film"
+                  data-tooltip="Next film"
+                  onClick={() => { releaseCamera(); void openAdjacentProject(1); }}
+                >
+                  <ChevronRightIcon />
+                </button>
+              </div>
+            )}
           </>
         )}
         <span class="spacer" />
@@ -134,5 +164,21 @@ export function App() {
       <AboutDialog />
       <p class="sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>
     </main>
+  );
+}
+
+function ChevronLeftIcon() {
+  return (
+    <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+  );
+}
+
+function ChevronRightIcon() {
+  return (
+    <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m9 18 6-6-6-6" />
+    </svg>
   );
 }
