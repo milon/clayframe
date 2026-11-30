@@ -26,6 +26,23 @@ describe('storage', () => {
     expect(names.indexOf(b.name)).toBeLessThan(names.indexOf(a.name));
   });
 
+  it('normalizes tags on load, including films saved without any', async () => {
+    const p = await createProject('Tagged');
+    expect((await getProject(p.id))?.tags).toEqual([]);
+    await saveProject({ ...p, tags: [' Clay ', 'clay', 'WIP'] });
+    expect((await getProject(p.id))?.tags).toEqual(['clay', 'wip']);
+    const legacy = { ...p } as Partial<Project>;
+    delete legacy.tags;
+    await saveProject(legacy as Project);
+    expect((await getProject(p.id))?.tags).toEqual([]);
+  });
+
+  it('copies tags when duplicating', async () => {
+    const p = await withFrames('Tag dup', ['t1']);
+    await saveProject({ ...p, tags: ['clay'] });
+    expect((await duplicateProject(p.id))?.tags).toEqual(['clay']);
+  });
+
   it('stores a capture with its project update', async () => {
     const p = await withFrames('Capture', ['c1', 'c2']);
     expect((await getProject(p.id))?.frames.map((f) => f.id)).toEqual(['c1', 'c2']);

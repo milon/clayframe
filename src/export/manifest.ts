@@ -12,6 +12,7 @@ export interface Manifest {
   width: number | null;
   height: number | null;
   notes: string;
+  tags: string[];
   holdsExpanded: boolean;
   /** Frames were written cropped to the aspect; width/height are the cropped size. */
   framesCropped: boolean;
@@ -72,6 +73,7 @@ export function planZip(p: Project, expandHolds: boolean, cropped = false): ZipP
       width: crop ? crop.width : p.width,
       height: crop ? crop.height : p.height,
       notes: p.notes,
+      tags: p.tags,
       holdsExpanded: expandHolds,
       framesCropped: crop !== null,
       frames,

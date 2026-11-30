@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import { DEFAULT_ASPECT, normalizeAspect, type AspectPreset } from '../model/aspect';
+import { normalizeTags } from '../model/tags';
 import type { FrameRecord, Project, ThumbRecord } from '../model/types';
 
 interface ClayDB extends DBSchema {
@@ -35,19 +36,20 @@ export async function createProject(name: string, fps = 12, aspect: AspectPreset
   const now = Date.now();
   const p: Project = {
     id: crypto.randomUUID(), name, fps, aspect, width: null, height: null,
-    frames: [], coverFrameId: null, notes: '', createdAt: now, updatedAt: now,
+    frames: [], coverFrameId: null, notes: '', tags: [], createdAt: now, updatedAt: now,
   };
   await (await db()).put('projects', p);
   return p;
 }
 
-/** Fill in `aspect`, `coverFrameId` and `notes` for films saved before those fields existed. */
+/** Fill in `aspect`, `coverFrameId`, `notes` and `tags` for films saved before those fields existed. */
 export function withAspect(p: Project): Project {
   return {
     ...p,
     aspect: normalizeAspect(p.aspect),
     coverFrameId: typeof p.coverFrameId === 'string' && p.coverFrameId ? p.coverFrameId : null,
     notes: typeof p.notes === 'string' ? p.notes : '',
+    tags: normalizeTags(p.tags),
   };
 }
 

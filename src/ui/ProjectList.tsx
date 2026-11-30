@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { AspectPreset } from '../model/aspect';
 import { coverFrameId } from '../model/cover';
+import { allTags, filterByTags, pruneSelected } from '../model/tags';
 import { durationSeconds } from '../model/timeline';
 import type { Project } from '../model/types';
 import { createProject, deleteProject, duplicateProject, listProjects, saveProject } from '../storage/db';
@@ -17,8 +18,16 @@ export function ProjectList() {
   const [fps, setFps] = useState(() => settings.get().defaultFps);
   const [aspect, setAspect] = useState<AspectPreset>(() => settings.get().defaultAspect);
 
-  const reload = () => void listProjects().then(setProjects);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+
+  const reload = () => void listProjects().then((list) => {
+    setProjects(list);
+    setSelectedTags((sel) => pruneSelected(sel, allTags(list)));
+  });
   useEffect(reload, []);
+
+  const tags = allTags(projects ?? []);
+  const visible = filterByTags(projects ?? [], selectedTags);
 
   const create = async (e: Event) => {
     e.preventDefault();
@@ -53,9 +62,26 @@ export function ProjectList() {
       <DropTarget hint="Drop a folder to make a film from it" />
 
       <section class="project-grid">
+        {tags.length > 0 && (
+          <div class="tag-filter" role="group" aria-label="Filter films by tag">
+            {tags.map((t) => (
+              <button
+                key={t}
+                type="button"
+                class={selectedTags.includes(t) ? 'tag active' : 'tag'}
+                aria-pressed={selectedTags.includes(t)}
+                onClick={() => setSelectedTags((sel) => (sel.includes(t) ? sel.filter((x) => x !== t) : [...sel, t]))}
+              >
+                {t}
+              </button>
+            ))}
+            {selectedTags.length > 0 && <button type="button" class="tag clear" onClick={() => setSelectedTags([])}>Clear</button>}
+          </div>
+        )}
         {projects === null && <p class="muted">Loading…</p>}
         {projects?.length === 0 && <p class="muted">No films yet. Create one to start shooting.</p>}
-        {projects?.map((p) => <ProjectCard key={p.id} project={p} onChange={reload} />)}
+        {projects && projects.length > 0 && visible.length === 0 && <p class="muted">No films match those tags.</p>}
+        {visible.map((p) => <ProjectCard key={p.id} project={p} onChange={reload} />)}
       </section>
     </div>
   );
@@ -100,6 +126,7 @@ function ProjectCard({ project, onChange }: { project: Project; onChange: () => 
         <span class="muted">
           {project.frames.length} frames · {durationSeconds(project.frames, project.fps).toFixed(1)} s · {project.fps} fps
         </span>
+        {project.tags.length > 0 && <span class="muted">{project.tags.map((t) => `#${t}`).join(' ')}</span>}
         <span class="muted">Edited {new Date(project.updatedAt).toLocaleString()}</span>
       </div>
       <div class="row">

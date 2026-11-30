@@ -18,6 +18,8 @@ export interface Project {
   coverFrameId: string | null;
   /** Free-text notes for the film: shot list, lighting reminders. */
   notes: string;
+  /** Short labels for filtering the home grid; normalized (lowercase, unique). */
+  tags: string[];
   createdAt: number;
   updatedAt: number;
 }

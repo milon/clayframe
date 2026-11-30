@@ -6,6 +6,7 @@ import { AspectField } from './AspectField';
 import { FpsField } from './FpsField';
 import { ImportButtons } from './ImportControls';
 import { NotesField } from './NotesField';
+import { TagsField } from './TagsField';
 
 export function ProjectPanel() {
   const project = useStore(studio, (s) => s.project!);
@@ -30,6 +31,10 @@ export function ProjectPanel() {
         <span>Aspect ratio</span>
         <AspectField value={project.aspect} onChange={(aspect) => void updateProject({ aspect })} />
       </label>
+      <div class="field">
+        <span>Tags</span>
+        <TagsField tags={project.tags} />
+      </div>
       <label class="field">
         <span>Notes</span>
         <NotesField key={project.id} value={project.notes} />

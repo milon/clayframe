@@ -1,6 +1,7 @@
 import { strFromU8, unzip } from 'fflate';
 import type { Manifest } from '../export/manifest';
 import { normalizeAspect } from '../model/aspect';
+import { normalizeTags } from '../model/tags';
 import { MAX_HOLD } from '../model/timeline';
 
 export function isZip(file: File): boolean {
@@ -70,6 +71,7 @@ export function parseManifest(json: string): Manifest | null {
     width: dim(o.width),
     height: dim(o.height),
     notes: typeof o.notes === 'string' ? o.notes : '',
+    tags: normalizeTags(o.tags),
     holdsExpanded: o.holdsExpanded === true,
     framesCropped: o.framesCropped === true,
     frames,

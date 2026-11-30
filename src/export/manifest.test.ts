@@ -5,7 +5,7 @@ import { framesCrop, planZip } from './manifest';
 const project: Project = {
   id: 'p', name: 'Walk', fps: 12, aspect: 'youtube', width: 640, height: 360,
   frames: [{ id: 'a', hold: 2 }, { id: 'b', hold: 1 }, { id: 'a', hold: 1 }],
-  coverFrameId: null, notes: 'Warm lamp, left', createdAt: 0, updatedAt: 0,
+  coverFrameId: null, notes: 'Warm lamp, left', tags: ['clay', 'wip'], createdAt: 0, updatedAt: 0,
 };
 
 describe('planZip', () => {
