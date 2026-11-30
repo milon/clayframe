@@ -19,6 +19,8 @@ export function CardDialog() {
   const width = project?.width ?? CARD_DEFAULT_SIZE.width;
   const height = project?.height ?? CARD_DEFAULT_SIZE.height;
   const aspect = project?.aspect ?? 'match';
+  const cropX = project?.cropX ?? 0.5;
+  const cropY = project?.cropY ?? 0.5;
 
   useEffect(() => {
     const d = ref.current;
@@ -66,8 +68,8 @@ export function CardDialog() {
       photo: photoBmp,
       photoWidth: photoBmp?.width,
       photoHeight: photoBmp?.height,
-    }, aspect);
-  }, [c.open, c.text, c.fg, c.bg, photoBmp, width, height, aspect]);
+    }, aspect, cropX, cropY);
+  }, [c.open, c.text, c.fg, c.bg, photoBmp, width, height, aspect, cropX, cropY]);
 
   const seconds = project ? clampCardFrames(c.frames) / project.fps : 0;
   const ready = cardReady(c) && !!project;

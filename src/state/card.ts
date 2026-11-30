@@ -89,6 +89,8 @@ export async function addCard(): Promise<void> {
       project.aspect,
       settings.get().quality,
       c.photo,
+      project.cropX,
+      project.cropY,
     );
     const frames = clampCardFrames(c.frames);
     await addFrame(encoded, cardIndex(c.placement, selected, project.frames.length), true, frames);

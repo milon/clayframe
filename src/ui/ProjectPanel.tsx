@@ -1,4 +1,4 @@
-import { ASPECT_LABELS } from '../model/aspect';
+import { ASPECT_LABELS, cropSlack } from '../model/aspect';
 import { openCard } from '../state/card';
 import { durationSeconds } from '../model/timeline';
 import { useStore } from '../state/store';
@@ -15,6 +15,11 @@ export function ProjectPanel() {
   const project = useStore(studio, (s) => s.project!);
   const persisted = useStore(studio, (s) => s.persisted);
   const stats = `${project.frames.length} frames · ${durationSeconds(project.frames, project.fps).toFixed(1)} s`;
+  const slack = project.width && project.height
+    ? cropSlack(project.width, project.height, project.aspect)
+    : { x: 0, y: 0 };
+  const canPanX = project.aspect !== 'match' && slack.x > 0;
+  const canPanY = project.aspect !== 'match' && slack.y > 0;
 
   return (
     <>
@@ -35,6 +40,42 @@ export function ProjectPanel() {
           <span>Aspect ratio</span>
           <AspectField value={project.aspect} onChange={(aspect) => void updateProject({ aspect })} />
         </div>
+        {(canPanX || canPanY) && (
+          <div class="field crop-position">
+            <span>Frame section</span>
+            <p class="muted">Drag the clear window on the stage, or nudge it here.</p>
+            {canPanX && (
+              <label class="crop-slider">
+                <span>Left</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={project.cropX}
+                  aria-label="Horizontal crop position"
+                  onInput={(e) => void updateProject({ cropX: Number((e.currentTarget as HTMLInputElement).value) })}
+                />
+                <span>Right</span>
+              </label>
+            )}
+            {canPanY && (
+              <label class="crop-slider">
+                <span>Top</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={project.cropY}
+                  aria-label="Vertical crop position"
+                  onInput={(e) => void updateProject({ cropY: Number((e.currentTarget as HTMLInputElement).value) })}
+                />
+                <span>Bottom</span>
+              </label>
+            )}
+          </div>
+        )}
         <p class="muted panel-stat">
           {stats}
           {project.width && ` · ${project.width}×${project.height}`}

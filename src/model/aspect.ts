@@ -76,13 +76,32 @@ export interface CropRect {
   height: number;
 }
 
+/** Where the crop window sits in the leftover space: 0 = start edge, 0.5 = center, 1 = end edge. */
+export type CropAnchor = number;
+
+export const DEFAULT_CROP_ANCHOR = 0.5;
+
 const even = (n: number) => Math.max(2, Math.floor(n / 2) * 2);
 
+/** Clamp a stored crop anchor into 0…1; unknown values fall back to center. */
+export function normalizeCropAnchor(v: unknown, fallback = DEFAULT_CROP_ANCHOR): CropAnchor {
+  const n = typeof v === 'number' ? v : Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(1, Math.max(0, n));
+}
+
 /**
- * Largest centered rectangle of `preset` that fits inside `srcW`×`srcH`.
- * Dimensions are even so video codecs stay happy.
+ * Largest rectangle of `preset` that fits inside `srcW`×`srcH`.
+ * `anchorX` / `anchorY` (0…1) pick which slice is kept when the frame is wider or taller
+ * than the mask. Dimensions are even so video codecs stay happy.
  */
-export function cropRect(srcW: number, srcH: number, preset: AspectPreset): CropRect {
+export function cropRect(
+  srcW: number,
+  srcH: number,
+  preset: AspectPreset,
+  anchorX: CropAnchor = DEFAULT_CROP_ANCHOR,
+  anchorY: CropAnchor = DEFAULT_CROP_ANCHOR,
+): CropRect {
   if (srcW <= 0 || srcH <= 0) return { x: 0, y: 0, width: 0, height: 0 };
   if (preset === 'match') {
     return { x: 0, y: 0, width: even(srcW), height: even(srcH) };
@@ -100,10 +119,23 @@ export function cropRect(srcW: number, srcH: number, preset: AspectPreset): Crop
   }
   width = Math.min(width, even(srcW));
   height = Math.min(height, even(srcH));
+  const ax = normalizeCropAnchor(anchorX);
+  const ay = normalizeCropAnchor(anchorY);
+  const slackX = Math.max(0, srcW - width);
+  const slackY = Math.max(0, srcH - height);
   return {
-    x: Math.max(0, Math.floor((srcW - width) / 2)),
-    y: Math.max(0, Math.floor((srcH - height) / 2)),
+    x: Math.max(0, Math.floor(slackX * ax)),
+    y: Math.max(0, Math.floor(slackY * ay)),
     width,
     height,
+  };
+}
+
+/** How much the crop window can slide, in pixels, for this frame and aspect. */
+export function cropSlack(srcW: number, srcH: number, preset: AspectPreset): { x: number; y: number } {
+  const centered = cropRect(srcW, srcH, preset, 0.5, 0.5);
+  return {
+    x: Math.max(0, srcW - centered.width),
+    y: Math.max(0, srcH - centered.height),
   };
 }

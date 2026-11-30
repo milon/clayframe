@@ -110,7 +110,12 @@ async function restoreFilm({ manifest, byPath }: ZipContents, signal: AbortSigna
 
   const created = await createProject(m.name, m.fps, m.aspect);
   await openProject(created.id);
-  if (m.notes || m.tags.length > 0) await updateProject({ notes: m.notes, tags: m.tags });
+  await updateProject({
+    notes: m.notes,
+    tags: m.tags,
+    cropX: m.cropX ?? 0.5,
+    cropY: m.cropY ?? 0.5,
+  });
   const skipped: string[] = [];
   // Where each stored file landed in the timeline, or -1 if it could not be read.
   const position: number[] = [];

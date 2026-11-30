@@ -107,8 +107,8 @@ export async function runExport(): Promise<void> {
       const blob = await exportZip(project, expandHolds, cropFrames, quality, onProgress, signal);
       download(blob, exportFilename(project.name, 'zip'));
     } else if (format === 'gif' || format === 'webp') {
-      const size = exportSize(project.width, project.height, preset, project.aspect);
-      const crop = exportCrop(project.width, project.height, project.aspect);
+      const size = exportSize(project.width, project.height, preset, project.aspect, project.cropX, project.cropY);
+      const crop = exportCrop(project.width, project.height, project.aspect, project.cropX, project.cropY);
       const opts = {
         seq: expand(project.frames), fps: project.fps, size, crop, watermark: settings.get().watermark, chroma: chromaKey(), onProgress, signal,
       };
@@ -120,8 +120,8 @@ export async function runExport(): Promise<void> {
         return;
       }
     } else {
-      const size = exportSize(project.width, project.height, preset, project.aspect);
-      const crop = exportCrop(project.width, project.height, project.aspect);
+      const size = exportSize(project.width, project.height, preset, project.aspect, project.cropX, project.cropY);
+      const crop = exportCrop(project.width, project.height, project.aspect, project.cropX, project.cropY);
       let warning: string | null = null;
       // Only MP4 carries the audio bed so far; the dialog says so for WebM before the export starts.
       const bed = format === 'mp4' && project.audioId ? await getAudio(project.audioId) : undefined;

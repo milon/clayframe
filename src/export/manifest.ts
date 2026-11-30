@@ -10,6 +10,10 @@ export interface Manifest {
   name: string;
   fps: number;
   aspect: AspectPreset;
+  /** Horizontal crop position 0…1; omitted in older zips means center. */
+  cropX?: number;
+  /** Vertical crop position 0…1; omitted in older zips means center. */
+  cropY?: number;
   width: number | null;
   height: number | null;
   notes: string;
@@ -38,7 +42,7 @@ export interface ZipPlan {
 /** The aspect crop to apply to stored frames, or null when it would change nothing. */
 export function framesCrop(p: Project): CropRect | null {
   if (!p.width || !p.height) return null;
-  const crop = cropRect(p.width, p.height, p.aspect);
+  const crop = cropRect(p.width, p.height, p.aspect, p.cropX, p.cropY);
   return crop.width === p.width && crop.height === p.height ? null : crop;
 }
 
@@ -76,6 +80,8 @@ export function planZip(p: Project, expandHolds: boolean, cropped = false, audio
       name: p.name,
       fps: p.fps,
       aspect: p.aspect,
+      cropX: p.cropX,
+      cropY: p.cropY,
       width: crop ? crop.width : p.width,
       height: crop ? crop.height : p.height,
       notes: p.notes,

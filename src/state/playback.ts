@@ -62,9 +62,9 @@ export function startPlayback(mode: 'all' | 'last' = 'all'): void {
 
   const srcW = project.width ?? canvas.width;
   const srcH = project.height ?? canvas.height;
-  const crop = exportCrop(srcW, srcH, project.aspect);
+  const crop = exportCrop(srcW, srcH, project.aspect, project.cropX, project.cropY);
   // Decode at the cropped aspect so drawContain letterboxes into the stage like the mask.
-  const out = exportSize(srcW, srcH, 'original', project.aspect);
+  const out = exportSize(srcW, srcH, 'original', project.aspect, project.cropX, project.cropY);
   const fit = Math.min(canvas.width / out.width, canvas.height / out.height);
   const decodeW = Math.max(2, Math.round(out.width * fit));
   const decodeH = Math.max(2, Math.round(out.height * fit));

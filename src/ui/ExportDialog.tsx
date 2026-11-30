@@ -37,7 +37,7 @@ export function ExportDialog() {
 
   if (!project) return null;
   const sized = project.width && project.height
-    ? exportSize(project.width, project.height, s.size, project.aspect)
+    ? exportSize(project.width, project.height, s.size, project.aspect, project.cropX, project.cropY)
     : null;
   const crop = framesCrop(project);
   const video = s.format === 'mp4' || s.format === 'webm' || s.format === 'gif' || s.format === 'webp';

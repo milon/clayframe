@@ -1,7 +1,7 @@
 import { strFromU8, unzip } from 'fflate';
 import type { Manifest } from '../export/manifest';
 import { audioMimeFor, normalizeOffsetMs, normalizeVolume } from '../model/audio';
-import { normalizeAspect } from '../model/aspect';
+import { normalizeAspect, normalizeCropAnchor } from '../model/aspect';
 import { normalizeTags } from '../model/tags';
 import { MAX_HOLD } from '../model/timeline';
 
@@ -69,6 +69,8 @@ export function parseManifest(json: string): Manifest | null {
     name: typeof o.name === 'string' && o.name.trim() ? o.name.trim() : 'Imported film',
     fps: Number.isFinite(fps) && fps > 0 && fps <= 60 ? fps : 12,
     aspect: normalizeAspect(o.aspect),
+    cropX: normalizeCropAnchor(o.cropX),
+    cropY: normalizeCropAnchor(o.cropY),
     width: dim(o.width),
     height: dim(o.height),
     notes: typeof o.notes === 'string' ? o.notes : '',

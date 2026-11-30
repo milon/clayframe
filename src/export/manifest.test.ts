@@ -3,7 +3,7 @@ import type { Project } from '../model/types';
 import { framesCrop, planZip } from './manifest';
 
 const project: Project = {
-  id: 'p', name: 'Walk', fps: 12, aspect: 'youtube', width: 640, height: 360,
+  id: 'p', name: 'Walk', fps: 12, aspect: 'youtube', cropX: 0.5, cropY: 0.5, width: 640, height: 360,
   frames: [{ id: 'a', hold: 2 }, { id: 'b', hold: 1 }, { id: 'a', hold: 1 }],
   coverFrameId: null, notes: 'Warm lamp, left', tags: ['clay', 'wip'],
   audioId: null, audioName: null, audioOffsetMs: 0, audioVolume: 1,

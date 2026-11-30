@@ -11,6 +11,10 @@ export interface Project {
   fps: number;
   /** Framing mask for preview and video export; stored frames stay full size. */
   aspect: AspectPreset;
+  /** Horizontal position of the aspect crop in leftover width: 0 left … 1 right. */
+  cropX: number;
+  /** Vertical position of the aspect crop in leftover height: 0 top … 1 bottom. */
+  cropY: number;
   width: number | null;
   height: number | null;
   frames: FrameRef[];

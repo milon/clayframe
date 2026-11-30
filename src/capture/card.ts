@@ -1,4 +1,4 @@
-import { cropRect, type AspectPreset } from '../model/aspect';
+import { cropRect, DEFAULT_CROP_ANCHOR, type AspectPreset, type CropAnchor } from '../model/aspect';
 import { fitContain, layoutCard } from '../model/card';
 import { encodeFrame, makeCanvas, type EncodedFrame } from './encode';
 
@@ -17,7 +17,15 @@ type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 const FONT = (size: number) => `600 ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
 
 /** Paint a title card. Text is centered in the part of the frame the aspect mask keeps. */
-export function drawCard(ctx: Ctx, width: number, height: number, style: CardStyle, aspect: AspectPreset = 'match'): void {
+export function drawCard(
+  ctx: Ctx,
+  width: number,
+  height: number,
+  style: CardStyle,
+  aspect: AspectPreset = 'match',
+  cropX: CropAnchor = DEFAULT_CROP_ANCHOR,
+  cropY: CropAnchor = DEFAULT_CROP_ANCHOR,
+): void {
   ctx.fillStyle = style.bg;
   ctx.fillRect(0, 0, width, height);
 
@@ -32,7 +40,7 @@ export function drawCard(ctx: Ctx, width: number, height: number, style: CardSty
   const text = style.text.trim();
   if (!text) return;
 
-  const safe = cropRect(width, height, aspect);
+  const safe = cropRect(width, height, aspect, cropX, cropY);
   const area = safe.width > 0 ? safe : { x: 0, y: 0, width, height };
   const maxW = area.width * 0.84;
   const maxH = area.height * 0.7;
@@ -68,6 +76,8 @@ export async function renderCard(
   aspect: AspectPreset,
   quality?: number,
   photo?: Blob | null,
+  cropX: CropAnchor = DEFAULT_CROP_ANCHOR,
+  cropY: CropAnchor = DEFAULT_CROP_ANCHOR,
 ): Promise<EncodedFrame> {
   let bitmap: ImageBitmap | null = null;
   try {
@@ -80,7 +90,7 @@ export async function renderCard(
       photo: bitmap,
       photoWidth: bitmap?.width,
       photoHeight: bitmap?.height,
-    }, aspect);
+    }, aspect, cropX, cropY);
     return encodeFrame(canvas, width, height, width, height, quality);
   } finally {
     bitmap?.close();

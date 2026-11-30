@@ -221,7 +221,7 @@ export function redo(): Promise<void> {
   return editFrames(() => next, false);
 }
 
-export function updateProject(patch: Partial<Pick<Project, 'name' | 'fps' | 'aspect' | 'coverFrameId' | 'notes' | 'tags' | 'audioOffsetMs' | 'audioVolume'>>): Promise<void> {
+export function updateProject(patch: Partial<Pick<Project, 'name' | 'fps' | 'aspect' | 'cropX' | 'cropY' | 'coverFrameId' | 'notes' | 'tags' | 'audioOffsetMs' | 'audioVolume'>>): Promise<void> {
   return enqueue(async () => {
     const project = studio.get().project;
     if (!project) return;

@@ -982,7 +982,26 @@ kbd {
   z-index: 4;
   inset: auto;
   box-shadow: 0 0 0 9999px rgb(0 0 0 / .55);
+  border: 1px solid rgb(255 255 255 / .35);
 }
+.aspect-mask.pannable {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.aspect-mask.dragging {
+  cursor: grabbing;
+}
+.crop-position { gap: 8px; }
+.crop-slider {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.crop-slider input[type="range"] { width: 100%; }
 kbd {
   font: 11px ui-monospace, SFMono-Regular, Menlo, monospace;
   border: 1px solid var(--line);

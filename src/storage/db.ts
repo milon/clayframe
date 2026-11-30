@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPObjectStore, type StoreNames } from 'idb';
-import { DEFAULT_ASPECT, normalizeAspect, type AspectPreset } from '../model/aspect';
+import { DEFAULT_ASPECT, DEFAULT_CROP_ANCHOR, normalizeAspect, normalizeCropAnchor, type AspectPreset } from '../model/aspect';
 import { normalizeTags } from '../model/tags';
 import { NO_AUDIO, withAudioDefaults } from '../model/audio';
 import type { AudioRecord, FrameRecord, Project, ThumbRecord } from '../model/types';
@@ -52,18 +52,22 @@ export async function getProject(id: string): Promise<Project | undefined> {
 export async function createProject(name: string, fps = 12, aspect: AspectPreset = DEFAULT_ASPECT): Promise<Project> {
   const now = Date.now();
   const p: Project = {
-    id: crypto.randomUUID(), name, fps, aspect, width: null, height: null,
+    id: crypto.randomUUID(), name, fps, aspect,
+    cropX: DEFAULT_CROP_ANCHOR, cropY: DEFAULT_CROP_ANCHOR,
+    width: null, height: null,
     frames: [], coverFrameId: null, notes: '', tags: [], ...NO_AUDIO, createdAt: now, updatedAt: now,
   };
   await (await db()).put('projects', p);
   return p;
 }
 
-/** Fill in `aspect`, `coverFrameId`, `notes`, `tags` and the audio fields for films saved before they existed. */
+/** Fill in `aspect`, crop anchors, `coverFrameId`, `notes`, `tags` and the audio fields for films saved before they existed. */
 export function withAspect(p: Project): Project {
   return {
     ...withAudioDefaults(p),
     aspect: normalizeAspect(p.aspect),
+    cropX: normalizeCropAnchor(p.cropX),
+    cropY: normalizeCropAnchor(p.cropY),
     coverFrameId: typeof p.coverFrameId === 'string' && p.coverFrameId ? p.coverFrameId : null,
     notes: typeof p.notes === 'string' ? p.notes : '',
     tags: normalizeTags(p.tags),
