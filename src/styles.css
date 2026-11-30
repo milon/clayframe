@@ -61,6 +61,12 @@ button {
 button:hover:not(:disabled) { border-color: var(--muted); }
 button:disabled { opacity: .45; cursor: default; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+button:has(> .icon) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+button:has(> .icon) > .icon { flex: none; }
 button.icon {
   position: relative;
   display: inline-flex;
@@ -552,4 +558,4 @@ meter { width: 100%; height: 10px; }
 }
 
 .interval-badge { inset: 10px 10px auto auto; color: var(--accent); }
-.interval-badge.soon { color: var(--on-media); background: var(--danger); }
+.interval-badge.soon { color: var(--on-accent); background: var(--accent); }

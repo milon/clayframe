@@ -3,6 +3,7 @@ import { camera } from '../state/camera';
 import { history } from '../state/history';
 import { useStore } from '../state/store';
 import { capture, redo, studio, undo } from '../state/studio';
+import { RedoIcon, UndoIcon } from './icons';
 import { formatKey } from './keys';
 import { PlaybackControls } from './PlaybackControls';
 
@@ -23,8 +24,14 @@ export function ShutterBar() {
   return (
     <div class="shutter-bar">
       <div class="row">
-        <button disabled={!can.undo} onClick={() => void undo()} title={`Undo (${formatKey({ key: 'z', mods: ['mod'] })})`}>Undo</button>
-        <button disabled={!can.redo} onClick={() => void redo()} title={`Redo (${formatKey({ key: 'z', mods: ['mod', 'shift'] })})`}>Redo</button>
+        <button disabled={!can.undo} onClick={() => void undo()} title={`Undo (${formatKey({ key: 'z', mods: ['mod'] })})`}>
+          <UndoIcon />
+          Undo
+        </button>
+        <button disabled={!can.redo} onClick={() => void redo()} title={`Redo (${formatKey({ key: 'z', mods: ['mod', 'shift'] })})`}>
+          <RedoIcon />
+          Redo
+        </button>
       </div>
       <button
         class="shutter"

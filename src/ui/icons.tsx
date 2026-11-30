@@ -76,3 +76,58 @@ export function FilmsIcon() {
     </Svg>
   );
 }
+
+export function UndoIcon() {
+  return (
+    <Svg>
+      <path d="M3 7v6h6" />
+      <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6.36 2.64L3 13" />
+    </Svg>
+  );
+}
+
+export function RedoIcon() {
+  return (
+    <Svg>
+      <path d="M21 7v6h-6" />
+      <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6.36 2.64L21 13" />
+    </Svg>
+  );
+}
+
+export function PlayIcon() {
+  return (
+    <Svg>
+      <polygon points="6 3 20 12 6 21 6 3" fill="currentColor" stroke="none" />
+    </Svg>
+  );
+}
+
+export function StopIcon() {
+  return (
+    <Svg>
+      <rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor" stroke="none" />
+    </Svg>
+  );
+}
+
+/** Play the recent frames (skip back, then play). */
+export function LastIcon() {
+  return (
+    <Svg>
+      <path d="M11 19V5l-8 7 8 7z" fill="currentColor" stroke="none" />
+      <path d="M19 5v14" />
+    </Svg>
+  );
+}
+
+export function LoopIcon() {
+  return (
+    <Svg>
+      <path d="M17 2l4 4-4 4" />
+      <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+      <path d="M7 22l-4-4 4-4" />
+      <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+    </Svg>
+  );
+}
