@@ -5,9 +5,12 @@ import { closeProject, lastProjectId, openProject, studio } from './state/studio
 import { exporter, openExport } from './state/exporter';
 import { importer } from './state/importer';
 import { toggleTheme, theme } from './state/theme';
-import { toggleHelp, toggleSettings, ui } from './state/ui';
+import { toggleAbout, toggleHelp, toggleSettings, ui } from './state/ui';
+import { AboutDialog } from './ui/AboutDialog';
 import { ExportDialog } from './ui/ExportDialog';
-import { ExportIcon, FilmsIcon, KeyboardIcon, MoonIcon, SettingsIcon, SunIcon } from './ui/icons';
+import {
+  AboutIcon, ExportIcon, FilmsIcon, KeyboardIcon, MoonIcon, SettingsIcon, SunIcon,
+} from './ui/icons';
 import { ImportStatus } from './ui/ImportControls';
 import { ProjectList } from './ui/ProjectList';
 import { OfflineBadge, PwaToast } from './ui/PwaStatus';
@@ -77,6 +80,14 @@ export function App() {
         >
           <SettingsIcon />
         </button>
+        <button
+          class="icon"
+          aria-label="About"
+          data-tooltip="About"
+          onClick={() => toggleAbout(true)}
+        >
+          <AboutIcon />
+        </button>
         {project && (
           <>
             <button
@@ -112,6 +123,7 @@ export function App() {
       <ExportDialog />
       <PwaToast />
       <SettingsDialog />
+      <AboutDialog />
       <p class="sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>
     </main>
   );

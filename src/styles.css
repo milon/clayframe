@@ -51,14 +51,16 @@ button, input, select {
   color: inherit;
 }
 
-button {
+button,
+a.icon {
   background: var(--panel-2);
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 6px 10px;
   cursor: pointer;
 }
-button:hover:not(:disabled) { border-color: var(--muted); }
+button:hover:not(:disabled),
+a.icon:hover { border-color: var(--muted); }
 button:disabled { opacity: .45; cursor: default; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 button:has(> .icon) {
@@ -67,7 +69,8 @@ button:has(> .icon) {
   gap: 6px;
 }
 button:has(> .icon) > .icon { flex: none; }
-button.icon {
+button.icon,
+a.icon {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -75,9 +78,14 @@ button.icon {
   width: 32px;
   height: 32px;
   padding: 0;
+  text-decoration: none;
+  color: inherit;
+  box-sizing: border-box;
 }
-button.icon svg { display: block; }
-button.icon[data-tooltip]::after {
+button.icon svg,
+a.icon svg { display: block; }
+button.icon[data-tooltip]::after,
+a.icon[data-tooltip]::after {
   content: attr(data-tooltip);
   position: absolute;
   top: calc(100% + 6px);
@@ -97,14 +105,25 @@ button.icon[data-tooltip]::after {
   z-index: 60;
 }
 button.icon[data-tooltip]:hover::after,
-button.icon[data-tooltip]:focus-visible::after {
+button.icon[data-tooltip]:focus-visible::after,
+a.icon[data-tooltip]:hover::after,
+a.icon[data-tooltip]:focus-visible::after {
   opacity: 1;
 }
-.topbar > button.icon[data-tooltip]:last-child::after {
+.topbar > :is(button, a).icon[data-tooltip]:last-child::after {
   left: auto;
   right: 0;
   transform: none;
 }
+.about-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.about-link:hover { text-decoration: underline; }
+.about-link .icon { flex: none; }
 button.danger { color: var(--danger); }
 button.active { border-color: var(--accent); color: var(--accent); }
 
