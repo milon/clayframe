@@ -62,6 +62,7 @@ button:hover:not(:disabled) { border-color: var(--muted); }
 button:disabled { opacity: .45; cursor: default; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 button.icon {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -70,6 +71,34 @@ button.icon {
   padding: 0;
 }
 button.icon svg { display: block; }
+button.icon[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .12s ease;
+  z-index: 60;
+}
+button.icon[data-tooltip]:hover::after,
+button.icon[data-tooltip]:focus-visible::after {
+  opacity: 1;
+}
+.topbar > button.icon[data-tooltip]:last-child::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
 button.danger { color: var(--danger); }
 button.active { border-color: var(--accent); color: var(--accent); }
 

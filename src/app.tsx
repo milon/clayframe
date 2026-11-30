@@ -7,7 +7,7 @@ import { importer } from './state/importer';
 import { toggleTheme, theme } from './state/theme';
 import { toggleHelp, toggleSettings, ui } from './state/ui';
 import { ExportDialog } from './ui/ExportDialog';
-import { MoonIcon, SettingsIcon, SunIcon } from './ui/icons';
+import { ExportIcon, FilmsIcon, KeyboardIcon, MoonIcon, SettingsIcon, SunIcon } from './ui/icons';
 import { ImportStatus } from './ui/ImportControls';
 import { ProjectList } from './ui/ProjectList';
 import { OfflineBadge, PwaToast } from './ui/PwaStatus';
@@ -55,19 +55,46 @@ export function App() {
           class="icon"
           aria-pressed={resolvedTheme === 'dark'}
           aria-label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          title={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          data-tooltip={resolvedTheme === 'dark' ? 'Light mode' : 'Dark mode'}
           onClick={toggleTheme}
         >
           {resolvedTheme === 'dark' ? <SunIcon /> : <MoonIcon />}
         </button>
-        <button class="icon" aria-label="Settings" title="Settings" onClick={() => toggleSettings(true)}>
+        <button
+          class="icon"
+          aria-label="Settings"
+          data-tooltip="Settings"
+          onClick={() => toggleSettings(true)}
+        >
           <SettingsIcon />
         </button>
         {project && (
           <>
-            <button title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts" onClick={() => toggleHelp(true)}>Keys</button>
-            <button class="primary" disabled={project.frames.length === 0} onClick={() => openExport()}>Export…</button>
-            <button onClick={back}>All films</button>
+            <button
+              class="icon"
+              aria-label="Keyboard shortcuts"
+              data-tooltip="Keyboard shortcuts (?)"
+              onClick={() => toggleHelp(true)}
+            >
+              <KeyboardIcon />
+            </button>
+            <button
+              class="icon primary"
+              disabled={project.frames.length === 0}
+              aria-label="Export"
+              data-tooltip="Export…"
+              onClick={() => openExport()}
+            >
+              <ExportIcon />
+            </button>
+            <button
+              class="icon"
+              aria-label="All films"
+              data-tooltip="All films"
+              onClick={back}
+            >
+              <FilmsIcon />
+            </button>
           </>
         )}
       </header>

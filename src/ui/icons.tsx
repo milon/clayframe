@@ -48,3 +48,31 @@ export function SettingsIcon() {
     </Svg>
   );
 }
+
+export function KeyboardIcon() {
+  return (
+    <Svg>
+      <rect x="2" y="6" width="20" height="12" rx="2" />
+      <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M10 14h4" />
+    </Svg>
+  );
+}
+
+export function ExportIcon() {
+  return (
+    <Svg>
+      <path d="M12 3v12" />
+      <path d="m7 8 5-5 5 5" />
+      <path d="M5 21h14" />
+    </Svg>
+  );
+}
+
+export function FilmsIcon() {
+  return (
+    <Svg>
+      <rect x="2" y="5" width="20" height="14" rx="2" />
+      <path d="M7 5v14M17 5v14M2 9.5h5M17 9.5h5M2 14.5h5M17 14.5h5" />
+    </Svg>
+  );
+}
