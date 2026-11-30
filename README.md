@@ -1,4 +1,4 @@
-# <img src="public/icon-192.png" alt="" width="48" height="48" align="absmiddle"> Clayframe
+# <img src="public/mark-light.svg" alt="" width="32" height="32" align="absmiddle"> Clayframe
 
 Offline stop-motion studio in the browser. Shoot with a webcam and onion skinning, or turn a folder of images into an animation.
 
