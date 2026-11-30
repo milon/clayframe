@@ -4,7 +4,7 @@ import { durationSeconds } from '../model/timeline';
 import { framesCrop } from '../export/manifest';
 import { exportSize, SIZE_LABELS, type SizePreset } from '../export/size';
 import {
-  cancelExport, closeExport, exporter, formatAvailable, runExport, type ExportFormat,
+  cancelExport, closeExport, downloadExport, exporter, formatAvailable, runExport, shareExport, type ExportFormat,
 } from '../state/exporter';
 import { settings } from '../state/settings';
 import { useStore } from '../state/store';
@@ -36,6 +36,21 @@ export function ExportDialog() {
     : null;
   const crop = framesCrop(project);
   const video = s.format === 'mp4' || s.format === 'webm';
+
+  if (s.shareable) {
+    return (
+      <dialog ref={ref} class="dialog" onCancel={(e) => { e.preventDefault(); closeExport(); }}>
+        <h2>Export “{project.name}”</h2>
+        <p class="notice ok">Saved {s.shareable.name}. Share it from here or download it again.</p>
+        {s.error && <p class="notice error">{s.error}</p>}
+        <div class="row dialog-actions">
+          <button onClick={closeExport}>Done</button>
+          <button onClick={downloadExport}>Download</button>
+          <button class="primary" onClick={() => void shareExport()}>Share</button>
+        </div>
+      </dialog>
+    );
+  }
 
   return (
     <dialog

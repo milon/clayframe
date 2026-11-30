@@ -1,4 +1,5 @@
 import { download, ExportCancelled, exportFilename } from '../export/download';
+import { canShareFile, shareFile, toFile } from '../export/share';
 import { exportMp4, mp4Supported } from '../export/mp4';
 import { exportCrop, exportSize, type SizePreset } from '../export/size';
 import { exportWebm, recorderMimeType } from '../export/webm';
@@ -23,6 +24,8 @@ export interface ExportState {
   expandHolds: boolean;
   /** Image sequences only: write JPEGs cropped to the film's aspect instead of full frames. */
   cropFrames: boolean;
+  /** A finished video that can be shared, kept so the share button has a fresh click to run in. */
+  shareable: File | null;
 }
 
 export function formatAvailable(format: ExportFormat): boolean {
@@ -44,18 +47,19 @@ export const exporter = createStore<ExportState>({
   size: 'original',
   expandHolds: true,
   cropFrames: false,
+  shareable: null,
 });
 
 let controller: AbortController | null = null;
 
 export function openExport(format?: ExportFormat): void {
   stopPlayback();
-  exporter.set({ open: true, error: null, done: 0, total: 0, ...(format ? { format } : {}) });
+  exporter.set({ open: true, error: null, done: 0, total: 0, shareable: null, ...(format ? { format } : {}) });
 }
 
 export function closeExport(): void {
   if (exporter.get().running) return;
-  exporter.set({ open: false });
+  exporter.set({ open: false, shareable: null });
 }
 
 export function cancelExport(): void {
@@ -94,7 +98,13 @@ export async function runExport(): Promise<void> {
       const crop = exportCrop(project.width, project.height, project.aspect);
       const opts = { seq: expand(project.frames), fps: project.fps, size, crop, watermark: settings.get().watermark, onProgress, signal };
       const blob = format === 'mp4' ? await exportMp4(opts) : await exportWebm(opts);
-      download(blob, exportFilename(project.name, blob.type === 'video/mp4' ? 'mp4' : 'webm'));
+      const file = toFile(blob, exportFilename(project.name, blob.type === 'video/mp4' ? 'mp4' : 'webm'));
+      download(file, file.name);
+      // Sharing needs a fresh click, so keep the dialog open with a Share button when it is possible.
+      if (canShareFile(file)) {
+        exporter.set({ shareable: file });
+        return;
+      }
     }
     exporter.set({ open: false });
   } catch (err) {
@@ -105,4 +115,19 @@ export async function runExport(): Promise<void> {
     controller = null;
     exporter.set({ running: false });
   }
+}
+
+export async function shareExport(): Promise<void> {
+  const file = exporter.get().shareable;
+  if (!file) return;
+  try {
+    await shareFile(file, file.name);
+  } catch (err) {
+    exporter.set({ error: err instanceof Error ? err.message : 'Could not share the video.' });
+  }
+}
+
+export function downloadExport(): void {
+  const file = exporter.get().shareable;
+  if (file) download(file, file.name);
 }
