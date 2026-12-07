@@ -3,6 +3,7 @@ import { camera } from '../state/camera';
 import {
   interval, MAX_INTERVAL, MIN_INTERVAL, setIntervalSeconds, startInterval, stopInterval,
 } from '../state/interval';
+import { settings } from '../state/settings';
 import { useStore } from '../state/store';
 import { StopIcon, TimerIcon } from './icons';
 import { PanelSection } from './PanelSection';
@@ -12,11 +13,22 @@ const INTERVAL_PRESETS = [1, 2, 5, 10, 30];
 export function IntervalPanel() {
   const s = useStore(interval, (x) => x);
   const live = useStore(camera, (c) => c.status === 'on');
+  const simple = useStore(settings, (x) => x.simpleStudio);
   const [custom, setCustom] = useState(() => !INTERVAL_PRESETS.includes(s.seconds));
 
   useEffect(() => {
     if (!INTERVAL_PRESETS.includes(s.seconds)) setCustom(true);
   }, [s.seconds]);
+
+  useEffect(() => {
+    if (!simple) return;
+    setCustom(false);
+    if (INTERVAL_PRESETS.includes(s.seconds)) return;
+    const nearest = INTERVAL_PRESETS.reduce((best, n) => (
+      Math.abs(n - s.seconds) < Math.abs(best - s.seconds) ? n : best
+    ));
+    setIntervalSeconds(nearest);
+  }, [simple]);
 
   return (
     <PanelSection
@@ -44,17 +56,19 @@ export function IntervalPanel() {
               {n}s
             </button>
           ))}
-          <button
-            type="button"
-            role="radio"
-            aria-checked={custom}
-            class={`choice-pill${custom ? ' active' : ''}`}
-            onClick={() => setCustom(true)}
-          >
-            Custom
-          </button>
+          {!simple && (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={custom}
+              class={`choice-pill${custom ? ' active' : ''}`}
+              onClick={() => setCustom(true)}
+            >
+              Custom
+            </button>
+          )}
         </div>
-        {custom && (
+        {!simple && custom && (
           <input
             type="number"
             min={MIN_INTERVAL}

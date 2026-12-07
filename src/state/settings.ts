@@ -11,6 +11,8 @@ export interface Settings {
   shutterSound: boolean;
   /** Draw the Clayframe mark top-right on playback and video exports. */
   watermark: boolean;
+  /** Hide advanced tools so the shoot loop stays obvious (great for kids). */
+  simpleStudio: boolean;
 }
 
 const KEY = 'clayframe.settings';
@@ -21,7 +23,14 @@ export const QUALITY_PRESETS = [
   { value: 0.98, label: 'Best quality' },
 ];
 
-const defaults: Settings = { defaultFps: 12, defaultAspect: DEFAULT_ASPECT, quality: 0.92, shutterSound: false, watermark: true };
+const defaults: Settings = {
+  defaultFps: 12,
+  defaultAspect: DEFAULT_ASPECT,
+  quality: 0.92,
+  shutterSound: false,
+  watermark: true,
+  simpleStudio: true,
+};
 
 export const settings = createStore<Settings>({ ...defaults, ...load() });
 
@@ -33,6 +42,7 @@ function load(): Partial<Settings> {
     return {
       ...raw,
       watermark: typeof raw.watermark === 'boolean' ? raw.watermark : true,
+      simpleStudio: typeof raw.simpleStudio === 'boolean' ? raw.simpleStudio : true,
       defaultAspect: isAspectPreset(raw.defaultAspect) ? raw.defaultAspect : DEFAULT_ASPECT,
     };
   } catch {

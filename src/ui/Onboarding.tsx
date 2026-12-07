@@ -5,9 +5,9 @@ import { CheckIcon, ChevronRightIcon, XIcon } from './icons';
 
 const KEY = 'clayframe.onboarded';
 const TIPS = [
-  'Start the camera, then tap the shutter or press Space to capture.',
-  'Onion skin shows the last frame so you can line up the next pose.',
-  'Use Last to play recent frames and check the motion.',
+  'Start the camera, then tap the big button to take a picture.',
+  'Onion skin ghosts the last shot so you can line up the next pose.',
+  'Tap Last to play your recent shots and check the motion.',
 ];
 
 export function Onboarding() {

@@ -12,6 +12,7 @@ import { AspectField } from './AspectField';
 import { FpsField } from './FpsField';
 import { CopyIcon, PencilIcon, PlusIcon, TrashIcon, XIcon } from './icons';
 import { DropTarget, ImportButtons } from './ImportControls';
+import { SiteFooter } from './SiteFooter';
 
 export function ProjectList() {
   const [projects, setProjects] = useState<Project[] | null>(null);
@@ -75,7 +76,7 @@ export function ProjectList() {
             </div>
           )}
           {projects === null && <p class="muted">Loading…</p>}
-          {projects?.length === 0 && <p class="muted">No films yet. Create one below to start shooting.</p>}
+          {projects?.length === 0 && <p class="muted">No films yet — make one and start shooting!</p>}
           {projects && projects.length > 0 && visible.length === 0 && <p class="muted">No films match those tags.</p>}
           <div class="project-cards">
             {visible.map((p) => <ProjectCard key={p.id} project={p} onChange={reload} />)}
@@ -109,6 +110,7 @@ export function ProjectList() {
           <ImportButtons />
         </form>
       </div>
+      <SiteFooter />
       <DropTarget hint="Drop a folder to make a film from it" />
     </>
   );

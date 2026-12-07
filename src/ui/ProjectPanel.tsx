@@ -1,6 +1,7 @@
 import { ASPECT_LABELS, cropSlack } from '../model/aspect';
 import { openCard } from '../state/card';
 import { durationSeconds } from '../model/timeline';
+import { settings } from '../state/settings';
 import { useStore } from '../state/store';
 import { studio, updateProject } from '../state/studio';
 import { AspectField } from './AspectField';
@@ -15,6 +16,7 @@ import { TagsField } from './TagsField';
 export function ProjectPanel() {
   const project = useStore(studio, (s) => s.project!);
   const persisted = useStore(studio, (s) => s.persisted);
+  const simple = useStore(settings, (s) => s.simpleStudio);
   const stats = `${project.frames.length} frames · ${durationSeconds(project.frames, project.fps).toFixed(1)} s`;
   const slack = project.width && project.height
     ? cropSlack(project.width, project.height, project.aspect)
@@ -41,7 +43,7 @@ export function ProjectPanel() {
           <span>Aspect ratio</span>
           <AspectField value={project.aspect} onChange={(aspect) => void updateProject({ aspect })} />
         </div>
-        {(canPanX || canPanY) && (
+        {!simple && (canPanX || canPanY) && (
           <div class="field crop-position">
             <span>Frame section</span>
             <p class="muted">Drag the clear window on the stage, or nudge it here.</p>
@@ -104,13 +106,17 @@ export function ProjectPanel() {
         <AudioField bare />
       </PanelSection>
 
-      <PanelSection id="film-tags" title="Tags" icon={TagIcon} defaultOpen={false} summary={project.tags.length ? project.tags.join(', ') : 'None'}>
-        <TagsField tags={project.tags} />
-      </PanelSection>
+      {!simple && (
+        <>
+          <PanelSection id="film-tags" title="Tags" icon={TagIcon} defaultOpen={false} summary={project.tags.length ? project.tags.join(', ') : 'None'}>
+            <TagsField tags={project.tags} />
+          </PanelSection>
 
-      <PanelSection id="film-notes" title="Notes" icon={NotesIcon} defaultOpen={false} summary={project.notes.trim() ? 'Has notes' : 'Empty'}>
-        <NotesField key={project.id} value={project.notes} />
-      </PanelSection>
+          <PanelSection id="film-notes" title="Notes" icon={NotesIcon} defaultOpen={false} summary={project.notes.trim() ? 'Has notes' : 'Empty'}>
+            <NotesField key={project.id} value={project.notes} />
+          </PanelSection>
+        </>
+      )}
     </>
   );
 }

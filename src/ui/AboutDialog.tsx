@@ -4,6 +4,7 @@ import { needsIosInstallHint, promptInstall, pwa } from '../state/pwa';
 import { useStore } from '../state/store';
 import { toggleAbout, ui } from '../state/ui';
 import { CheckIcon, GitHubIcon, InstallIcon } from './icons';
+import { SiteFooter } from './SiteFooter';
 
 const REPO = 'https://github.com/milon/clayframe';
 
@@ -42,14 +43,14 @@ export function AboutDialog() {
     >
       <h2 id="about-title">About Clayframe</h2>
       <p>
-        Offline stop-motion studio in the browser. Shoot with a webcam and onion skinning,
-        or turn a folder of images into an animation.
+        Make stop-motion movies in your browser — snap a pose, move it a little, snap again.
       </p>
       <p class="muted">
-        Films stay on this device in IndexedDB. Nothing is uploaded. Export a zip or video when
-        you want a backup or a finished file.
+        Films stay on this device. Nothing is uploaded. Export a zip or video when you want a
+        backup or a finished file.
       </p>
       <p class="muted">Version {version} · Created by Nuruzzamn Milon</p>
+      <SiteFooter />
       <p>
         <a class="about-link" href={REPO} target="_blank" rel="noopener noreferrer">
           <GitHubIcon />

@@ -91,6 +91,15 @@ export function SettingsDialog() {
             </label>
           ))}
         </div>
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={s.simpleStudio}
+            onChange={() => settings.set({ simpleStudio: !s.simpleStudio })}
+          />
+          Simple studio
+        </label>
+        <p class="muted">Hides advanced tools. Great for kids.</p>
       </fieldset>
 
       <fieldset>
