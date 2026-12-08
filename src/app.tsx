@@ -15,10 +15,10 @@ import {
 } from './ui/icons';
 import { ImportStatus } from './ui/ImportControls';
 import { ProjectList } from './ui/ProjectList';
-import { Onboarding } from './ui/Onboarding';
 import { OfflineBadge, PwaToast } from './ui/PwaStatus';
 import { SettingsDialog } from './ui/SettingsDialog';
 import { Studio } from './ui/Studio';
+import { Tour } from './ui/Tour';
 import { TopbarMenu } from './ui/TopbarMenu';
 
 export function App() {
@@ -155,7 +155,7 @@ export function App() {
         <TopbarMenu onBack={back} />
       </header>
       {ready && (project ? <Studio key={project.id} /> : <ProjectList />)}
-      {ready && project && <Onboarding />}
+      {ready && <Tour />}
       <ImportStatus />
       <ExportDialog />
       <CardDialog />

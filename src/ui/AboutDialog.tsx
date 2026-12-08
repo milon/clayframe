@@ -3,6 +3,7 @@ import { version } from '../../package.json';
 import { needsIosInstallHint, promptInstall, pwa } from '../state/pwa';
 import { useStore } from '../state/store';
 import { toggleAbout, ui } from '../state/ui';
+import { startTour } from '../state/tour';
 import { CheckIcon, GitHubIcon, InstallIcon } from './icons';
 import { SiteFooter } from './SiteFooter';
 
@@ -73,6 +74,15 @@ export function AboutDialog() {
         </fieldset>
       )}
       <div class="row dialog-actions">
+        <button
+          type="button"
+          onClick={() => {
+            toggleAbout(false);
+            startTour();
+          }}
+        >
+          Take the tour
+        </button>
         <button class="primary" onClick={() => toggleAbout(false)}>
           <CheckIcon />
           Close
