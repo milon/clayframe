@@ -109,8 +109,8 @@ export function ProjectList() {
           <p class="muted">Pick a folder of stills, or drop one on this window. Files are ordered by name, so frame_2 comes before frame_10. A zip exported from Clayframe comes back as the same film.</p>
           <ImportButtons />
         </form>
+        <SiteFooter />
       </div>
-      <SiteFooter />
       <DropTarget hint="Drop a folder to make a film from it" />
     </>
   );

@@ -623,18 +623,26 @@ input[type="color"]::-moz-color-swatch {
   min-height: 0;
   overflow-y: auto;
   display: grid;
-  /* Films on the right at desktop; create form stays left. */
+  /* Create panel spans full height beside films + footer. */
   grid-template-columns: 280px 1fr;
-  grid-template-areas: "new films";
-  align-content: start;
-  align-items: start;
-  grid-auto-rows: min-content;
+  grid-template-rows: 1fr auto;
+  grid-template-areas:
+    "new films"
+    "new footer";
+  align-items: stretch;
 }
 .new-project {
   grid-area: new;
   border-right: 1px solid var(--line);
-  min-height: 100%;
+  border-bottom: 0;
+  min-height: 0;
+  height: 100%;
   background: var(--panel);
+  box-sizing: border-box;
+}
+.projects > .site-footer {
+  grid-area: footer;
+  border-top: 1px solid var(--line);
 }
 .project-grid {
   grid-area: films;
@@ -1624,14 +1632,19 @@ meter { width: 100%; height: 10px; }
 
   .projects {
     grid-template-columns: 1fr;
-    /* Films first on phone, then create — no side-by-side overlap. */
-    grid-template-areas: "films" "new";
+    grid-template-rows: none;
+    /* Films first on phone, then create, then footer. */
+    grid-template-areas:
+      "films"
+      "new"
+      "footer";
+    align-items: start;
     -webkit-overflow-scrolling: touch;
   }
   .new-project {
     border-right: 0;
     border-top: 1px solid var(--line);
-    min-height: 0;
+    height: auto;
     padding-bottom: 24px;
   }
   .site-footer {
