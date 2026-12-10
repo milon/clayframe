@@ -10,16 +10,21 @@ import { settings } from '../state/settings';
 import { openProject } from '../state/studio';
 import { AspectField } from './AspectField';
 import { FpsField } from './FpsField';
-import { CopyIcon, PencilIcon, PlusIcon, TrashIcon, XIcon } from './icons';
+import { CheckIcon, CopyIcon, PencilIcon, PlusIcon, TrashIcon, XIcon } from './icons';
 import { DropTarget, ImportButtons } from './ImportControls';
 import { SiteFooter } from './SiteFooter';
+
+function phoneShell(): boolean {
+  return document.documentElement.dataset.layout === 'phone'
+    || window.matchMedia('(max-width: 720px)').matches;
+}
 
 export function ProjectList() {
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [name, setName] = useState('');
   const [fps, setFps] = useState(() => settings.get().defaultFps);
   const [aspect, setAspect] = useState<AspectPreset>(() => settings.get().defaultAspect);
-
+  const [createOpen, setCreateOpen] = useState(false);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
   const reload = () => void listProjects().then((list) => {
@@ -30,25 +35,29 @@ export function ProjectList() {
 
   const tags = allTags(projects ?? []);
   const visible = filterByTags(projects ?? [], selectedTags);
+  const empty = projects !== null && projects.length === 0;
+  const sheetOpen = createOpen || empty;
 
   const create = async (e: Event) => {
     e.preventDefault();
     const p = await createProject(name.trim() || 'Untitled', fps, aspect);
+    setCreateOpen(false);
     await openProject(p.id);
   };
 
-  const scrollToNew = () => {
-    document.getElementById('new-film')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const openCreate = () => {
+    if (phoneShell()) setCreateOpen(true);
+    else document.getElementById('new-film')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
     <>
-      <div class="projects">
+      <div class={`projects${empty ? ' is-empty' : ''}`}>
         <section class="project-grid" aria-label="Your films">
           <div class="project-grid-head">
             <h2>Your films</h2>
-            {(projects?.length ?? 0) > 0 && (
-              <button type="button" class="project-new-link" onClick={scrollToNew}>
+            {!empty && (
+              <button type="button" class="project-new-link" onClick={openCreate}>
                 <PlusIcon />
                 New film
               </button>
@@ -76,15 +85,45 @@ export function ProjectList() {
             </div>
           )}
           {projects === null && <p class="muted">Loading…</p>}
-          {projects?.length === 0 && <p class="muted">No films yet — make one and start shooting!</p>}
+          {empty && <p class="muted project-empty-hint">No films yet — make one and start shooting!</p>}
           {projects && projects.length > 0 && visible.length === 0 && <p class="muted">No films match those tags.</p>}
           <div class="project-cards">
             {visible.map((p) => <ProjectCard key={p.id} project={p} onChange={reload} />)}
           </div>
         </section>
 
-        <form id="new-film" class="new-project panel" onSubmit={create}>
-          <h2>New film</h2>
+        {!empty && (
+          <div class="new-film-dock">
+            <button type="button" class="primary" onClick={openCreate}>
+              <PlusIcon />
+              New film
+            </button>
+          </div>
+        )}
+
+        {createOpen && !empty && (
+          <button
+            type="button"
+            class="new-film-backdrop"
+            aria-label="Close new film"
+            onClick={() => setCreateOpen(false)}
+          />
+        )}
+
+        <form
+          id="new-film"
+          class={`new-project panel${sheetOpen ? ' is-open' : ''}`}
+          onSubmit={create}
+        >
+          <div class="new-project-head">
+            <h2>New film</h2>
+            {!empty && (
+              <button type="button" class="new-project-close" onClick={() => setCreateOpen(false)}>
+                <CheckIcon />
+                Done
+              </button>
+            )}
+          </div>
           <label class="field">
             <span>Name</span>
             <input type="text" value={name} placeholder="Untitled" onInput={(e) => setName((e.currentTarget as HTMLInputElement).value)} />
@@ -98,16 +137,17 @@ export function ProjectList() {
             <span>Aspect ratio</span>
             <AspectField value={aspect} onChange={setAspect} />
           </div>
-          <div class="row">
+
+          <h2>From images</h2>
+          <p class="muted">Pick a folder of stills, or drop one on this window. Files are ordered by name, so frame_2 comes before frame_10. A zip exported from Clayframe comes back as the same film.</p>
+          <ImportButtons />
+
+          <div class="row new-project-actions">
             <button class="primary" type="submit">
               <PlusIcon />
               Create
             </button>
           </div>
-
-          <h2>From images</h2>
-          <p class="muted">Pick a folder of stills, or drop one on this window. Files are ordered by name, so frame_2 comes before frame_10. A zip exported from Clayframe comes back as the same film.</p>
-          <ImportButtons />
         </form>
         <SiteFooter />
       </div>

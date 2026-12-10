@@ -23,14 +23,26 @@ export function ShutterBar() {
 
   return (
     <div class="shutter-bar">
-      <div class="row">
-        <button disabled={!can.undo} onClick={() => void undo()} title={`Undo (${formatKey({ key: 'z', mods: ['mod'] })})`}>
+      <div class="row shutter-left">
+        <button
+          type="button"
+          disabled={!can.undo}
+          onClick={() => void undo()}
+          title={`Undo (${formatKey({ key: 'z', mods: ['mod'] })})`}
+          aria-label="Undo"
+        >
           <UndoIcon />
-          Undo
+          <span class="btn-label">Undo</span>
         </button>
-        <button disabled={!can.redo} onClick={() => void redo()} title={`Redo (${formatKey({ key: 'z', mods: ['mod', 'shift'] })})`}>
+        <button
+          type="button"
+          disabled={!can.redo}
+          onClick={() => void redo()}
+          title={`Redo (${formatKey({ key: 'z', mods: ['mod', 'shift'] })})`}
+          aria-label="Redo"
+        >
           <RedoIcon />
-          Redo
+          <span class="btn-label">Redo</span>
         </button>
       </div>
       <button
@@ -42,7 +54,7 @@ export function ShutterBar() {
       />
       <div class="row shutter-right">
         <PlaybackControls />
-        <span class="muted">{count} {count === 1 ? 'frame' : 'frames'}</span>
+        <span class="muted shutter-count">{count}</span>
       </div>
       {error && <span class="notice error">{error}</span>}
     </div>

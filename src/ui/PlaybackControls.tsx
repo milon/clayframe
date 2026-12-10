@@ -9,14 +9,27 @@ export function PlaybackControls() {
 
   return (
     <div class="row playback">
-      <button class={playing ? 'active' : ''} disabled={empty} onClick={() => (playing ? stopPlayback() : startPlayback('all'))} title="Play film (P)">
+      <button
+        type="button"
+        class={playing ? 'active' : ''}
+        disabled={empty}
+        onClick={() => (playing ? stopPlayback() : startPlayback('all'))}
+        title="Play film (P)"
+        aria-label={playing ? 'Stop' : 'Play'}
+      >
         {playing ? <StopIcon /> : <PlayIcon />}
-        {playing ? 'Stop' : 'Play'}
+        <span class="btn-label">{playing ? 'Stop' : 'Play'}</span>
       </button>
-      <span class="split">
-        <button disabled={empty || playing} onClick={() => startPlayback('last')} title="Play the frames before the insertion point (L)">
+      <span class="split playback-last">
+        <button
+          type="button"
+          disabled={empty || playing}
+          onClick={() => startPlayback('last')}
+          title="Play the frames before the insertion point (L)"
+          aria-label="Last"
+        >
           <LastIcon />
-          Last
+          <span class="btn-label">Last</span>
         </button>
         <select
           class="inline-select"
@@ -27,9 +40,16 @@ export function PlaybackControls() {
           {[6, 12, 24, 48].map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
       </span>
-      <button class={loop ? 'active' : ''} onClick={toggleLoop} aria-pressed={loop} title="Loop (Shift+L)">
+      <button
+        type="button"
+        class={loop ? 'active' : ''}
+        onClick={toggleLoop}
+        aria-pressed={loop}
+        title="Loop (Shift+L)"
+        aria-label="Loop"
+      >
         <LoopIcon />
-        Loop
+        <span class="btn-label">Loop</span>
       </button>
     </div>
   );

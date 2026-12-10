@@ -11,6 +11,7 @@ import {
 import { card } from '../state/card';
 import { exporter } from '../state/exporter';
 import { stopInterval, toggleInterval } from '../state/interval';
+import { settings } from '../state/settings';
 import { useStore } from '../state/store';
 import { capture, redo, selectAll, undo } from '../state/studio';
 import { setMobilePanel, toggleHelp, ui, type MobilePanel } from '../state/ui';
@@ -28,10 +29,10 @@ import { Timeline } from './Timeline';
 import { useWakeLock } from './useWakeLock';
 import { ViewPanel } from './ViewPanel';
 
-const MOBILE_TABS: { id: MobilePanel; label: string; icon: ComponentType }[] = [
+const MOBILE_TABS: { id: MobilePanel; label: string; icon: ComponentType; advanced?: boolean }[] = [
   { id: 'film', label: 'Film', icon: FilmsIcon },
   { id: 'camera', label: 'Camera', icon: CameraIcon },
-  { id: 'interval', label: 'Interval', icon: TimerIcon },
+  { id: 'interval', label: 'Interval', icon: TimerIcon, advanced: true },
   { id: 'view', label: 'View', icon: EyeIcon },
 ];
 
@@ -94,7 +95,13 @@ export function Studio() {
   const exportOpen = useStore(exporter, (s) => s.open);
   const cardOpen = useStore(card, (s) => s.open);
   const mobilePanel = useStore(ui, (s) => s.mobilePanel);
+  const simple = useStore(settings, (s) => s.simpleStudio);
+  const tabs = MOBILE_TABS.filter((t) => !t.advanced || !simple);
   useShortcuts(shortcuts, !helpOpen && !exportOpen && !cardOpen && !mobilePanel);
+
+  useEffect(() => {
+    if (simple && mobilePanel === 'interval') setMobilePanel(null);
+  }, [simple, mobilePanel]);
 
   return (
     <div class="studio">
@@ -109,8 +116,9 @@ export function Studio() {
         <IntervalPanel />
         <ViewPanel />
       </aside>
+      <Timeline />
       <nav class="mobile-tabs" aria-label="Studio panels">
-        {MOBILE_TABS.map(({ id, label, icon: Icon }) => (
+        {tabs.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
@@ -124,11 +132,11 @@ export function Studio() {
         ))}
       </nav>
       {mobilePanel && (
-        <div class="mobile-sheet" role="dialog" aria-label={MOBILE_TABS.find((t) => t.id === mobilePanel)?.label}>
+        <div class="mobile-sheet" role="dialog" aria-label={tabs.find((t) => t.id === mobilePanel)?.label}>
           <div class="mobile-sheet-backdrop" onClick={() => setMobilePanel(null)} />
           <div class="mobile-sheet-body">
             <div class="row mobile-sheet-head">
-              <strong>{MOBILE_TABS.find((t) => t.id === mobilePanel)?.label}</strong>
+              <strong>{tabs.find((t) => t.id === mobilePanel)?.label}</strong>
               <button type="button" onClick={() => setMobilePanel(null)}>
                 <CheckIcon />
                 Done
@@ -141,7 +149,6 @@ export function Studio() {
           </div>
         </div>
       )}
-      <Timeline />
       <KeyHelp shortcuts={shortcuts} />
     </div>
   );
